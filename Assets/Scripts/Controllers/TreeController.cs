@@ -8,8 +8,8 @@ public class TreeController : MonoBehaviour
 
     public int growthStage;
 
-    private void Start()
-    {
-        currentHealth = data.maxHealth;
-    }
+    //private void Start()
+    //{
+    //    currentHealth = data.maxHealth;
+    //}
 }

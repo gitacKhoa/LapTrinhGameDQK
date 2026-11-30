@@ -172,7 +172,7 @@ ScriptedImporter:
   spriteSheetImportData:
   - name: Casa_0
     originalName: 
-    pivot: {x: 0.49750668, y: 0.008932012}
+    pivot: {x: 0.5031768, y: 0.2163712}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 

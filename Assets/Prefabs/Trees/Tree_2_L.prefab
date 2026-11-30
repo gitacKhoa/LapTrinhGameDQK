@@ -227,8 +227,8 @@ SortingGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3249602209830966094}
   m_Enabled: 1
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 1216518945
+  m_SortingLayer: 3
   m_SortingOrder: 1
   m_SortAtRoot: 0
   m_Sort3DAs2D: 0
@@ -244,6 +244,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f341760677ca9ee42b814edf45773eee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TreeController
+  data: {fileID: 0}
+  currentHealth: 0
+  growthStage: 0
 --- !u!114 &4539658124565471301
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -259,6 +262,8 @@ MonoBehaviour:
   width: 3
   height: 3
   visualOffset: {x: 0, y: 0, z: 0}
+  bottomLeftCell: {x: 0, y: 0, z: 0}
+  hasPlacementCell: 0
 --- !u!1 &7326032591079748706
 GameObject:
   m_ObjectHideFlags: 0

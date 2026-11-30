@@ -594,9 +594,9 @@ public class ObjectPlacementTool : EditorWindow
 
             Vector3Int bottomLeft;
 
-            if (data.hasPlacementCell)
+            if (data.HasPlacementCell)
             {
-                bottomLeft = data.bottomLeftCell;
+                bottomLeft = data.BottomLeftCell;
             }
             else
             {
@@ -655,8 +655,7 @@ public class ObjectPlacementTool : EditorWindow
 
         if (data != null)
         {
-            data.bottomLeftCell = bottomLeft;
-            data.hasPlacementCell = true;
+            data.SetPlacementCell(bottomLeft);
         }
 
         instance.name =

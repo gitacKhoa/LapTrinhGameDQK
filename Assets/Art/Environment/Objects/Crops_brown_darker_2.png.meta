@@ -1,0 +1,1105 @@
+fileFormatVersion: 2
+guid: a67417d5f9699de4c9af04988302c8cf
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8529557723914788347
+    second: Crops_brown_darker_2_0
+  - first:
+      213: -17107587068049430
+    second: Crops_brown_darker_2_1
+  - first:
+      213: -5568854653263709256
+    second: Crops_brown_darker_2_2
+  - first:
+      213: -4679638401364733575
+    second: Crops_brown_darker_2_3
+  - first:
+      213: -2515304791408513959
+    second: Crops_brown_darker_2_4
+  - first:
+      213: -6874703164169484212
+    second: Crops_brown_darker_2_5
+  - first:
+      213: 4635692515890691676
+    second: Crops_brown_darker_2_6
+  - first:
+      213: -7629626075726968665
+    second: Crops_brown_darker_2_7
+  - first:
+      213: 4223280022325922304
+    second: Crops_brown_darker_2_8
+  - first:
+      213: -9523663238858625
+    second: Crops_brown_darker_2_9
+  - first:
+      213: 864580537362589105
+    second: Crops_brown_darker_2_10
+  - first:
+      213: -2607601941219572052
+    second: Crops_brown_darker_2_11
+  - first:
+      213: 4795636734458241509
+    second: Crops_brown_darker_2_12
+  - first:
+      213: -4054559005382415598
+    second: Crops_brown_darker_2_13
+  - first:
+      213: 7760006773599270394
+    second: Crops_brown_darker_2_14
+  - first:
+      213: -6810638815902792604
+    second: Crops_brown_darker_2_15
+  - first:
+      213: -2627393295320634784
+    second: Crops_brown_darker_2_16
+  - first:
+      213: -4922111900242802016
+    second: Crops_brown_darker_2_17
+  - first:
+      213: 2663727680684472741
+    second: Crops_brown_darker_2_18
+  - first:
+      213: 3598317072479045604
+    second: Crops_brown_darker_2_19
+  - first:
+      213: 2528374630186123405
+    second: Crops_brown_darker_2_20
+  - first:
+      213: -1631021967444371215
+    second: Crops_brown_darker_2_21
+  - first:
+      213: -7113300201174731989
+    second: Crops_brown_darker_2_22
+  - first:
+      213: 6586265687496558257
+    second: Crops_brown_darker_2_23
+  - first:
+      213: 5451625733070715118
+    second: Crops_brown_darker_2_24
+  - first:
+      213: -3493919659978956375
+    second: Crops_brown_darker_2_25
+  - first:
+      213: -6271088641575964806
+    second: Crops_brown_darker_2_26
+  - first:
+      213: 7120511345955594895
+    second: Crops_brown_darker_2_27
+  - first:
+      213: -5568567570272921894
+    second: Crops_brown_darker_2_28
+  - first:
+      213: -5566950247548967858
+    second: Crops_brown_darker_2_29
+  - first:
+      213: -4271236013901401950
+    second: Crops_brown_darker_2_30
+  - first:
+      213: 7643048348750218220
+    second: Crops_brown_darker_2_31
+  - first:
+      213: 2897657523382212767
+    second: Crops_brown_darker_2_32
+  - first:
+      213: 1494861937473277241
+    second: Crops_brown_darker_2_33
+  - first:
+      213: -131229433491821770
+    second: Crops_brown_darker_2_34
+  - first:
+      213: 7300940094802106871
+    second: Crops_brown_darker_2_35
+  - first:
+      213: 4506457551286766590
+    second: Crops_brown_darker_2_36
+  - first:
+      213: -8870786357852705600
+    second: Crops_brown_darker_2_37
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_0
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 255
+        width: 23
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 502aede017ce0a980800000000000000
+      internalID: -8529557723914788347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_1
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 255
+        width: 28
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae748dd7db833cff0800000000000000
+      internalID: -17107587068049430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_2
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 255
+        width: 23
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8bb7f6aa23477b2b0800000000000000
+      internalID: -5568854653263709256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_3
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 287
+        width: 41
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 971d061faa59e0fb0800000000000000
+      internalID: -4679638401364733575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_4
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 287
+        width: 71
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95ce14e6e97d71dd0800000000000000
+      internalID: -2515304791408513959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_5
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 255
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c488c6b55e52890a0800000000000000
+      internalID: -6874703164169484212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_6
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 255
+        width: 16
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5ef99148c9455040800000000000000
+      internalID: 4635692515890691676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_7
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 255
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a88c33f18f1e1690800000000000000
+      internalID: -7629626075726968665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_8
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 255
+        width: 22
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00a8dbdedca1c9a30800000000000000
+      internalID: 4223280022325922304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_9
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 219
+        width: 42
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f78ffab574a2edff0800000000000000
+      internalID: -9523663238858625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_10
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 191
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b5a6310b6b9ffb00800000000000000
+      internalID: 864580537362589105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_11
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 191
+        width: 18
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca60df1a9dfefcbd0800000000000000
+      internalID: -2607601941219572052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_12
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 191
+        width: 20
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e1a23d93368d8240800000000000000
+      internalID: 4795636734458241509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_13
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 191
+        width: 29
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21be15b01105bb7c0800000000000000
+      internalID: -4054559005382415598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_14
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 191
+        width: 21
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af5720bdb0511bb60800000000000000
+      internalID: 7760006773599270394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_15
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 191
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46480acc410cb71a0800000000000000
+      internalID: -6810638815902792604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_16
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 191
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06aab2be7bf998bd0800000000000000
+      internalID: -2627393295320634784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_17
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 127
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0aa0e412e4521bbb0800000000000000
+      internalID: -4922111900242802016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_18
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 127
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a9b299663677f420800000000000000
+      internalID: 2663727680684472741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_19
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 127
+        width: 16
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e7465e005acfe130800000000000000
+      internalID: 3598317072479045604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_20
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 127
+        width: 20
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d808a5b8457961320800000000000000
+      internalID: 2528374630186123405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_21
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 127
+        width: 16
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f89e9189227d59e0800000000000000
+      internalID: -1631021967444371215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_22
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 127
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b23f348a72b784d90800000000000000
+      internalID: -7113300201174731989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_23
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 127
+        width: 20
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b6839b4fbd176b50800000000000000
+      internalID: 6586265687496558257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_24
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 63
+        width: 15
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee8fe0468b018ab40800000000000000
+      internalID: 5451625733070715118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_25
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 63
+        width: 16
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a16331b49a138fc0800000000000000
+      internalID: -3493919659978956375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_26
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 63
+        width: 27
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7fa0eb2b1e98f8a0800000000000000
+      internalID: -6271088641575964806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_27
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 63
+        width: 33
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8262d2d75321d260800000000000000
+      internalID: 7120511345955594895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_28
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 63
+        width: 29
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad65f126c4978b2b0800000000000000
+      internalID: -5568567570272921894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_29
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 63
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e44229cae383eb2b0800000000000000
+      internalID: -5566950247548967858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_30
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 63
+        width: 24
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a03d8fa97589b4c0800000000000000
+      internalID: -4271236013901401950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_31
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 0
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce384648aff811a60800000000000000
+      internalID: 7643048348750218220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_32
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 0
+        width: 20
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f985fe14a2c863820800000000000000
+      internalID: 2897657523382212767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_33
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 0
+        width: 24
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93dc8531301deb410800000000000000
+      internalID: 1494861937473277241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_34
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 0
+        width: 24
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63be4a88687cd2ef0800000000000000
+      internalID: -131229433491821770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_35
+      rect:
+        serializedVersion: 2
+        x: 131
+        y: 0
+        width: 26
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f9161d8556225560800000000000000
+      internalID: 7300940094802106871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_36
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 0
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efb03d344472a8e30800000000000000
+      internalID: 4506457551286766590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crops_brown_darker_2_37
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 0
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cceec59ec2a4e480800000000000000
+      internalID: -8870786357852705600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Crops_brown_darker_2_0: -8529557723914788347
+      Crops_brown_darker_2_1: -17107587068049430
+      Crops_brown_darker_2_10: 864580537362589105
+      Crops_brown_darker_2_11: -2607601941219572052
+      Crops_brown_darker_2_12: 4795636734458241509
+      Crops_brown_darker_2_13: -4054559005382415598
+      Crops_brown_darker_2_14: 7760006773599270394
+      Crops_brown_darker_2_15: -6810638815902792604
+      Crops_brown_darker_2_16: -2627393295320634784
+      Crops_brown_darker_2_17: -4922111900242802016
+      Crops_brown_darker_2_18: 2663727680684472741
+      Crops_brown_darker_2_19: 3598317072479045604
+      Crops_brown_darker_2_2: -5568854653263709256
+      Crops_brown_darker_2_20: 2528374630186123405
+      Crops_brown_darker_2_21: -1631021967444371215
+      Crops_brown_darker_2_22: -7113300201174731989
+      Crops_brown_darker_2_23: 6586265687496558257
+      Crops_brown_darker_2_24: 5451625733070715118
+      Crops_brown_darker_2_25: -3493919659978956375
+      Crops_brown_darker_2_26: -6271088641575964806
+      Crops_brown_darker_2_27: 7120511345955594895
+      Crops_brown_darker_2_28: -5568567570272921894
+      Crops_brown_darker_2_29: -5566950247548967858
+      Crops_brown_darker_2_3: -4679638401364733575
+      Crops_brown_darker_2_30: -4271236013901401950
+      Crops_brown_darker_2_31: 7643048348750218220
+      Crops_brown_darker_2_32: 2897657523382212767
+      Crops_brown_darker_2_33: 1494861937473277241
+      Crops_brown_darker_2_34: -131229433491821770
+      Crops_brown_darker_2_35: 7300940094802106871
+      Crops_brown_darker_2_36: 4506457551286766590
+      Crops_brown_darker_2_37: -8870786357852705600
+      Crops_brown_darker_2_4: -2515304791408513959
+      Crops_brown_darker_2_5: -6874703164169484212
+      Crops_brown_darker_2_6: 4635692515890691676
+      Crops_brown_darker_2_7: -7629626075726968665
+      Crops_brown_darker_2_8: 4223280022325922304
+      Crops_brown_darker_2_9: -9523663238858625
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
