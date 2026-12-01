@@ -47,9 +47,11 @@ MonoBehaviour:
   grid: {fileID: 0}
   groundTilemap: {fileID: 0}
   soilTilemap: {fileID: 0}
+  tilledTile: {fileID: 11400000, guid: cb0cc2177c7f2534ba541526a8862f44, type: 2}
   tillableGroundTiles:
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 11400000, guid: 696abae35db0d5e43b5940056b2e1245, type: 2}
+  - {fileID: 11400000, guid: f61e9d8452a57b842b6f1556a3bb1582, type: 2}
+  - {fileID: 11400000, guid: ad90bff086305294bac41ed0df0e6aa6, type: 2}
   blockingLayers:
     serializedVersion: 2
     m_Bits: 0

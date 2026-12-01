@@ -1,66 +1,47 @@
-﻿
+// Chiếu vị trí con trỏ xuống lưới và tô màu ô đang nhắm theo khoảng cách tới Player và khả năng tương tác.
+
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class TargetSelector : MonoBehaviour
 {
-    [Header("References")]
-    [SerializeField] private GridManager gridManager;
-    [SerializeField] private Camera mainCamera;
-    [SerializeField] private SpriteRenderer highlight;
-
+    [SerializeField] GridManager gridManager;
+    [SerializeField] Camera mainCamera;
+    [SerializeField] SpriteRenderer highlight;
+    [SerializeField] Transform player;
+    PlayerInteraction interactions;
     public Vector3Int TargetCell { get; private set; }
 
-    private void Awake()
+    public static bool TryGetPointerCell(GridManager grid, Camera camera, out Vector3Int cell)
     {
-        if (mainCamera == null)
-            mainCamera = Camera.main;
+        cell = default;
+        if (grid == null || camera == null || Pointer.current == null) return false;
+        Vector2 screen = Pointer.current.position.ReadValue();
+        if (!camera.pixelRect.Contains(screen)) return false;
+        var ray = camera.ScreenPointToRay(screen);
+        var plane = new Plane(Vector3.forward, grid.CellToWorld(Vector3Int.zero));
+        if (!plane.Raycast(ray, out float distance)) return false;
+        cell = grid.WorldToCell(ray.GetPoint(distance));
+        return true;
     }
 
-    private void Update()
+    void Start()
     {
-        UpdateTarget();
+        if (mainCamera == null) mainCamera = Camera.main;
+        if (player == null) player = GameObject.FindGameObjectWithTag("Player")?.transform;
+        interactions = new PlayerInteraction(gridManager);
     }
 
-    private void UpdateTarget()
+    void Update()
     {
-
-        // Lấy vị trí chuột trên màn hình
-        Vector3 mouseScreenPosition = Input.mousePosition;
-
-        // Chuyển sang tọa độ thế giới
-        Vector3 mouseWorldPosition =
-            mainCamera.ScreenToWorldPoint(mouseScreenPosition);
-
-        // Chuyển sang tọa độ ô Grid
-        TargetCell = gridManager.WorldToCell(mouseWorldPosition);
-
-        // Kiểm tra ô có tile nền hay không
-        bool hasGround =
-            gridManager.GetGroundTile(TargetCell) != null;
-        //Kiểm tra có vật cản tại ô hay không
-        bool isBlocked = gridManager.IsBlocked(TargetCell);
-
-        // Hiện hoặc ẩn khung chọn
-        highlight.enabled = hasGround;
-
-
-        if (!isBlocked)
-        {
-            if (hasGround)
-            {
-                highlight.transform.position =
-                    gridManager.CellToWorld(TargetCell);
-                highlight.color = Color.green;
-            }
-
-        }
-        else
-        {
-            highlight.transform.position =
-                gridManager.CellToWorld(TargetCell);
-            highlight.color = Color.red;
-
-        }
-
+        if (highlight == null) return;
+        bool found = TryGetPointerCell(gridManager, mainCamera, out var cell);
+        TargetCell = cell;
+        highlight.enabled = found && (gridManager.GetGroundTile(cell) != null ||
+                                      gridManager.IsOccupiedByObject(cell));
+        if (!highlight.enabled) return;
+        highlight.transform.position = gridManager.CellToWorld(cell);
+        bool reachable = player != null && PlayerInteraction.InReach(gridManager.WorldToCell(player.position), cell);
+        highlight.color = reachable && interactions.TryResolve(cell, out _) ? Color.green : Color.red;
     }
 }

@@ -55127,6 +55127,29 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!114 &18819930194653030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1490403173}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe0b3da9b495f0943b824f425aae44aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::GridManager
+  grid: {fileID: 1490403174}
+  groundTilemap: {fileID: 667832442}
+  tilledTile: {fileID: 11400000, guid: cb0cc2177c7f2534ba541526a8862f44, type: 2}
+  tillableGroundTiles:
+  - {fileID: 11400000, guid: 696abae35db0d5e43b5940056b2e1245, type: 2}
+  - {fileID: 11400000, guid: f61e9d8452a57b842b6f1556a3bb1582, type: 2}
+  - {fileID: 11400000, guid: ad90bff086305294bac41ed0df0e6aa6, type: 2}
+  blockingTilemaps:
+  - {fileID: 173406088}
+  - {fileID: 1464698903}
+  - {fileID: 453750024}
 --- !u!1 &1490403173
 GameObject:
   m_ObjectHideFlags: 0
@@ -55137,6 +55160,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1490403175}
   - component: {fileID: 1490403174}
+  - component: {fileID: 18819930194653030}
   m_Layer: 0
   m_Name: Grid
   m_TagString: Untagged

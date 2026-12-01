@@ -320,6 +320,18 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1931244806941748432
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7949706367639958524}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd1eae85a5aa0b04db1bfbd4fe424e21, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::TreeInteraction
 --- !u!1 &7949706367639958524
 GameObject:
   m_ObjectHideFlags: 0
@@ -332,6 +344,7 @@ GameObject:
   - component: {fileID: 4042466295076566401}
   - component: {fileID: 2406425579112532558}
   - component: {fileID: 5817541436243220028}
+  - component: {fileID: 1931244806941748432}
   m_Layer: 0
   m_Name: Tree_3_M
   m_TagString: Untagged

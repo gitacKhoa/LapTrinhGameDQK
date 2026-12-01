@@ -1,5 +1,31 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!114 &1583153227848683157
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8136273241156151061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4385e87ab9ec8634aa375bc29a1b402c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectPlacementData
+  width: 1
+  height: 1
+--- !u!114 &597391994301951443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8136273241156151061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13ed91dd15af4a1f8f45a420f794d782, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CropInteraction
 --- !u!1 &8136273241156151061
 GameObject:
   m_ObjectHideFlags: 0
@@ -10,6 +36,8 @@ GameObject:
   m_Component:
   - component: {fileID: 6042663469433134423}
   - component: {fileID: 5104339556797746760}
+  - component: {fileID: 1583153227848683157}
+  - component: {fileID: 597391994301951443}
   m_Layer: 0
   m_Name: Crops_9
   m_TagString: Untagged

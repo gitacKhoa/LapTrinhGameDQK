@@ -1,108 +1,100 @@
+// Điều khiển trạng thái Anim và hướng Dir của nhân vật trong Animator. Khi Animation Event báo chạm mục
+// tiêu, gọi tác động đã đăng ký đúng một lần.
+
+using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Animator))]
-[RequireComponent(typeof(Rigidbody2D))]
 public class CharacterAnimDriver : MonoBehaviour
 {
-    public enum Anim { Idle, Walk, Hoe, Water, Harvest, Chop, Mine, CarryIdle, CarryWalk}
+    public enum Anim { Idle, Walk, Hoe, Water, Harvest, Chop, Mine, CarryIdle, CarryWalk }
     public enum Dir { Down, Up, Left, Right }
 
-    [Header("Movement Settings")]
-    public float moveSpeed = 5f;
-
-    Animator anim;
-    Rigidbody2D rb;
+    Animator animator;
     Dir facing = Dir.Down;
-    bool busy;
+    Anim activeAction;
+    Action pendingImpact;
+    public bool Busy { get; private set; }
 
-    void Awake()
+    void Awake() => animator = GetComponent<Animator>();
+    void OnDisable() => CancelAction();
+
+    public Vector2 FacingVector => facing switch
     {
-        anim = GetComponent<Animator>();
-        rb = GetComponent<Rigidbody2D>();
-    }
+        Dir.Down => Vector2.down, Dir.Up => Vector2.up,
+        Dir.Left => Vector2.left, _ => Vector2.right
+    };
 
-    void Update()
+    public void Face(Vector2 direction)
     {
-        if (busy) return;
-
-        Vector2 moveInput = ReadMovementInput();
-        SetMovement(moveInput);
-    }
-
-    void FixedUpdate()
-    {
-        if (busy)
-        {
-            if (rb != null) rb.linearVelocity = Vector2.zero;
-            return;
-        }
-
-        Vector2 moveInput = ReadMovementInput();
-
-        if (rb != null)
-        {
-            rb.linearVelocity = moveInput.normalized * moveSpeed;
-        }
-    }
-
-    Vector2 ReadMovementInput()
-    {
-        float moveX = 0f;
-        float moveY = 0f;
-
-        if (Keyboard.current != null)
-        {
-            if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) moveX = -1f;
-            else if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) moveX = 1f;
-
-            if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed) moveY = -1f;
-            else if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed) moveY = 1f;
-        }
-
-        return new Vector2(moveX, moveY);
+        if (direction == Vector2.zero) return;
+        facing = Mathf.Abs(direction.x) > Mathf.Abs(direction.y)
+            ? (direction.x < 0f ? Dir.Left : Dir.Right)
+            : (direction.y < 0f ? Dir.Down : Dir.Up);
     }
 
     public void SetMovement(Vector2 move, bool carrying = false)
     {
-        if (busy) return;
-
-        if (move.sqrMagnitude > 0.01f)
-        {
-            facing = Mathf.Abs(move.x) > Mathf.Abs(move.y)
-                ? (move.x < 0 ? Dir.Left : Dir.Right)
-                : (move.y < 0 ? Dir.Down : Dir.Up);
-        }
-
-        Anim a = move.sqrMagnitude > 0.01f
-            ? (carrying ? Anim.CarryWalk : Anim.Walk)
-            : (carrying ? Anim.CarryIdle : Anim.Idle);
-
-        Apply(a);
+        if (Busy) return;
+        Face(move);
+        bool walking = move != Vector2.zero;
+        Apply(carrying ? (walking ? Anim.CarryWalk : Anim.CarryIdle)
+                       : (walking ? Anim.Walk : Anim.Idle));
     }
 
-    public IEnumerator PlayAction(Anim action, float duration)
+    public void ShowCarryWalk() => Apply(Anim.CarryWalk);
+
+    public void Play(Anim action, Action impact = null)
     {
-        busy = true;
-        if (rb != null) rb.linearVelocity = Vector2.zero;
+        if (Busy) return;
+        pendingImpact = impact;
+        StartCoroutine(PlayAction(action));
+    }
+
+    public IEnumerator PlayAction(Anim action, float duration = -1f)
+    {
+        if (Busy) yield break;
+        Busy = true;
+        activeAction = action;
         Apply(action);
-        yield return new WaitForSeconds(duration);
-        busy = false;
+        int hash = Animator.StringToHash("Base Layer." + action);
+        animator.Play(hash, 0, 0f);
+        if (duration >= 0f)
+            yield return new WaitForSeconds(duration);
+        else
+        {
+            AnimatorStateInfo state;
+            do
+            {
+                yield return null;
+                state = animator.GetCurrentAnimatorStateInfo(0);
+            } while (state.fullPathHash != hash || state.normalizedTime < 1f);
+        }
+        pendingImpact = null;
+        Busy = false;
         Apply(Anim.Idle);
     }
 
-    public Vector2 FacingVector => facing switch
+    // Animation Event on the contact frame of each directional action clip.
+    public void OnActionImpact(int animation)
     {
-        Dir.Down => Vector2.down,
-        Dir.Up => Vector2.up,
-        Dir.Left => Vector2.left,
-        _ => Vector2.right
-    };
+        if (!Busy || animation != (int)activeAction) return;
+        var impact = pendingImpact;
+        pendingImpact = null;
+        impact?.Invoke();
+    }
 
-    void Apply(Anim a)
+    public void CancelAction()
     {
-        anim.SetInteger("Anim", (int)a);
-        anim.SetFloat("Dir", (float)facing);
+        StopAllCoroutines();
+        pendingImpact = null;
+        Busy = false;
+    }
+
+    void Apply(Anim action)
+    {
+        animator.SetInteger("Anim", (int)action);
+        animator.SetFloat("Dir", (float)facing);
     }
 }

@@ -1805146,9 +1805146,29 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 901770771}
     - target: {fileID: 179229487726367499, guid: 7b69aef878ee40b4c872727fde22d34e, type: 3}
-      propertyPath: soilTilemap
+      propertyPath: blockingTilemaps.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 179229487726367499, guid: 7b69aef878ee40b4c872727fde22d34e, type: 3}
+      propertyPath: blockingTilemaps.Array.data[0]
+      value:
+      objectReference: {fileID: 958944190}
+    - target: {fileID: 179229487726367499, guid: 7b69aef878ee40b4c872727fde22d34e, type: 3}
+      propertyPath: blockingTilemaps.Array.data[1]
+      value:
+      objectReference: {fileID: 419685222}
+    - target: {fileID: 179229487726367499, guid: 7b69aef878ee40b4c872727fde22d34e, type: 3}
+      propertyPath: blockingTilemaps.Array.data[2]
+      value:
+      objectReference: {fileID: 1506612869}
+    - target: {fileID: 179229487726367499, guid: 7b69aef878ee40b4c872727fde22d34e, type: 3}
+      propertyPath: blockingTilemaps.Array.data[3]
+      value:
+      objectReference: {fileID: 371287072}
+    - target: {fileID: 179229487726367499, guid: 7b69aef878ee40b4c872727fde22d34e, type: 3}
+      propertyPath: blockingTilemaps.Array.data[4]
       value: 
-      objectReference: {fileID: 864356715}
+      objectReference: {fileID: 1005278219}
     - target: {fileID: 179229487726367499, guid: 7b69aef878ee40b4c872727fde22d34e, type: 3}
       propertyPath: groundTilemap
       value: 

@@ -1,16 +1,10 @@
+// Nối thao tác trên cây gỗ với animation Chop và chuyển cú chặt trúng sang TreeController để xử lý máu cây.
+
 using UnityEngine;
 
-public class TreeInteraction : MonoBehaviour
+[RequireComponent(typeof(TreeController))]
+public class TreeInteraction : CellInteraction
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    public override CharacterAnimDriver.Anim Animation => CharacterAnimDriver.Anim.Chop;
+    public override void ApplyImpact() => GetComponent<TreeController>().Chop();
 }

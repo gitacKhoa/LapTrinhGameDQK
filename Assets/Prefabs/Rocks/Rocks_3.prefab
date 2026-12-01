@@ -34,6 +34,32 @@ Transform:
   - {fileID: 2773824939109793660}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2106744750253340211
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4606214714750547184}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4385e87ab9ec8634aa375bc29a1b402c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectPlacementData
+  width: 1
+  height: 1
+--- !u!114 &376501863846770452
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4606214714750547184}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de68e6e7afcf4dfead0ab94ae81697fe, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::RockInteraction
 --- !u!1 &4606214714750547184
 GameObject:
   m_ObjectHideFlags: 0
@@ -44,6 +70,8 @@ GameObject:
   m_Component:
   - component: {fileID: 6245504418904894121}
   - component: {fileID: 1206243114864254187}
+  - component: {fileID: 2106744750253340211}
+  - component: {fileID: 376501863846770452}
   m_Layer: 0
   m_Name: Props_Forest_204 (1)
   m_TagString: Untagged
@@ -125,6 +153,32 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1789955989766753046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7155892241533126902}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4385e87ab9ec8634aa375bc29a1b402c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectPlacementData
+  width: 1
+  height: 1
+--- !u!114 &1442392965118720206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7155892241533126902}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de68e6e7afcf4dfead0ab94ae81697fe, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::RockInteraction
 --- !u!1 &7155892241533126902
 GameObject:
   m_ObjectHideFlags: 0
@@ -135,6 +189,8 @@ GameObject:
   m_Component:
   - component: {fileID: 8697919348465870249}
   - component: {fileID: 5703147581452684904}
+  - component: {fileID: 1789955989766753046}
+  - component: {fileID: 1442392965118720206}
   m_Layer: 0
   m_Name: Props_Forest_203 (1)
   m_TagString: Untagged
@@ -216,6 +272,32 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &415752071098444227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8053904586354533552}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4385e87ab9ec8634aa375bc29a1b402c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectPlacementData
+  width: 1
+  height: 1
+--- !u!114 &357764962584336295
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8053904586354533552}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de68e6e7afcf4dfead0ab94ae81697fe, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::RockInteraction
 --- !u!1 &8053904586354533552
 GameObject:
   m_ObjectHideFlags: 0
@@ -226,6 +308,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2773824939109793660}
   - component: {fileID: 3638080839918028132}
+  - component: {fileID: 415752071098444227}
+  - component: {fileID: 357764962584336295}
   m_Layer: 0
   m_Name: Props_Forest_176
   m_TagString: Untagged
