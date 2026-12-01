@@ -1,3 +1,6 @@
+// Bản lưu của bộ art Living Farm. Công cụ Editor đọc CSV để tạo hoặc cập nhật các asset ItemData và CropData
+// của nông trại.
+
 // Assets/Editor/LivingFarmDataImporter.cs - CHƯA kiểm thử trong Unity.
 // Menu: Tools > Living Farm > Create Data Assets From CSV
 // Cần: Assets/Data/Source/items.csv, crops.csv; sprite đã được cắt: Assets/Art/Items/items_16.png, Assets/Art/Crops/crops_sheet.png

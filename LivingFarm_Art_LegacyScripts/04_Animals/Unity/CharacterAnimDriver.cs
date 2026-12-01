@@ -1,3 +1,6 @@
+// Bản lưu của bộ art Living Farm. Điều khiển animation theo hướng di chuyển và phát hành động trong khoảng
+// thời gian được chỉ định.
+
 using System.Collections;
 using UnityEngine;
 

@@ -1,3 +1,5 @@
+// Định nghĩa chi phí xây, lối vào, vùng va chạm và các ô mà một loại công trình chiếm trên bản đồ.
+
 using System;
 using UnityEngine;
 

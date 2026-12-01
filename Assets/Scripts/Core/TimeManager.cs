@@ -1,3 +1,6 @@
+// Điều khiển đồng hồ trong game, tốc độ trôi thời gian, tạm dừng và chuyển ngày. Phát sự kiện khi phút, giờ
+// hoặc ngày thay đổi.
+
 using System;
 using UnityEngine;
 

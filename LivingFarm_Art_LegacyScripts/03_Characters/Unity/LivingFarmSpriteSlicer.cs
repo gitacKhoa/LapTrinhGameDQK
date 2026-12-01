@@ -1,3 +1,6 @@
+// Bản lưu của bộ art Living Farm. Công cụ Editor cắt sprite sheet thành từng sprite và gán tên theo thứ tự
+// trong file names.txt.
+
 // Assets/Editor/LivingFarmSpriteSlicer.cs  (bản thay thế cho bản ở 01_Environment)
 // CHƯA kiểm thử trong Unity 6000.3.11f1. Chọn sheet PNG -> chuột phải -> Living Farm > Slice Sheet (names.txt)
 // names.txt: dòng đầu tùy chọn "#cell=WxH pivot=center|bottom" (mặc định 16x16 center), các dòng sau là tên sprite

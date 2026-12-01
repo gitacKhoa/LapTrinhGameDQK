@@ -1,3 +1,6 @@
+// Bản lưu của bộ art Living Farm. Định nghĩa dữ liệu vật phẩm, gồm loại, biểu tượng, giới hạn xếp chồng, giá
+// mua bán và năng lượng hồi khi ăn.
+
 using UnityEngine;
 
 public enum ItemCategory { Seed, Crop, Tool, Resource, AnimalProduct, Material, Fertilizer, Processed }

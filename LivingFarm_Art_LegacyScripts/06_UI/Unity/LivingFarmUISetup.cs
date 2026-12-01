@@ -1,3 +1,6 @@
+// Bản lưu của bộ art Living Farm. Công cụ Editor đọc cấu hình sprite giao diện từ CSV để thiết lập cách
+// import và viền 9-slice cho ảnh UI.
+
 // Assets/Editor/LivingFarmUISetup.cs - CHƯA kiểm thử trong Unity 6000.3.11f1.
 // Menu: Tools > Living Farm > Setup UI Sprites. Đọc Assets/Art/UI/ui_sprites.csv và đặt Sprite (Single), PPU 16, Point,
 // Uncompressed và 9-slice border cho từng PNG trong Assets/Art/UI/Sprites (và Icons).

@@ -1,3 +1,6 @@
+// Bản lưu của bộ art Living Farm. Công cụ Editor tạo AnimationClip và Animator Controller từ các sprite đã
+// cắt, dựa vào tên động tác, hướng và số khung hình.
+
 // Assets/Editor/LivingFarmAnimBuilder.cs - CHƯA kiểm thử trong Unity 6000.3.11f1.
 // Dùng sau khi đã cắt sheet bằng Slicer. Chọn sheet PNG (player/npc/animal) -> chuột phải ->
 // Living Farm > Build Animator From Sheet. Tool tạo AnimationClip cho mỗi (anim, hướng) và 1 AnimatorController

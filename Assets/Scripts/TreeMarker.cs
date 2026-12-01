@@ -1,3 +1,5 @@
+// Component đánh dấu đối tượng cây; hiện chỉ có các hàm vòng đời trống.
+
 using UnityEngine;
 
 public class TreeMarker : MonoBehaviour

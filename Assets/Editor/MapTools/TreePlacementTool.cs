@@ -1,4 +1,6 @@
-﻿
+﻿// Cửa sổ Object Placement trong Unity Editor để đặt prefab theo ô bằng chuột hoặc rải ngẫu nhiên trong vùng
+// chọn.
+
 using System;
 using System.Collections.Generic;
 using UnityEditor;

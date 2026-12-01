@@ -1,3 +1,5 @@
+// Hiển thị ngày và giờ lên chữ TextMeshPro, cập nhật khi nhận sự kiện thời gian từ TimeManager.
+
 using Core;
 using TMPro;
 using UnityEngine;

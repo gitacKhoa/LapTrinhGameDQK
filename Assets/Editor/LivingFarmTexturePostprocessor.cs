@@ -1,3 +1,5 @@
+// Tự cấu hình texture pixel art khi Unity import ảnh trong Assets/Art, gồm bộ lọc Point và chế độ không nén.
+
 // Assets/Editor/LivingFarmTexturePostprocessor.cs - CHƯA kiểm thử trong Unity 6000.3.11f1.
 // Tự áp dụng thiết lập pixel art cho mọi texture dưới Assets/Art/ khi import (không đổi Sprite Mode / border / pivot).
 using UnityEditor;

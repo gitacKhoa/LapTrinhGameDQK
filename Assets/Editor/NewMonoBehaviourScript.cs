@@ -1,3 +1,5 @@
+// Script mẫu trong thư mục Editor; hiện chỉ chứa khung Start và Update trống.
+
 using UnityEngine;
 
 public class NewMonoBehaviourScript : MonoBehaviour

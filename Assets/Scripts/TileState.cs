@@ -1,3 +1,5 @@
+// Chứa các cờ trạng thái của một ô đất: đã cày, đã tưới và có object.
+
 using UnityEngine;
 
 public struct TileState

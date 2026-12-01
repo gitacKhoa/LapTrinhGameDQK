@@ -1,3 +1,6 @@
+// Điều chỉnh màu và cường độ đèn Light2D theo giờ của TimeManager để tạo ánh sáng sáng sớm, giữa trưa, hoàng
+// hôn và ban đêm.
+
 using Core;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;

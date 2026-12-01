@@ -1,3 +1,6 @@
+// Bản lưu của bộ art Living Farm. Định nghĩa dữ liệu loài vật nuôi, gồm thức ăn, sản phẩm, chu kỳ cho sản
+// phẩm, giá mua và tài nguyên hiển thị.
+
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Living Farm/Animal Data", fileName = "Animal_")]

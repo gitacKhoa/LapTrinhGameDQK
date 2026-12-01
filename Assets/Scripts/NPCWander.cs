@@ -1,3 +1,6 @@
+// Điều khiển NPC và vật nuôi đi lang thang: nghỉ, chọn điểm ngẫu nhiên quanh vị trí ban đầu rồi di chuyển và
+// đổi animation theo hướng.
+
 using System.Collections;
 using UnityEngine;
 

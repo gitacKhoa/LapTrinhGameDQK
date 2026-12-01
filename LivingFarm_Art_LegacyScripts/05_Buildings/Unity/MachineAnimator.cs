@@ -1,3 +1,6 @@
+// Bản lưu của bộ art Living Farm. Chọn sprite để hiển thị trạng thái máy đang nghỉ, đang chạy hoặc đã sẵn
+// sàng nhận sản phẩm.
+
 using UnityEngine;
 
 /// Đổi sprite theo trạng thái máy (idle / working / ready). Không cần Animator.

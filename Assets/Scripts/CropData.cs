@@ -1,3 +1,6 @@
+// Định nghĩa giống cây trồng, mùa vụ, thời gian lớn, sản lượng và tái sinh. Chọn sprite theo tuổi cây và
+// tình trạng héo.
+
 using System;
 using UnityEngine;
 
