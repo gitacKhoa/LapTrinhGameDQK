@@ -3,6 +3,7 @@
 
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
 public class GridManager : MonoBehaviour
@@ -18,6 +19,17 @@ public class GridManager : MonoBehaviour
 
     readonly Dictionary<Vector3Int, TileState> tileStates = new();
     readonly PlacedObjectIndex placedObjects = new();
+
+    public bool IsReady => isActiveAndEnabled && grid != null && groundTilemap != null;
+
+    public static GridManager FindForScene(Scene scene, GridManager assigned)
+    {
+        if (assigned != null && assigned.IsReady) return assigned;
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var candidate in root.GetComponentsInChildren<GridManager>())
+                if (candidate.IsReady) return candidate;
+        return null;
+    }
 
     void OnEnable()
     {

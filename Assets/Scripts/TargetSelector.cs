@@ -15,7 +15,7 @@ public class TargetSelector : MonoBehaviour
     public static bool TryGetPointerCell(GridManager grid, Camera camera, out Vector3Int cell)
     {
         cell = default;
-        if (grid == null || camera == null || Pointer.current == null) return false;
+        if (grid == null || !grid.IsReady || camera == null || Pointer.current == null) return false;
         Vector2 screen = Pointer.current.position.ReadValue();
         if (!camera.pixelRect.Contains(screen)) return false;
         var ray = camera.ScreenPointToRay(screen);
@@ -27,6 +27,7 @@ public class TargetSelector : MonoBehaviour
 
     void Start()
     {
+        gridManager = GridManager.FindForScene(gameObject.scene, gridManager);
         if (mainCamera == null) mainCamera = Camera.main;
         if (player == null) player = GameObject.FindGameObjectWithTag("Player")?.transform;
         interactions = new PlayerInteraction(gridManager);

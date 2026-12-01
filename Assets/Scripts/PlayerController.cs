@@ -31,13 +31,9 @@ public class PlayerController : MonoBehaviour
 
     void Start()
     {
-        if (grid == null)
-            foreach (var root in gameObject.scene.GetRootGameObjects())
-            {
-                grid = root.GetComponentInChildren<GridManager>();
-                if (grid != null) break;
-            }
+        grid = GridManager.FindForScene(gameObject.scene, grid);
         if (grid != null) interactions = new PlayerInteraction(grid);
+        else Debug.LogWarning("Chưa thể tương tác. Hãy gán Grid và Ground Tilemap trên GridManager của scene.", this);
     }
 
     void Update()
@@ -64,7 +60,7 @@ public class PlayerController : MonoBehaviour
     bool TryGetReachableCell(bool targetInFront, out Vector3Int cell)
     {
         cell = default;
-        if (grid == null) return false;
+        if (grid == null || !grid.IsReady) return false;
         var origin = grid.WorldToCell(body.position);
         if (targetInFront) cell = origin + Vector3Int.RoundToInt(visuals.FacingVector);
         else if (!TargetSelector.TryGetPointerCell(grid, Camera.main, out cell)) return false;
@@ -85,7 +81,7 @@ public class PlayerController : MonoBehaviour
         visuals.Face(grid.CellToWorld(cell) - transform.position);
         visuals.Play(interaction.Animation, () =>
         {
-            if (PlayerInteraction.InReach(grid.WorldToCell(body.position), cell))
+            if (grid != null && grid.IsReady && PlayerInteraction.InReach(grid.WorldToCell(body.position), cell))
                 interaction.ApplyImpact();
         });
     }
