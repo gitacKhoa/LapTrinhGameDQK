@@ -25,6 +25,10 @@ public class GridManager : MonoBehaviour
     private List<ObjectPlacementData> placementObjects = new();
 
     private HashSet<Vector3Int> occupiedCells = new();
+
+    //BIEN PUBLIC 
+
+
     private void Start()
     {
         RefreshPlacementObjects();

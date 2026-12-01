@@ -1,108 +1,262 @@
+
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(Animator))]
-[RequireComponent(typeof(Rigidbody2D))]
-public class CharacterAnimDriver : MonoBehaviour
+[DisallowMultipleComponent]
+public class PlayerAnimationController : MonoBehaviour
 {
-    public enum Anim { Idle, Walk, Hoe, Water, Harvest, Chop, Mine, CarryIdle, CarryWalk}
-    public enum Dir { Down, Up, Left, Right }
+    // ==========================================
+    // 1. ANIMATION STATES
+    // ==========================================
 
-    [Header("Movement Settings")]
-    public float moveSpeed = 5f;
-
-    Animator anim;
-    Rigidbody2D rb;
-    Dir facing = Dir.Down;
-    bool busy;
-
-    void Awake()
+    public enum Anim
     {
-        anim = GetComponent<Animator>();
-        rb = GetComponent<Rigidbody2D>();
+        Idle = 0,
+        Walk = 1,
+        Hoe = 2,
+        Water = 3,
+        Harvest = 4,
+        Chop = 5,
+        Mine = 6,
+        CarryIdle = 7,
+        CarryWalk = 8
     }
 
-    void Update()
+    public enum Dir
     {
-        if (busy) return;
-
-        Vector2 moveInput = ReadMovementInput();
-        SetMovement(moveInput);
+        Down = 0,
+        Up = 1,
+        Left = 2,
+        Right = 3
     }
 
-    void FixedUpdate()
-    {
-        if (busy)
-        {
-            if (rb != null) rb.linearVelocity = Vector2.zero;
-            return;
-        }
 
-        Vector2 moveInput = ReadMovementInput();
+    // ==========================================
+    // 2. REFERENCES
+    // ==========================================
 
-        if (rb != null)
-        {
-            rb.linearVelocity = moveInput.normalized * moveSpeed;
-        }
-    }
+    [Header("References")]
 
-    Vector2 ReadMovementInput()
-    {
-        float moveX = 0f;
-        float moveY = 0f;
+    [SerializeField] private Animator animator;
 
-        if (Keyboard.current != null)
-        {
-            if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) moveX = -1f;
-            else if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) moveX = 1f;
 
-            if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed) moveY = -1f;
-            else if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed) moveY = 1f;
-        }
+    // ==========================================
+    // 3. ANIMATOR PARAMETERS
+    // ==========================================
 
-        return new Vector2(moveX, moveY);
-    }
+    [Header("Animator Parameters")]
 
-    public void SetMovement(Vector2 move, bool carrying = false)
-    {
-        if (busy) return;
+    [SerializeField] private string animParameter = "Anim";
+    [SerializeField] private string dirParameter = "Dir";
 
-        if (move.sqrMagnitude > 0.01f)
-        {
-            facing = Mathf.Abs(move.x) > Mathf.Abs(move.y)
-                ? (move.x < 0 ? Dir.Left : Dir.Right)
-                : (move.y < 0 ? Dir.Down : Dir.Up);
-        }
+    private int animHash;
+    private int dirHash;
 
-        Anim a = move.sqrMagnitude > 0.01f
-            ? (carrying ? Anim.CarryWalk : Anim.Walk)
-            : (carrying ? Anim.CarryIdle : Anim.Idle);
 
-        Apply(a);
-    }
+    // ==========================================
+    // 4. RUNTIME DATA
+    // ==========================================
 
-    public IEnumerator PlayAction(Anim action, float duration)
-    {
-        busy = true;
-        if (rb != null) rb.linearVelocity = Vector2.zero;
-        Apply(action);
-        yield return new WaitForSeconds(duration);
-        busy = false;
-        Apply(Anim.Idle);
-    }
+    private Dir facingDirection = Dir.Down;
 
-    public Vector2 FacingVector => facing switch
+    private Vector2 currentMoveInput;
+    private bool isCarrying;
+
+    private Coroutine actionCoroutine;
+
+
+    // ==========================================
+    // 5. PUBLIC PROPERTIES
+    // ==========================================
+
+    public bool IsBusy { get; private set; }
+
+    public Dir Facing => facingDirection;
+
+    public Vector2 FacingDirection => facingDirection switch
     {
         Dir.Down => Vector2.down,
         Dir.Up => Vector2.up,
         Dir.Left => Vector2.left,
-        _ => Vector2.right
+        Dir.Right => Vector2.right,
+        _ => Vector2.down
     };
 
-    void Apply(Anim a)
+
+    // ==========================================
+    // 6. INITIALIZATION
+    // ==========================================
+
+    private void Reset()
     {
-        anim.SetInteger("Anim", (int)a);
-        anim.SetFloat("Dir", (float)facing);
+        animator = GetComponentInChildren<Animator>(true);
+    }
+
+    private void Awake()
+    {
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>(true);
+
+        if (animator == null)
+        {
+            Debug.LogError(
+                "PlayerAnimationController: Animator is missing!",
+                this
+            );
+
+            enabled = false;
+            return;
+        }
+
+        animHash = Animator.StringToHash(animParameter);
+        dirHash = Animator.StringToHash(dirParameter);
+
+        Apply(Anim.Idle);
+    }
+
+    private void OnDisable()
+    {
+        if (actionCoroutine != null)
+        {
+            StopCoroutine(actionCoroutine);
+            actionCoroutine = null;
+        }
+
+        IsBusy = false;
+    }
+
+
+    // ==========================================
+    // 7. MOVEMENT ANIMATION
+    // ==========================================
+
+    public void SetMovement(Vector2 move, bool carrying = false)
+    {
+        // Store latest movement information.
+        // These values are also used when an action finishes.
+
+        currentMoveInput = Vector2.ClampMagnitude(move, 1f);
+        isCarrying = carrying;
+
+        // Do not interrupt an action animation.
+        if (IsBusy)
+            return;
+
+        UpdateFacingDirection(currentMoveInput);
+
+        Apply(GetMovementAnimation());
+    }
+
+    private Anim GetMovementAnimation()
+    {
+        bool isMoving = currentMoveInput.sqrMagnitude > 0.001f;
+
+        if (isCarrying)
+        {
+            return isMoving
+                ? Anim.CarryWalk
+                : Anim.CarryIdle;
+        }
+
+        return isMoving
+            ? Anim.Walk
+            : Anim.Idle;
+    }
+
+
+    // ==========================================
+    // 8. FACING DIRECTION
+    // ==========================================
+
+    private void UpdateFacingDirection(Vector2 move)
+    {
+        if (move.sqrMagnitude <= 0.001f)
+            return;
+
+        // Choose the dominant movement axis.
+        // When diagonal values are equal, prioritize vertical.
+
+        if (Mathf.Abs(move.x) > Mathf.Abs(move.y))
+        {
+            facingDirection = move.x < 0
+                ? Dir.Left
+                : Dir.Right;
+        }
+        else
+        {
+            facingDirection = move.y < 0
+                ? Dir.Down
+                : Dir.Up;
+        }
+    }
+
+
+    // ==========================================
+    // 9. ACTION ANIMATION
+    // ==========================================
+
+    public bool TryPlayAction(Anim action, float duration)
+    {
+        if (animator == null || IsBusy)
+            return false;
+
+        // Prevent using locomotion states as action animations.
+
+        if (action == Anim.Idle ||
+            action == Anim.Walk ||
+            action == Anim.CarryIdle ||
+            action == Anim.CarryWalk)
+        {
+            Debug.LogWarning(
+                "TryPlayAction only accepts action animations.",
+                this
+            );
+
+            return false;
+        }
+
+        if (duration < 0f)
+        {
+            Debug.LogWarning("Animation duration cannot be negative.", this);
+            return false;
+        }
+
+        IsBusy = true;
+
+        actionCoroutine = StartCoroutine(
+            PlayActionRoutine(action, duration)
+        );
+
+        return true;
+    }
+
+    private IEnumerator PlayActionRoutine(Anim action, float duration)
+    {
+        Apply(action);
+
+        yield return new WaitForSeconds(duration);
+
+        // Action completed.
+        IsBusy = false;
+        actionCoroutine = null;
+
+        // Restore movement animation according to the latest input.
+        UpdateFacingDirection(currentMoveInput);
+
+        Apply(GetMovementAnimation());
+    }
+
+
+    // ==========================================
+    // 10. APPLY ANIMATION
+    // ==========================================
+
+    private void Apply(Anim animation)
+    {
+        if (animator == null)
+            return;
+
+        animator.SetInteger(animHash, (int)animation);
+        animator.SetFloat(dirHash, (float)facingDirection);
     }
 }
