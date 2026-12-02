@@ -18,6 +18,11 @@ public class TreeController : MonoBehaviour
     {
         if (currentHealth <= 0) return;
         if (--currentHealth == 0)
+        {
+            var drop = data != null && data.dropItem != null ? data.dropItem : PlayerInventory.FindItem("wood");
+            var amount = data != null ? Mathf.Max(1, data.dropAmount) : 1;
+            PlayerInventory.Add(drop, amount);
             gameObject.SetActive(false);
+        }
     }
 }

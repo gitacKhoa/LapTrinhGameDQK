@@ -10,6 +10,10 @@ public class TreeData : ScriptableObject
 
     public int maxHealth;
 
+    [Header("Rơi vật phẩm")]
+    public ItemData dropItem;
+    [Min(1)] public int dropAmount = 1;
+
     public Vector2Int footprintSize;
 
     public Sprite[] growthSprites;
