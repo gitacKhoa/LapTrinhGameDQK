@@ -3,11 +3,13 @@ using UnityEngine;
 
 public class PlayerInteraction : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] private GridManager gridManager;
     [SerializeField] private Camera mainCamera;
     [SerializeField] private PlayerController playerController;
-
+    [SerializeField] private PlayerToolController playerToolController;
+    [SerializeField] private CellInteraction cellInteraction;
+    
+    private PlayerAnimationController animationController;
 
 
     // ==========================================
@@ -22,71 +24,45 @@ public class PlayerInteraction : MonoBehaviour
     // BIẾN PUBLIC
     public Vector3Int TargetCell { get; private set; }
 
+    public Vector2 FacingDirection =>
+    animationController != null
+        ? animationController.FacingDirection
+        : Vector2.down;
+
 
     private void Awake()
     {
         
         mainCamera = Camera.main;
         playerController = GetComponent<PlayerController>();
+        animationController = GetComponent<PlayerAnimationController>();
+        gridManager = FindFirstObjectByType<GridManager>();
+        cellInteraction = new CellInteraction(gridManager, animationController);
     }
     private void OnEnable()
     {
         playerController.RightClickRequested += Interact;
+        playerController.AttackActionRequested += Attack;
     }
     void Start()
     {
-        }
+    }
 
-    // Update is called once per frame
     void Update()
     {
 
     }
-    
+
     public void Interact(Vector3 mousePos)
     {
-        //kiểm tra có tương tác trúng object không bằng collider
+        // Chuyển vị trí chuột từ Screen Space sang World Space
+        Vector3 worldPos = mainCamera.ScreenToWorldPoint(mousePos);
 
-        Vector3 worldPos = Camera.main.ScreenToWorldPoint(mousePos);
+        UpdateFacingDirection(worldPos);
 
-        Vector2 worldPosition = worldPos;
-        Collider2D targetCollider =
-        Physics2D.OverlapPoint(worldPosition, targetLayers);
-         
-        if (targetCollider == null) {
-            //nếu ko có, kiểm tra ô có bị chiếm dụng không
-            Vector3Int TargetCell = gridManager.WorldToCell(worldPos);
-
-            if (gridManager.IsOccupiedByObject(TargetCell))
-            {
-                return;
-
-            }
-
-            else {                 //nếu không bị chiếm dụng, gọi hàm tương tác với ô đó
-
-            }
-            return;
-
-        }
-
-        
-
-        // nếu có, kiểm tra xem object có thể tương tác không
-        IInteractable interactable =
-        targetCollider.GetComponentInParent<IInteractable>();
-
-        if (interactable == null)
-        {
-            return;
-        }
-
-
-        if (!interactable.CanInteract(playerController))
-            return;
-
-        interactable.Interact(playerController);
-
+        // Tương tác với object và tile
+        InteractWithObject(worldPos);
+        InteractWithCell(worldPos);
     }
 
     public void Attack(Vector3 mousePos)
@@ -97,6 +73,64 @@ public class PlayerInteraction : MonoBehaviour
 
         Collider2D targetCollider =
         Physics2D.OverlapPoint(worldPosition, targetLayers);
+
+
+        if (targetCollider == null)
+        {
+            return;
+        }
+        //goij ham  tuong tac voi object
+
+        IDestroyable destroyable = targetCollider.GetComponentInParent<IDestroyable>();
+
+        if (destroyable == null)
+        {
+            return;
+        }
+
+        if (!destroyable.CanDestroy(playerController)) // co the them bien kiem tra do manh cua riu
+            return;
+
+        destroyable.Destroy(playerController);
     }
 
+
+    public void InteractWithCell(Vector3 worldPos)
+    {
+        Vector3Int cellPos = gridManager.WorldToCell(worldPos);
+
+        cellInteraction.Interact(
+            cellPos,
+            PlayerToolController.ToolType.WateringCan
+        );
+    }
+
+    public void InteractWithObject(Vector2 worldPosition)
+    {
+        Collider2D targetCollider =
+            Physics2D.OverlapPoint(worldPosition, targetLayers);
+
+        if (targetCollider == null)
+            return;
+
+        IInteractable interactable =
+            targetCollider.GetComponentInParent<IInteractable>();
+
+        if (interactable == null)
+            return;
+
+        if (!interactable.CanInteract(playerController))
+            return;
+
+        interactable.Interact(playerController);
+    }
+
+    //tính hướng
+    private void UpdateFacingDirection(Vector3 worldPos)
+    {
+        Vector2 direction =
+            (Vector2)(worldPos - transform.position);
+
+        playerController.SetFacingDirection(direction);
+    }
 }

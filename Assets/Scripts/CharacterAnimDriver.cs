@@ -1,4 +1,4 @@
-
+﻿
 using System.Collections;
 using UnityEngine;
 
@@ -142,7 +142,7 @@ public class PlayerAnimationController : MonoBehaviour
         if (IsBusy)
             return;
 
-        UpdateFacingDirection(currentMoveInput);
+        SetFacingDirection(currentMoveInput);
 
         Apply(GetMovementAnimation());
     }
@@ -164,31 +164,31 @@ public class PlayerAnimationController : MonoBehaviour
     }
 
 
-    // ==========================================
-    // 8. FACING DIRECTION
-    // ==========================================
+    //// ==========================================
+    //// 8. FACING DIRECTION (LOẠI)
+    //// ==========================================
 
-    private void UpdateFacingDirection(Vector2 move)
-    {
-        if (move.sqrMagnitude <= 0.001f)
-            return;
+    //private void UpdateFacingDirection(Vector2 move)
+    //{
+    //    if (move.sqrMagnitude <= 0.001f)
+    //        return;
 
-        // Choose the dominant movement axis.
-        // When diagonal values are equal, prioritize vertical.
+    //    // Choose the dominant movement axis.
+    //    // When diagonal values are equal, prioritize vertical.
 
-        if (Mathf.Abs(move.x) > Mathf.Abs(move.y))
-        {
-            facingDirection = move.x < 0
-                ? Dir.Left
-                : Dir.Right;
-        }
-        else
-        {
-            facingDirection = move.y < 0
-                ? Dir.Down
-                : Dir.Up;
-        }
-    }
+    //    if (Mathf.Abs(move.x) > Mathf.Abs(move.y))
+    //    {
+    //        facingDirection = move.x < 0
+    //            ? Dir.Left
+    //            : Dir.Right;
+    //    }
+    //    else
+    //    {
+    //        facingDirection = move.y < 0
+    //            ? Dir.Down
+    //            : Dir.Up;
+    //    }
+    //}
 
 
     // ==========================================
@@ -240,9 +240,6 @@ public class PlayerAnimationController : MonoBehaviour
         IsBusy = false;
         actionCoroutine = null;
 
-        // Restore movement animation according to the latest input.
-        UpdateFacingDirection(currentMoveInput);
-
         Apply(GetMovementAnimation());
     }
 
@@ -257,6 +254,36 @@ public class PlayerAnimationController : MonoBehaviour
             return;
 
         animator.SetInteger(animHash, (int)animation);
+        animator.SetFloat(dirHash, (float)facingDirection);
+    }
+
+
+    public void SetFacingDirection(Vector2 direction)
+    {
+        if (direction.sqrMagnitude <= 0.001f)
+            return;
+
+        if (Mathf.Abs(direction.x) > Mathf.Abs(direction.y))
+        {
+            facingDirection = direction.x < 0
+                ? Dir.Left
+                : Dir.Right;
+        }
+        else
+        {
+            facingDirection = direction.y < 0
+                ? Dir.Down
+                : Dir.Up;
+        }
+
+        ApplyCurrentAnimationDirection();
+    }
+
+    private void ApplyCurrentAnimationDirection()
+    {
+        if (animator == null)
+            return;
+
         animator.SetFloat(dirHash, (float)facingDirection);
     }
 }

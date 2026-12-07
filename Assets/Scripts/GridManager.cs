@@ -13,6 +13,9 @@ public class GridManager : MonoBehaviour
     [Header("Tillable Ground")]
     [SerializeField] private List<TileBase> tillableGroundTiles;
 
+    [Header("TilledTile")]
+    [SerializeField] private TileBase tilledRuleTile;
+
     [Header("Blocking Objects")]
     [SerializeField] private LayerMask blockingLayers;
 
@@ -28,7 +31,27 @@ public class GridManager : MonoBehaviour
 
     //BIEN PUBLIC 
 
+    private void Awake()
+    {
+        if (grid == null)
+            grid = GetComponent<Grid>();
 
+        Tilemap[] tilemaps = GetComponentsInChildren<Tilemap>(true);
+
+        foreach (Tilemap tilemap in tilemaps)
+        {
+            switch (tilemap.gameObject.name)
+            {
+                case "Ground":
+                    groundTilemap = tilemap;
+                    break;
+
+                case "Soil":
+                    soilTilemap = tilemap;
+                    break;
+            }
+        }
+    }
     private void Start()
     {
         RefreshPlacementObjects();
@@ -203,7 +226,8 @@ public class GridManager : MonoBehaviour
     }
 
     // Cuốc đất
-    public bool TillCell(Vector3Int cell, TileBase tilledRuleTile)
+    // TUONG TAC VOI CELL
+    public bool TillCell(Vector3Int cell)
     {
         if (IsBlocked(cell))
             return false;
@@ -235,4 +259,27 @@ public class GridManager : MonoBehaviour
 
         return true;
     }
+
+    public bool WaterTilledCell(Vector3Int cell)
+    {
+        if (!IsTilled(cell))
+            return false;
+
+        TileState state = GetTileState(cell);
+
+        if (state.IsWet)
+            return false;
+
+        state.IsWet = true;
+
+        SetTileState(cell, state);
+
+        return true;
+    }
+
+    public void WaterCell(Vector3Int cell)
+    {
+        
+    }
+
 }

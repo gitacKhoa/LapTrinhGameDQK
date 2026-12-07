@@ -290,5 +290,8 @@ public class PlayerController : MonoBehaviour
         AttackActionRequested?.Invoke(mousePosition);
     }
 
-
+    public void SetFacingDirection(Vector2 direction)
+    {
+        animationController?.SetFacingDirection(direction);
+    }
 }
