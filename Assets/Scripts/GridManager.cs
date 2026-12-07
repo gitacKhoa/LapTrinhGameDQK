@@ -13,9 +13,7 @@ public class GridManager : MonoBehaviour
     [SerializeField] Tilemap soilTilemap;
     [SerializeField] TileBase tilledTile;
     [SerializeField] List<TileBase> tillableGroundTiles = new();
-    [SerializeField] LayerMask blockingLayers;
     [SerializeField] Tilemap[] blockingTilemaps = {};
-    [SerializeField] Transform objectsRoot;
 
     readonly Dictionary<Vector3Int, TileState> tileStates = new();
     readonly PlacedObjectIndex placedObjects = new();
@@ -30,7 +28,6 @@ public class GridManager : MonoBehaviour
     [Header("Object Placement")]
     [SerializeField] private Transform objectsRoot;
 
-    private Dictionary<Vector3Int, TileState> tileStates = new();
 
     private List<ObjectPlacementData> placementObjects = new();
 
@@ -61,11 +58,7 @@ public class GridManager : MonoBehaviour
     }
     private void Start()
     {
-        if (assigned != null && assigned.IsReady) return assigned;
-        foreach (var root in scene.GetRootGameObjects())
-            foreach (var candidate in root.GetComponentsInChildren<GridManager>())
-                if (candidate.IsReady) return candidate;
-        return null;
+
     }
 
     void OnEnable()
@@ -130,7 +123,7 @@ public class GridManager : MonoBehaviour
 
     public void TillNewCell(Vector3Int cell)
     {
-        if (CanTill(cell)) TillCell(cell, tilledTile);
+        if (CanTill(cell)) TillCell(cell);
     }
 
     public void WaterCell(Vector3Int cell)
@@ -151,7 +144,6 @@ public class GridManager : MonoBehaviour
         if (IsBlocked(cell)) return false;
         bool till = !IsTilled(cell);
         if (till && (tilledRuleTile == null || !IsTillableGround(cell))) return false;
-        EnsureSoilLayer();
         soilTilemap.SetTile(cell, till ? tilledRuleTile : null);
         var state = GetTileState(cell);
         state.IsTilled = till;
@@ -177,9 +169,6 @@ public class GridManager : MonoBehaviour
         return true;
     }
 
-    public void WaterCell(Vector3Int cell)
-    {
-        
-    }
+
 
 }
