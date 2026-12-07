@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7202666553065891408}
   - component: {fileID: 6941974209093320859}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Trunk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -101,7 +101,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8761957770495051547}
   - component: {fileID: 82943454289525553}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Base
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -207,7 +207,8 @@ GameObject:
   - component: {fileID: -8085891491985804103}
   - component: {fileID: 3798192028638765826}
   - component: {fileID: 4539658124565471301}
-  m_Layer: 0
+  - component: {fileID: 7755873089153079163}
+  m_Layer: 3
   m_Name: Tree_2_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -277,6 +278,18 @@ MonoBehaviour:
   visualOffset: {x: 0, y: 0, z: 0}
   bottomLeftCell: {x: 0, y: 0, z: 0}
   hasPlacementCell: 0
+--- !u!114 &7755873089153079163
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3249602209830966094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd1eae85a5aa0b04db1bfbd4fe424e21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeInteraction
 --- !u!1 &7326032591079748706
 GameObject:
   m_ObjectHideFlags: 0
@@ -287,7 +300,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2939092300248134075}
   - component: {fileID: 4155159407486478596}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Shadow
   m_TagString: Untagged
   m_Icon: {fileID: 0}

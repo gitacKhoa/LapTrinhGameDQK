@@ -1,28 +1,16 @@
 // Điều phối di chuyển và tương tác của Player: nhận lệnh, kiểm tra ô trong tầm, dừng hoặc di chuyển
 // Rigidbody2D và yêu cầu phát animation.
 
-using UnityEngine;
-using UnityEngine.InputSystem;
-using Anim = CharacterAnimDriver.Anim;
-
-[RequireComponent(typeof(CharacterAnimDriver), typeof(Rigidbody2D))]
-public class PlayerController : MonoBehaviour
+public class PlayerToolController : MonoBehaviour
 {
-    [SerializeField] float moveSpeed = 5f;
-    [SerializeField] GridManager grid;
-    [SerializeField] PlayerAnimationSelection selection = new();
-
-    CharacterAnimDriver visuals;
-    Rigidbody2D body;
-    PlayerActionInput input;
-    PlayerInteraction interactions;
-    Vector2 movement;
-    Vector2? stoppedInput;
-    bool carrying;
-    bool previewCarryWalk;
-    bool manualPlayback;
-
-    void Awake()
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public enum ToolType
+    {
+        None,
+        Hoe,
+        WateringCan
+    }
+    void Start()
     {
         visuals = GetComponent<CharacterAnimDriver>();
         body = GetComponent<Rigidbody2D>();

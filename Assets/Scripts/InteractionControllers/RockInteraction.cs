@@ -1,15 +1,18 @@
-// Xử lý khai thác đá bằng animation Mine, đếm số cú đào còn lại và tắt tảng đá khi đã khai thác hết.
+// Component đánh dấu đối tượng cây; hiện chỉ có các hàm vòng đời trống.
 
 using UnityEngine;
 
-public class RockInteraction : CellInteraction
+public class RockInteraction : MonoBehaviour
 {
-    [SerializeField, Min(1)] int hitsRemaining = 3;
-    public override CharacterAnimDriver.Anim Animation => CharacterAnimDriver.Anim.Mine;
-
-    public override void ApplyImpact()
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
     {
-        if (--hitsRemaining <= 0)
-            gameObject.SetActive(false);
+        
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
     }
 }

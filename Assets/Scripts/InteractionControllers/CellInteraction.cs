@@ -1,13 +1,31 @@
-// Lớp cơ sở cho object tương tác trên bản đồ. Mỗi loại object khai báo animation, điều kiện cho phép tương
-// tác và tác động khi bị chạm.
-
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
-// A placed object supplies its own action and gameplay effect.
-[RequireComponent(typeof(ObjectPlacementData))]
-public abstract class CellInteraction : MonoBehaviour
+public class CellInteraction
 {
-    public abstract CharacterAnimDriver.Anim Animation { get; }
-    public virtual bool Available => isActiveAndEnabled;
-    public abstract void ApplyImpact();
+    private HoeHandler hoeHandler;
+    private WateringHandler wateringHandler;
+    private PlayerAnimationController animationController;
+    public CellInteraction(GridManager gridManager, PlayerAnimationController animationController)
+    {
+        hoeHandler = new HoeHandler(gridManager, animationController);
+        wateringHandler = new WateringHandler(gridManager, animationController);
+    }
+
+    public bool Interact(
+        Vector3Int cell,
+        PlayerToolController.ToolType tool)
+    {
+        switch (tool)
+        {
+            case PlayerToolController.ToolType.Hoe:
+                return hoeHandler.Execute(cell);
+
+            case PlayerToolController.ToolType.WateringCan:
+                return wateringHandler.Execute(cell);
+        }
+
+        return false;
+    }
 }

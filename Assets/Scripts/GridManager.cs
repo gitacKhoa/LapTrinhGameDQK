@@ -20,9 +20,46 @@ public class GridManager : MonoBehaviour
     readonly Dictionary<Vector3Int, TileState> tileStates = new();
     readonly PlacedObjectIndex placedObjects = new();
 
-    public bool IsReady => isActiveAndEnabled && grid != null && groundTilemap != null;
+    [Header("TilledTile")]
+    [SerializeField] private TileBase tilledRuleTile;
 
-    public static GridManager FindForScene(Scene scene, GridManager assigned)
+    [Header("Blocking Objects")]
+    [SerializeField] private LayerMask blockingLayers;
+
+    // Chỉ lưu trạng thái những ô đã có thay đổi
+    [Header("Object Placement")]
+    [SerializeField] private Transform objectsRoot;
+
+    private Dictionary<Vector3Int, TileState> tileStates = new();
+
+    private List<ObjectPlacementData> placementObjects = new();
+
+    private HashSet<Vector3Int> occupiedCells = new();
+
+    //BIEN PUBLIC 
+
+    private void Awake()
+    {
+        if (grid == null)
+            grid = GetComponent<Grid>();
+
+        Tilemap[] tilemaps = GetComponentsInChildren<Tilemap>(true);
+
+        foreach (Tilemap tilemap in tilemaps)
+        {
+            switch (tilemap.gameObject.name)
+            {
+                case "Ground":
+                    groundTilemap = tilemap;
+                    break;
+
+                case "Soil":
+                    soilTilemap = tilemap;
+                    break;
+            }
+        }
+    }
+    private void Start()
     {
         if (assigned != null && assigned.IsReady) return assigned;
         foreach (var root in scene.GetRootGameObjects())
@@ -107,7 +144,9 @@ public class GridManager : MonoBehaviour
         soilTilemap.SetColor(cell, new Color(0.65f, 0.68f, 0.75f));
     }
 
-    public bool TillCell(Vector3Int cell, TileBase tilledRuleTile)
+    // Cuốc đất
+    // TUONG TAC VOI CELL
+    public bool TillCell(Vector3Int cell)
     {
         if (IsBlocked(cell)) return false;
         bool till = !IsTilled(cell);
@@ -121,20 +160,26 @@ public class GridManager : MonoBehaviour
         return true;
     }
 
-    void EnsureSoilLayer()
+    public bool WaterTilledCell(Vector3Int cell)
     {
-        if (soilTilemap != null) return;
-        var layer = new GameObject("Tilled Soil", typeof(Tilemap), typeof(TilemapRenderer));
-        layer.transform.SetParent(groundTilemap.transform.parent, false);
-        layer.transform.localPosition = groundTilemap.transform.localPosition;
-        layer.transform.localRotation = groundTilemap.transform.localRotation;
-        layer.transform.localScale = groundTilemap.transform.localScale;
-        soilTilemap = layer.GetComponent<Tilemap>();
-        soilTilemap.tileAnchor = groundTilemap.tileAnchor;
-        var groundRenderer = groundTilemap.GetComponent<TilemapRenderer>();
-        var renderer = layer.GetComponent<TilemapRenderer>();
-        renderer.sharedMaterial = groundRenderer.sharedMaterial;
-        renderer.sortingLayerID = groundRenderer.sortingLayerID;
-        renderer.sortingOrder = groundRenderer.sortingOrder + 10;
+        if (!IsTilled(cell))
+            return false;
+
+        TileState state = GetTileState(cell);
+
+        if (state.IsWet)
+            return false;
+
+        state.IsWet = true;
+
+        SetTileState(cell, state);
+
+        return true;
     }
+
+    public void WaterCell(Vector3Int cell)
+    {
+        
+    }
+
 }
