@@ -1,136 +1,153 @@
-﻿using System;
 using UnityEngine;
 
+[DisallowMultipleComponent]
+[RequireComponent(typeof(PlayerController), typeof(PlayerToolController))]
 public class PlayerInteraction : MonoBehaviour
 {
     [SerializeField] private GridManager gridManager;
     [SerializeField] private Camera mainCamera;
     [SerializeField] private PlayerController playerController;
     [SerializeField] private PlayerToolController playerToolController;
-    [SerializeField] private CellInteraction cellInteraction;
-    
-    private PlayerAnimationController animationController;
-
-
-    // ==========================================
-    // 2. TARGET DETECTION
-    // ==========================================
 
     [Header("Target Detection")]
+    [SerializeField] private LayerMask targetLayers = ~0;
 
-    [SerializeField] private LayerMask targetLayers;
+    private CellInteraction cellInteraction;
+    private PlayerAnimationController animationController;
 
-
-    // BIẾN PUBLIC
     public Vector3Int TargetCell { get; private set; }
-
-    public Vector2 FacingDirection =>
-    animationController != null
-        ? animationController.FacingDirection
-        : Vector2.down;
-
+    public Vector2 FacingDirection => playerController != null
+        ? playerController.FacingDirection : Vector2.down;
 
     private void Awake()
     {
-        
-        mainCamera = Camera.main;
-        playerController = GetComponent<PlayerController>();
-        animationController = GetComponent<PlayerAnimationController>();
-        gridManager = FindFirstObjectByType<GridManager>();
-        cellInteraction = new CellInteraction(gridManager, animationController);
+        if (playerController == null) playerController = GetComponent<PlayerController>();
+        if (playerToolController == null) playerToolController = GetComponent<PlayerToolController>();
+        animationController = GetComponentInChildren<PlayerAnimationController>(true);
+        BindSceneReferences();
     }
+
     private void OnEnable()
     {
+        BindSceneReferences();
+        if (playerController == null) return;
         playerController.RightClickRequested += Interact;
         playerController.AttackActionRequested += Attack;
     }
-    void Start()
+
+    private void OnDisable()
     {
+        if (playerController == null) return;
+        playerController.RightClickRequested -= Interact;
+        playerController.AttackActionRequested -= Attack;
     }
 
-    void Update()
+    private void BindSceneReferences()
     {
+        // Never pick a grid or camera from a different additively loaded scene.
+        if (gridManager != null && gridManager.gameObject.scene != gameObject.scene)
+            gridManager = null;
+        if (mainCamera != null && mainCamera.gameObject.scene != gameObject.scene)
+            mainCamera = null;
 
+        if (gridManager == null || mainCamera == null)
+        {
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+            {
+                if (gridManager == null)
+                {
+                    foreach (var candidate in root.GetComponentsInChildren<GridManager>())
+                    {
+                        if (!candidate.isActiveAndEnabled) continue;
+                        gridManager = candidate;
+                        break;
+                    }
+                }
+                if (mainCamera == null)
+                {
+                    foreach (var candidate in root.GetComponentsInChildren<Camera>())
+                    {
+                        if (!candidate.isActiveAndEnabled || !candidate.CompareTag("MainCamera")) continue;
+                        mainCamera = candidate;
+                        break;
+                    }
+                }
+            }
+        }
+        cellInteraction = gridManager != null
+            ? new CellInteraction(gridManager, animationController) : null;
+    }
+
+    private bool TryGetWorldPosition(Vector3 screenPosition, out Vector3 worldPosition)
+    {
+        worldPosition = default;
+        if (!isActiveAndEnabled || playerController == null || playerController.IsBusy) return false;
+        if (mainCamera == null || mainCamera.gameObject.scene != gameObject.scene ||
+            gridManager == null || gridManager.gameObject.scene != gameObject.scene)
+            BindSceneReferences();
+        if (mainCamera == null) return false;
+
+        var plane = new Plane(Vector3.forward, transform.position);
+        var ray = mainCamera.ScreenPointToRay(screenPosition);
+        if (!plane.Raycast(ray, out float distance)) return false;
+        worldPosition = ray.GetPoint(distance);
+        return true;
     }
 
     public void Interact(Vector3 mousePos)
     {
-        // Chuyển vị trí chuột từ Screen Space sang World Space
-        Vector3 worldPos = mainCamera.ScreenToWorldPoint(mousePos);
-
+        if (!TryGetWorldPosition(mousePos, out var worldPos)) return;
         UpdateFacingDirection(worldPos);
-
-        // Tương tác với object và tile
-        InteractWithObject(worldPos);
-        InteractWithCell(worldPos);
+        if (!InteractWithObject(worldPos)) InteractWithCell(worldPos);
     }
 
     public void Attack(Vector3 mousePos)
     {
-        Vector3 worldPos = Camera.main.ScreenToWorldPoint(mousePos);
-
-        Vector2 worldPosition = worldPos;
-
-        Collider2D targetCollider =
-        Physics2D.OverlapPoint(worldPosition, targetLayers);
-
-
-        if (targetCollider == null)
-        {
-            return;
-        }
-        //goij ham  tuong tac voi object
-
-        IDestroyable destroyable = targetCollider.GetComponentInParent<IDestroyable>();
-
-        if (destroyable == null)
-        {
-            return;
-        }
-
-        if (!destroyable.CanDestroy(playerController)) // co the them bien kiem tra do manh cua riu
-            return;
-
+        if (!TryGetWorldPosition(mousePos, out var worldPos)) return;
+        var destroyable = FindTarget<IDestroyable>(worldPos);
+        if (destroyable == null || !destroyable.CanDestroy(playerController)) return;
+        UpdateFacingDirection(worldPos);
         destroyable.Destroy(playerController);
     }
 
-
     public void InteractWithCell(Vector3 worldPos)
     {
-        Vector3Int cellPos = gridManager.WorldToCell(worldPos);
+        if (!isActiveAndEnabled || playerController == null || playerController.IsBusy ||
+            playerToolController == null) return;
+        if (gridManager == null || gridManager.gameObject.scene != gameObject.scene)
+            BindSceneReferences();
+        if (gridManager == null || cellInteraction == null) return;
 
-        cellInteraction.Interact(
-            cellPos,
-            PlayerToolController.ToolType.WateringCan
-        );
+        TargetCell = gridManager.WorldToCell(worldPos);
+        cellInteraction.Interact(TargetCell, playerToolController.CurrentTool);
     }
 
-    public void InteractWithObject(Vector2 worldPosition)
+    // True means an object owns this click, even when its gameplay condition rejects it.
+    public bool InteractWithObject(Vector2 worldPosition)
     {
-        Collider2D targetCollider =
-            Physics2D.OverlapPoint(worldPosition, targetLayers);
-
-        if (targetCollider == null)
-            return;
-
-        IInteractable interactable =
-            targetCollider.GetComponentInParent<IInteractable>();
-
-        if (interactable == null)
-            return;
-
-        if (!interactable.CanInteract(playerController))
-            return;
-
-        interactable.Interact(playerController);
+        if (!isActiveAndEnabled || playerController == null || playerController.IsBusy) return false;
+        var interactable = FindTarget<IInteractable>(worldPosition);
+        if (interactable == null) return false;
+        if (interactable.CanInteract(playerController)) interactable.Interact(playerController);
+        return true;
     }
 
-    //tính hướng
+    private T FindTarget<T>(Vector2 worldPosition) where T : class
+    {
+        // A player trigger or decorative collider must not hide an actionable object.
+        foreach (var hit in Physics2D.OverlapPointAll(worldPosition, targetLayers))
+        {
+            if (hit.gameObject.scene != gameObject.scene ||
+                hit.GetComponentInParent<PlayerController>() != null) continue;
+            var target = hit.GetComponentInParent<T>();
+            if (target is Behaviour behaviour && !behaviour.isActiveAndEnabled) continue;
+            if (target != null) return target;
+        }
+        return null;
+    }
+
     private void UpdateFacingDirection(Vector3 worldPos)
     {
-        Vector2 direction =
-            (Vector2)(worldPos - transform.position);
-
-        playerController.SetFacingDirection(direction);
+        playerController.SetFacingDirection((Vector2)(worldPos - transform.position));
     }
 }

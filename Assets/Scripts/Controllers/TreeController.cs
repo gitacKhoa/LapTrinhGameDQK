@@ -2,11 +2,14 @@
 
 using UnityEngine;
 
+[DisallowMultipleComponent]
 public class TreeController : MonoBehaviour
 {
     public TreeData data;
     public int currentHealth;
     public int growthStage;
+
+    public bool IsDepleted => currentHealth <= 0;
 
     void Awake()
     {
@@ -14,10 +17,12 @@ public class TreeController : MonoBehaviour
             currentHealth = data != null ? Mathf.Max(1, data.maxHealth) : 5;
     }
 
-    public void Chop()
+    public bool Chop()
     {
-        if (currentHealth <= 0) return;
-        if (--currentHealth == 0)
+        if (!isActiveAndEnabled || IsDepleted) return false;
+        currentHealth--;
+        if (IsDepleted)
             gameObject.SetActive(false);
+        return true;
     }
 }

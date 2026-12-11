@@ -1,24 +1,28 @@
-﻿using UnityEngine;
+using UnityEngine;
 
-public class TreeInteraction :MonoBehaviour , IDestroyable
+[DisallowMultipleComponent]
+[RequireComponent(typeof(TreeController))]
+public class TreeInteraction : MonoBehaviour, IDestroyable
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    [SerializeField, Min(0f)] private float chopDuration = 0.5f;
+    private TreeController tree;
 
+    private void Awake() => tree = GetComponent<TreeController>();
 
     public bool CanDestroy(PlayerController player)
     {
-        return true;
+        return isActiveAndEnabled && tree != null && tree.isActiveAndEnabled &&
+            !tree.IsDepleted && player != null && player.isActiveAndEnabled && !player.IsBusy &&
+            player.TryGetComponent<PlayerToolController>(out var tools) &&
+            tools.CurrentTool == PlayerToolController.ToolType.Axe;
     }
 
-    // Thực hiện tương tác.
     public void Destroy(PlayerController player)
     {
-        Debug.Log("Đốn cây!");
-        // Thực hiện logic đốn cây, ví dụ: giảm HP của cây, tạo hiệu ứng, v.v.
-    }
-    // Update is called once per frame
-    void Update()
-    {
-
+        if (!CanDestroy(player)) return;
+        var animation = player.GetComponentInChildren<PlayerAnimationController>();
+        if (animation == null || !animation.TryPlayAction(PlayerAnimationController.Anim.Chop, chopDuration))
+            return;
+        tree.Chop();
     }
 }

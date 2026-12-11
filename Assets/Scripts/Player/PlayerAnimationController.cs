@@ -2,6 +2,7 @@
 using System.Collections;
 using UnityEngine;
 
+// The file name matches this MonoBehaviour so Unity can resolve the attached script.
 [DisallowMultipleComponent]
 public class PlayerAnimationController : MonoBehaviour
 {

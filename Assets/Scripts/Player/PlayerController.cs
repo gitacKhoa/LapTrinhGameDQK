@@ -69,6 +69,8 @@ public class PlayerController : MonoBehaviour
 
     public Vector2 MoveInput => moveInput;
 
+    public InputActionMap ActionMap => moveAction != null ? moveAction.action?.actionMap : null;
+
     public Vector2 FacingDirection =>
         animationController != null
             ? animationController.FacingDirection
@@ -273,7 +275,7 @@ public class PlayerController : MonoBehaviour
         if (Mouse.current == null)
             return;
 
-        Vector3 mousePosition = Input.mousePosition;
+        Vector3 mousePosition = Mouse.current.position.ReadValue();
 
         RightClickRequested?.Invoke(mousePosition);
 
@@ -286,7 +288,7 @@ public class PlayerController : MonoBehaviour
         if (Mouse.current == null)
             return;
 
-        Vector3 mousePosition = Input.mousePosition;
+        Vector3 mousePosition = Mouse.current.position.ReadValue();
         AttackActionRequested?.Invoke(mousePosition);
     }
 

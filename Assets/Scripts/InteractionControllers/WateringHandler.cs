@@ -20,6 +20,9 @@ public class WateringHandler
         if (gridManager == null || animationController == null)
             return false;
 
+        if (!gridManager.CanWater(cell))
+            return false;
+
         // Bắt đầu animation tưới nước
         bool started = animationController.TryPlayAction(
             PlayerAnimationController.Anim.Water,
@@ -30,8 +33,6 @@ public class WateringHandler
             return false;
 
         // Cập nhật trạng thái đất
-        gridManager.WaterTilledCell(cell);
-
-        return true;
+        return gridManager.WaterTilledCell(cell);
     }
 }

@@ -51,7 +51,8 @@ public sealed class PlacedObjectIndex
         {
             if (entry == null || !entry.isActiveAndEnabled) continue;
             placed = entry;
-            if (entry.TryGetComponent<CellInteraction>(out _)) break;
+            if (entry.TryGetComponent<IInteractable>(out _) ||
+                entry.TryGetComponent<IDestroyable>(out _)) break;
         }
         return placed != null;
     }

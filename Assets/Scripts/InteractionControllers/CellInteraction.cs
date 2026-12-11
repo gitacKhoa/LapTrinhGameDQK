@@ -1,12 +1,9 @@
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
 public class CellInteraction
 {
-    private HoeHandler hoeHandler;
-    private WateringHandler wateringHandler;
-    private PlayerAnimationController animationController;
+    private readonly HoeHandler hoeHandler;
+    private readonly WateringHandler wateringHandler;
     public CellInteraction(GridManager gridManager, PlayerAnimationController animationController)
     {
         hoeHandler = new HoeHandler(gridManager, animationController);

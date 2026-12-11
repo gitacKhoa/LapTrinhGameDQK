@@ -381,7 +381,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 60fc9e6aadaf6e449bb1309814e060ed, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimDriver
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimationController
   animator: {fileID: 0}
   animParameter: Anim
   dirParameter: Dir
@@ -449,7 +449,7 @@ MonoBehaviour:
   playerController: {fileID: 0}
   targetLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4294967295
 --- !u!114 &5377008361442678130
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -479,3 +479,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 963cff3c874d0454fb654cf8a426c79c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerToolController
+  currentTool: 1

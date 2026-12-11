@@ -5,6 +5,7 @@ using UnityEngine;
 
 
 
+[DisallowMultipleComponent]
 public class ObjectPlacementData : MonoBehaviour
 {
     public static event System.Action<ObjectPlacementData> PlacementChanged;

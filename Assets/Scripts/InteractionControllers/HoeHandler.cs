@@ -20,9 +20,8 @@ public class HoeHandler
         if (gridManager == null || animationController == null)
             return false;
 
-        //// Kiểm tra ô đất có thể cày không
-        //if (!gridManager.CanTillCell(cell))
-        //    return false;
+        if (!gridManager.CanTill(cell))
+            return false;
 
         // Bắt đầu animation cuốc đất
         bool started = animationController.TryPlayAction(
@@ -34,8 +33,6 @@ public class HoeHandler
             return false;
 
         // Thay đổi trạng thái ô đất
-        gridManager.TillCell(cell);
-
-        return true;
+        return gridManager.TillCell(cell);
     }
 }
