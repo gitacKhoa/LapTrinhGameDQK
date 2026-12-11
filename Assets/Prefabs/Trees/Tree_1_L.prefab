@@ -138,18 +138,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 2.5625, y: 1.6744452}
   m_EdgeRadius: 0
---- !u!114 &760951762451625960
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3620452224285372215}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bd1eae85a5aa0b04db1bfbd4fe424e21, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::TreeInteraction
 --- !u!1 &3620452224285372215
 GameObject:
   m_ObjectHideFlags: 0
@@ -217,6 +205,18 @@ SortingGroup:
   m_SortingOrder: 1
   m_SortAtRoot: 0
   m_Sort3DAs2D: 0
+--- !u!114 &760951762451625960
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3620452224285372215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd1eae85a5aa0b04db1bfbd4fe424e21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeInteraction
 --- !u!114 &-4651888040473017171
 MonoBehaviour:
   m_ObjectHideFlags: 0
