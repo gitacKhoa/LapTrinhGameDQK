@@ -1,9 +1,7 @@
-// Điều phối di chuyển và tương tác của Player: nhận lệnh, kiểm tra ô trong tầm, dừng hoặc di chuyển
-// Rigidbody2D và yêu cầu phát animation.
-
-public class PlayerToolController 
+using UnityEngine;
+public class PlayerToolController : MonoBehaviour
 {
-    public PlayerToolController ()
+    public PlayerToolController()
     {
 
     }
