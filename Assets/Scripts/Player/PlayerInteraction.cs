@@ -44,6 +44,7 @@ public class PlayerInteraction : MonoBehaviour
         playerController.RightClickRequested += Interact;
         playerController.AttackActionRequested += Attack;
     }
+
     void Start()
     {
     }

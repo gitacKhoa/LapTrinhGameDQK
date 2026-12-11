@@ -8,16 +8,5 @@ public class TreeController : MonoBehaviour
     public int currentHealth;
     public int growthStage;
 
-    void Awake()
-    {
-        if (currentHealth <= 0)
-            currentHealth = data != null ? Mathf.Max(1, data.maxHealth) : 5;
-    }
 
-    public void Chop()
-    {
-        if (currentHealth <= 0) return;
-        if (--currentHealth == 0)
-            gameObject.SetActive(false);
-    }
 }

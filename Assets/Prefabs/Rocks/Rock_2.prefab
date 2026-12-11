@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 2196181587232620180}
   - component: {fileID: 5184647594686462085}
   - component: {fileID: 6581355124850903613}
-  - component: {fileID: 1066120170150434153}
   - component: {fileID: 1967318777366109687}
   m_Layer: 0
   m_Name: Rock_2
@@ -95,23 +94,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 1
 --- !u!114 &6581355124850903613
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7540392724715130146}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4385e87ab9ec8634aa375bc29a1b402c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ObjectPlacementData
-  width: 2
-  height: 1
-  visualOffset: {x: 0, y: 0, z: 0}
-  bottomLeftCell: {x: 0, y: 0, z: 0}
-  hasPlacementCell: 0
---- !u!114 &1066120170150434153
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
