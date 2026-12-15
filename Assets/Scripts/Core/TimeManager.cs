@@ -90,6 +90,14 @@ namespace Core
             OnMinuteChanged?.Invoke(Hour, Minute);
         }
 
+#if UNITY_EDITOR
+        [ContextMenu("Sang ngày mới (Play Mode)")]
+        private void PreviewNextDay()
+        {
+            if (Application.isPlaying && Instance == this) EndDay();
+        }
+#endif
+
         /// <summary>Kết thúc ngày hiện tại và bắt đầu ngày mới lúc 06:00.</summary>
         public void EndDay()
         {

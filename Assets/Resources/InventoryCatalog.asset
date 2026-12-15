@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26189a53a3bf4e2c8ca768b1196f1733, type: 3}
+  m_Name: InventoryCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::InventoryCatalog
+  items:
+  - {fileID: 11400000, guid: 367c57aef3d9eed40a20f97a7db306d6, type: 2}
+  - {fileID: 11400000, guid: b9186c2721c9e8d4ea3df9f27c3a3ec3, type: 2}
+  - {fileID: 11400000, guid: 3ae585a3e002a2147b7b4f83c534a66c, type: 2}
+  - {fileID: 11400000, guid: 77d8a9f169adc8a4e96ca9e424ef1d5c, type: 2}
+  - {fileID: 11400000, guid: 23b1b140039a67e499c73fe3e49e9806, type: 2}
+  - {fileID: 11400000, guid: 1aaa07ae9ac8f7a48b0082ae665db737, type: 2}
+  - {fileID: 11400000, guid: 117adf48d8d053b4cb68fbc7a0373a93, type: 2}
+  - {fileID: 11400000, guid: e1349f810d8c6144dafbf33d65ee0d48, type: 2}
+  - {fileID: 11400000, guid: bb488690c427a2045b1f4c5f905ec94b, type: 2}
+  - {fileID: 11400000, guid: 645863f340d5a0a4ca9a16f1f4a0c832, type: 2}
+  - {fileID: 11400000, guid: 7312241fd51b0eb42b57c6ccd6807fe0, type: 2}
+  - {fileID: 11400000, guid: 99b62e47fc2243c4facf4148886a7435, type: 2}
+  - {fileID: 11400000, guid: e977764b90948164ca86c61869fa8534, type: 2}
+  - {fileID: 11400000, guid: 762dbc76f18cbec468a21108066c3cd2, type: 2}
+  - {fileID: 11400000, guid: bd4343e523df2a94e873919a4bf0ce8d, type: 2}
+  - {fileID: 11400000, guid: 24d60cafd6907954488b671a7b93a4e8, type: 2}
+  - {fileID: 11400000, guid: 10d1935359862ac4a85e381fb9270aee, type: 2}
+  - {fileID: 11400000, guid: f7834be2c790abf4d8838fdd13fc3e80, type: 2}
+  - {fileID: 11400000, guid: ccea74e4e3bb5dc4ba6e9acee4650cc6, type: 2}
+  - {fileID: 11400000, guid: 7d20bea325b01a94597598282f729685, type: 2}
+  - {fileID: 11400000, guid: 5bcd2219e687a4a409ba746fe2766d76, type: 2}
+  - {fileID: 11400000, guid: a4bf420334730394896eacfe49af2cd0, type: 2}
+  - {fileID: 11400000, guid: 76a0b1fcd93786844b45c49b58bf05ed, type: 2}
+  - {fileID: 11400000, guid: 40d2023d7bfcafa43ae71481a7c2932c, type: 2}
+  - {fileID: 11400000, guid: c6800b58242b70b40b7338651564ed77, type: 2}
+  - {fileID: 11400000, guid: ec74168e55b210d428b461a31baf6971, type: 2}
+  - {fileID: 11400000, guid: 1138bbfa589c7514dbcb77e638b30593, type: 2}
+  - {fileID: 11400000, guid: 03ddde2babb293a4eb2010ba8ec3ba75, type: 2}
+  - {fileID: 11400000, guid: c68026d5af8450243b46369cc45022aa, type: 2}
+  - {fileID: 11400000, guid: 6a9177ae560425645bd7f15b69025423, type: 2}
+  - {fileID: 11400000, guid: 075a5906033d75e40ab4a6ab306e0d4e, type: 2}
+  - {fileID: 11400000, guid: df4425772e239bd489fc266e28849b52, type: 2}
+  dropShadow: {fileID: -2253652048908469487, guid: 4b3db8d8c38e8aa44b0657724ef58962, type: 3}
+  soil: {fileID: 11400000, guid: 4fcc328e27e986044a49b96e4e8975de, type: 2}
+  crops:
+  - {fileID: 11400000, guid: fd55154a85a645c408a2076538ffa1cf, type: 2}
+  - {fileID: 11400000, guid: da663f5fc906c5b409b846133be81f37, type: 2}
+  - {fileID: 11400000, guid: 8915b46b621c7e74ba20f6551587c328, type: 2}
+  - {fileID: 11400000, guid: ae46d564f5063304e93d36b335b17e62, type: 2}
+  - {fileID: 11400000, guid: cd961f6c0c46b1547992594a616e116d, type: 2}
+  - {fileID: 11400000, guid: 217d4a4b0fa56944ba5f6574217e6609, type: 2}
+  - {fileID: 11400000, guid: 41c7001440667a64997d00e2ba3da8d8, type: 2}
+  font: {fileID: 12800000, guid: e3265ab4bf004d28a9537516768c1c75, type: 3}
+  panel: {fileID: 21300000, guid: 5c2e1b64f78a7744bb73a86f589860a3, type: 3}
+  plate: {fileID: 21300000, guid: 5894ecbf866768b44946c032e15bb635, type: 3}
+  slot: {fileID: 21300000, guid: 0b76901e6c65ea94e82df250c0108bed, type: 3}
+  selectedSlot: {fileID: 21300000, guid: d9d8cd1a82ee06349a0806b3f5c1e807, type: 3}
+  divider: {fileID: 21300000, guid: 4d9439c31cc8aa143b9b2398d6bcffe1, type: 3}
+  bag: {fileID: 21300000, guid: 7c40819bf8311bf44a75ea962796fb4e, type: 3}
+  close: {fileID: 21300000, guid: e88e50e0557a8864c97b828e17b9c348, type: 3}
+  coin: {fileID: 21300000, guid: aa01b74dbcdbad54488fcfd16f020e4b, type: 3}
+  keycap: {fileID: 21300000, guid: dc4908407dcd7334490d2ab9383aa049, type: 3}
+  sortButton: {fileID: 21300000, guid: 0c832303ea9ce564c88916c876aab4a8, type: 3}
+  sortHover: {fileID: 21300000, guid: 3cbe28b11005a214eab7e00c36db7aa6, type: 3}
+  sortDisabled: {fileID: 21300000, guid: 063c2eed798a41a4b932176d16d9513a, type: 3}
+  bagButton: {fileID: 21300000, guid: e6e297bc0d651da46b7f164d7ab53f30, type: 3}
+  bagHover: {fileID: 21300000, guid: aebd31486b0414c4cb434e4348e43ee6, type: 3}

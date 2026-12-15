@@ -50,6 +50,7 @@ public static class LivingFarmDataImporter
             EditorUtility.SetDirty(it); items[it.id] = it;
         }
 
+        var crops = new List<CropData>();
         foreach (var row in Rows(CropsCsv))
         {
             var p = $"{CropOut}/Crop_{row["id"]}.asset";
@@ -65,6 +66,14 @@ public static class LivingFarmDataImporter
             c.stageSprites = st.Select(s => cropSprites.TryGetValue($"crop_{c.id}_{s}", out var sp) ? sp : null).ToArray();
             cropSprites.TryGetValue($"crop_{c.id}_wilted", out c.wiltedSprite);
             EditorUtility.SetDirty(c);
+            crops.Add(c);
+        }
+        var catalog = InventoryCatalog.Instance;
+        if (catalog != null)
+        {
+            catalog.items = items.Values.OrderBy(item => item.id, System.StringComparer.Ordinal).ToArray();
+            catalog.crops = crops.OrderBy(crop => crop.id, System.StringComparer.Ordinal).ToArray();
+            EditorUtility.SetDirty(catalog);
         }
         AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
         Debug.Log("Living Farm: đã tạo/cập nhật dữ liệu từ CSV.");

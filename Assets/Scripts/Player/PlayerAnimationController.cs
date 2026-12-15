@@ -64,6 +64,7 @@ public class PlayerAnimationController : MonoBehaviour
     private bool isCarrying;
 
     private Coroutine actionCoroutine;
+    private System.Action pendingImpact;
 
 
     // ==========================================
@@ -115,8 +116,11 @@ public class PlayerAnimationController : MonoBehaviour
         Apply(Anim.Idle);
     }
 
-    private void OnDisable()
+    private void OnDisable() => StopAction();
+
+    private void StopAction()
     {
+        pendingImpact = null;
         if (actionCoroutine != null)
         {
             StopCoroutine(actionCoroutine);
@@ -196,7 +200,7 @@ public class PlayerAnimationController : MonoBehaviour
     // 9. ACTION ANIMATION
     // ==========================================
 
-    public bool TryPlayAction(Anim action, float duration)
+    public bool TryPlayAction(Anim action, float duration, System.Action onImpact = null)
     {
         if (animator == null || IsBusy)
             return false;
@@ -223,6 +227,7 @@ public class PlayerAnimationController : MonoBehaviour
         }
 
         IsBusy = true;
+        pendingImpact = onImpact;
 
         actionCoroutine = StartCoroutine(
             PlayActionRoutine(action, duration)
@@ -231,11 +236,30 @@ public class PlayerAnimationController : MonoBehaviour
         return true;
     }
 
+    // Opening the bag cancels an uncommitted swing, including its end-of-clip fallback.
+    public void CancelPendingImpact()
+    {
+        if (pendingImpact == null) return;
+        StopAction();
+        Apply(Anim.Idle);
+    }
+
+    // Player clips signal the contact frame. Blend trees may fire more than one event.
+    private void OnActionImpact()
+    {
+        var impact = pendingImpact;
+        pendingImpact = null;
+        impact?.Invoke();
+    }
+
     private IEnumerator PlayActionRoutine(Anim action, float duration)
     {
         Apply(action);
 
         yield return new WaitForSeconds(duration);
+
+        // Some character sheets do not have an impact event.
+        OnActionImpact();
 
         // Action completed.
         IsBusy = false;

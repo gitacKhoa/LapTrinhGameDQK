@@ -55141,7 +55141,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GridManager
   grid: {fileID: 1490403174}
   groundTilemap: {fileID: 667832442}
-  tilledTile: {fileID: 11400000, guid: cb0cc2177c7f2534ba541526a8862f44, type: 2}
+  tilledTile: {fileID: 11400000, guid: 4fcc328e27e986044a49b96e4e8975de, type: 2}
+  dryDaysUntilRemoval: 2
+  blockingLayers:
+    serializedVersion: 2
+    m_Bits: 9
   tillableGroundTiles:
   - {fileID: 11400000, guid: 696abae35db0d5e43b5940056b2e1245, type: 2}
   - {fileID: 11400000, guid: f61e9d8452a57b842b6f1556a3bb1582, type: 2}
@@ -56062,10 +56066,24 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 417f6c7c865c4064ba9701e498e661b7, type: 3}
+--- !u!1001 &75619452110635801
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d72163847f1319c4381b93c5c697938e, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 75619452110635801}
   - {fileID: 1573691055527463027}
   - {fileID: 619394802}
   - {fileID: 1632963374}

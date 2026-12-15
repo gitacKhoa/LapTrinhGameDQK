@@ -1,82 +1,102 @@
-// Quản lý lưới canh tác: tra object và vật cản tại từng ô, xác định ô có thể cuốc hoặc tưới, cập nhật tile
-// đất và độ ướt.
-
 using System.Collections.Generic;
+using Core;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 using UnityEngine.Tilemaps;
 
 [DisallowMultipleComponent]
 public class GridManager : MonoBehaviour
 {
-    [SerializeField] Grid grid;
-    [SerializeField] Tilemap groundTilemap;
-    [SerializeField] Tilemap soilTilemap;
-    [SerializeField] List<TileBase> tillableGroundTiles = new();
-    [SerializeField] Tilemap[] blockingTilemaps = {};
+    [SerializeField] private Grid grid;
+    [SerializeField] private Tilemap groundTilemap;
+    [SerializeField] private Tilemap soilTilemap;
+    [SerializeField] private List<TileBase> tillableGroundTiles = new();
+    [SerializeField] private Tilemap[] blockingTilemaps = {};
 
-    readonly Dictionary<Vector3Int, TileState> tileStates = new();
-    readonly PlacedObjectIndex placedObjects = new();
-
-    [Header("TilledTile")]
+    [Header("Canh tác")]
     [FormerlySerializedAs("tilledTile")]
     [SerializeField] private TileBase tilledRuleTile;
+    [Tooltip("Số ngày liên tiếp không tưới trước khi mất đất cuốc và cây trồng.")]
+    [SerializeField, Min(1)] private int dryDaysUntilRemoval = 2;
 
     [Header("Blocking Objects")]
     [SerializeField] private LayerMask blockingLayers;
-
-    // Chỉ lưu trạng thái những ô đã có thay đổi
-    [Header("Object Placement")]
     [SerializeField] private Transform objectsRoot;
 
-
-    private static readonly Color WetSoilColor = new Color(0.65f, 0.68f, 0.75f);
+    private readonly Dictionary<Vector3Int, TileState> tileStates = new();
+    private readonly PlacedObjectIndex placedObjects = new();
+    private readonly List<Vector3Int> activeCells = new();
+    private readonly List<Collider2D> obstacles = new();
+    private FarmTileView farmView;
+    private TimeManager clock;
 
     private void Awake()
     {
-        if (grid == null)
-            grid = GetComponent<Grid>();
-
-        Tilemap[] tilemaps = GetComponentsInChildren<Tilemap>(true);
-
-        foreach (Tilemap tilemap in tilemaps)
+        if (grid == null) grid = GetComponent<Grid>();
+        if (grid == null) return;
+        foreach (var map in grid.GetComponentsInChildren<Tilemap>(true))
         {
-            switch (tilemap.gameObject.name)
-            {
-                case "Ground" when groundTilemap == null:
-                    groundTilemap = tilemap;
-                    break;
-
-                case "Soil" when soilTilemap == null:
-                    soilTilemap = tilemap;
-                    break;
-            }
+            if (groundTilemap == null && map.name == "Ground") groundTilemap = map;
+            if (soilTilemap == null && (map.name == "Soil" || map.name == "Farm Soil"))
+                soilTilemap = map;
         }
-        InitializeSoilState();
-    }
 
-    // Read authored soil once. Runtime queries then use state, not the rendered tile.
-    private void InitializeSoilState()
-    {
-        if (soilTilemap == null) return;
+        if (tilledRuleTile == null) tilledRuleTile = InventoryCatalog.Instance.soil;
+        farmView = new FarmTileView(grid, groundTilemap, soilTilemap, tilledRuleTile);
+        soilTilemap = farmView.Soil;
         foreach (var cell in soilTilemap.cellBounds.allPositionsWithin)
         {
             if (!soilTilemap.HasTile(cell)) continue;
-            tileStates[cell] = new TileState
+            SetTileState(cell, new TileState
             {
                 IsTilled = true,
-                IsWet = soilTilemap.GetColor(cell) == WetSoilColor
-            };
+                IsWet = soilTilemap.GetColor(cell) == FarmTileView.WetColor
+            });
         }
     }
 
-    void OnEnable()
+    private void OnEnable()
     {
         ObjectPlacementData.PlacementChanged += UpdatePlacement;
         RefreshPlacementObjects();
+        BindClock();
     }
 
-    void OnDisable() => ObjectPlacementData.PlacementChanged -= UpdatePlacement;
+    // Bind again after every scene component has received Awake. The initial
+    // OnDayStarted is not a day of growth, so count only completed days.
+    private void Start() => BindClock();
+
+    private void BindClock()
+    {
+        if (!Application.isPlaying || clock == TimeManager.Instance) return;
+        if (clock != null) clock.OnDayEnded -= EndDay;
+        clock = TimeManager.Instance;
+        if (clock != null) clock.OnDayEnded += EndDay;
+    }
+
+    private void OnDisable()
+    {
+        ObjectPlacementData.PlacementChanged -= UpdatePlacement;
+        if (clock != null) clock.OnDayEnded -= EndDay;
+        clock = null;
+    }
+
+    private void OnDestroy() => farmView?.Release();
+    private void EndDay(int day) => AdvanceDay();
+
+    public void AdvanceDay()
+    {
+        // Only visit cultivated plots. SetTileState may remove a plot during this pass.
+        activeCells.Clear();
+        activeCells.AddRange(tileStates.Keys);
+        foreach (var cell in activeCells)
+        {
+            var state = tileStates[cell];
+            state.AdvanceDay(dryDaysUntilRemoval);
+            SetTileState(cell, state);
+        }
+    }
 
     public void RefreshPlacementObjects()
     {
@@ -114,25 +134,30 @@ public class GridManager : MonoBehaviour
 
     public bool IsBlocked(Vector3Int cell)
     {
-        if (grid == null) return true;
-        if (IsOccupiedByObject(cell)) return true;
+        if (grid == null || IsOccupiedByObject(cell)) return true;
         foreach (var map in blockingTilemaps)
             if (map != null && map.HasTile(cell)) return true;
-        return Physics2D.OverlapPoint(CellToWorld(cell), blockingLayers) != null;
+        if (blockingLayers.value == 0) return false;
+        // CameraBounds is a map-wide trigger; neither it nor the player blocks tilling.
+        var filter = new ContactFilter2D { useTriggers = false };
+        filter.SetLayerMask(blockingLayers);
+        gameObject.scene.GetPhysicsScene2D().OverlapPoint(CellToWorld(cell), filter, obstacles);
+        foreach (var hit in obstacles)
+            if (hit.gameObject.scene == gameObject.scene && hit.GetComponentInParent<PlayerController>() == null)
+                return true;
+        return false;
     }
 
     public TileState GetTileState(Vector3Int cell) =>
         tileStates.TryGetValue(cell, out var state) ? state : default;
 
-    // Exact assignment, also suitable for a later restore path. Never toggles state.
     public bool SetTileState(Vector3Int cell, TileState state)
     {
-        if (soilTilemap == null || (state.IsTilled && tilledRuleTile == null)) return false;
-        if (!state.IsTilled) state.IsWet = false;
-        tileStates[cell] = state;
-        soilTilemap.SetTile(cell, state.IsTilled ? tilledRuleTile : null);
-        soilTilemap.SetTileFlags(cell, soilTilemap.GetTileFlags(cell) & ~TileFlags.LockColor);
-        soilTilemap.SetColor(cell, state.IsWet ? WetSoilColor : Color.white);
+        if (farmView == null || (state.IsTilled && tilledRuleTile == null)) return false;
+        if (state.IsWet) state.DryDays = 0;
+        if (state.IsTilled) tileStates[cell] = state;
+        else tileStates.Remove(cell);
+        farmView.Draw(cell, state);
         return true;
     }
 
@@ -141,29 +166,13 @@ public class GridManager : MonoBehaviour
         IsTillableGround(cell) && !IsBlocked(cell);
 
     public bool CanWater(Vector3Int cell) =>
-        soilTilemap != null && tilledRuleTile != null && IsTilled(cell) &&
-        !GetTileState(cell).IsWet && !IsBlocked(cell);
+        IsTilled(cell) && !GetTileState(cell).IsWet && !IsBlocked(cell);
 
-    public void TillNewCell(Vector3Int cell)
-    {
-        TillCell(cell);
-    }
+    public void TillNewCell(Vector3Int cell) => TillCell(cell);
+    public void WaterCell(Vector3Int cell) => WaterTilledCell(cell);
 
-    public void WaterCell(Vector3Int cell)
-    {
-        WaterTilledCell(cell);
-    }
-
-    // Cuốc đất
-    // TUONG TAC VOI CELL
-    public bool TillCell(Vector3Int cell)
-    {
-        if (!CanTill(cell)) return false;
-        var state = GetTileState(cell);
-        state.IsTilled = true;
-        state.IsWet = false;
-        return SetTileState(cell, state);
-    }
+    public bool TillCell(Vector3Int cell) =>
+        CanTill(cell) && SetTileState(cell, new TileState { IsTilled = true });
 
     public bool WaterTilledCell(Vector3Int cell)
     {
@@ -173,6 +182,50 @@ public class GridManager : MonoBehaviour
         return SetTileState(cell, state);
     }
 
+    public bool CanPlant(Vector3Int cell, CropData crop)
+    {
+        var state = GetTileState(cell);
+        return state.IsTilled && !state.HasCrop && crop != null && crop.seedItem != null &&
+               crop.harvestItem != null && crop.TotalDaysToReady > 0 && !IsBlocked(cell);
+    }
 
+    public bool TryPlant(Vector3Int cell, CropData crop)
+    {
+        if (!CanPlant(cell, crop)) return false;
+        var state = GetTileState(cell);
+        state.Crop = crop;
+        state.DaysGrown = 0;
+        return SetTileState(cell, state);
+    }
 
+    public bool CanFertilize(Vector3Int cell)
+    {
+        var state = GetTileState(cell);
+        return state.IsTilled && !state.HasFertilizer && !IsBlocked(cell) &&
+               (!state.HasCrop || state.DaysGrown < state.Crop.TotalDaysToReady);
+    }
+
+    public bool TryFertilize(Vector3Int cell)
+    {
+        if (!CanFertilize(cell)) return false;
+        var state = GetTileState(cell);
+        state.HasFertilizer = true;
+        return SetTileState(cell, state);
+    }
+
+    public bool TryHarvest(Vector3Int cell, out ItemStack harvest)
+    {
+        harvest = default;
+        var state = GetTileState(cell);
+        if (!state.IsReady || IsBlocked(cell)) return false;
+        var crop = state.Crop;
+        if (crop.harvestItem == null) return false;
+        int min = Mathf.Max(1, crop.harvestYield.x);
+        int max = Mathf.Max(min, crop.harvestYield.y);
+        state.Crop = crop.regrows ? crop : null;
+        state.DaysGrown = crop.regrows ? Mathf.Max(0, crop.TotalDaysToReady - Mathf.Max(1, crop.regrowDays)) : 0;
+        if (!SetTileState(cell, state)) return false;
+        harvest = new ItemStack(crop.harvestItem, Random.Range(min, max + 1));
+        return true;
+    }
 }

@@ -57,9 +57,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 4583617442201276387}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de68e6e7afcf4dfead0ab94ae81697fe, type: 3}
+  m_Script: {fileID: 11500000, guid: 87acc4e1ba445964caa98418ce7f705d, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RockInteraction
+  health: 1
+  isSmall: 1
+  dropCount: 1
+  dropItem: {fileID: 0}
 --- !u!1 &4583617442201276387
 GameObject:
   m_ObjectHideFlags: 0
@@ -176,9 +180,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 7667760706380983005}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de68e6e7afcf4dfead0ab94ae81697fe, type: 3}
+  m_Script: {fileID: 11500000, guid: 87acc4e1ba445964caa98418ce7f705d, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RockInteraction
+  health: 1
+  isSmall: 1
+  dropCount: 1
+  dropItem: {fileID: 0}
 --- !u!1 &7667760706380983005
 GameObject:
   m_ObjectHideFlags: 0
@@ -295,9 +303,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 8531181502840499870}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de68e6e7afcf4dfead0ab94ae81697fe, type: 3}
+  m_Script: {fileID: 11500000, guid: 87acc4e1ba445964caa98418ce7f705d, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::RockInteraction
+  health: 1
+  isSmall: 1
+  dropCount: 1
+  dropItem: {fileID: 0}
 --- !u!1 &8531181502840499870
 GameObject:
   m_ObjectHideFlags: 0

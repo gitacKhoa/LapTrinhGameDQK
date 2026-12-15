@@ -2,18 +2,31 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [DisallowMultipleComponent]
+[RequireComponent(typeof(PlayerInventory))]
 public class PlayerToolController : MonoBehaviour
 {
     // Preserve existing serialized enum values.
-    public enum ToolType { None = 0, Hoe = 1, WateringCan = 2, Axe = 3 }
+    public enum ToolType { None = 0, Hoe = 1, WateringCan = 2, Axe = 3, Pickaxe = 4, Hammer = 5 }
 
-    [SerializeField] private ToolType currentTool = ToolType.Hoe;
+    private PlayerInventory inventory;
+    private PlayerInventory Inventory => inventory != null ? inventory : inventory = GetComponent<PlayerInventory>();
     private InputAction nextAction;
     private InputAction previousAction;
     private bool enabledNext;
     private bool enabledPrevious;
 
-    public ToolType CurrentTool => currentTool;
+    // The selected slot is the sole source of truth, even after moving or dropping a tool.
+    public ToolType CurrentTool => ToolFor(Inventory.SelectedStack);
+
+    private static ToolType ToolFor(ItemStack stack) => stack.Item?.id switch
+    {
+        "hoe" => ToolType.Hoe,
+        "watering_can" => ToolType.WateringCan,
+        "axe" => ToolType.Axe,
+        "pickaxe" => ToolType.Pickaxe,
+        "hammer" => ToolType.Hammer,
+        _ => ToolType.None
+    };
 
     private void OnEnable()
     {
@@ -51,12 +64,16 @@ public class PlayerToolController : MonoBehaviour
 
     public void SelectTool(ToolType tool)
     {
-        if (tool < ToolType.None || tool > ToolType.Axe) return;
-        currentTool = tool;
+        for (int i = 0; i < InventoryModel.HotbarSize; i++)
+        {
+            if (ToolFor(Inventory.Model[i]) != tool) continue;
+            Inventory.SelectSlot(i);
+            return;
+        }
     }
 
-    public void SelectNextTool() => SelectTool((ToolType)(((int)currentTool + 1) % 4));
-    public void SelectPreviousTool() => SelectTool((ToolType)(((int)currentTool + 3) % 4));
+    public void SelectNextTool() => Inventory.Cycle(1);
+    public void SelectPreviousTool() => Inventory.Cycle(-1);
     private void OnNext(InputAction.CallbackContext context) => SelectNextTool();
     private void OnPrevious(InputAction.CallbackContext context) => SelectPreviousTool();
 }

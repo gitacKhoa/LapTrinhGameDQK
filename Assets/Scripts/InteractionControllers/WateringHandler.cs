@@ -1,38 +1,22 @@
-﻿using UnityEngine;
+using UnityEngine;
 
-public class WateringHandler
+public sealed class WateringHandler
 {
-    private readonly GridManager gridManager;
-    private readonly PlayerAnimationController animationController;
+    private readonly GridManager grid;
+    private readonly PlayerAnimationController animation;
 
-    private const float WATERING_DURATION = 0.5f;
-
-    public WateringHandler(
-        GridManager gridManager,
-        PlayerAnimationController playerAnimator)
+    public WateringHandler(GridManager grid, PlayerAnimationController animation)
     {
-        this.gridManager = gridManager;
-        this.animationController = playerAnimator;
+        this.grid = grid;
+        this.animation = animation;
     }
 
     public bool Execute(Vector3Int cell)
     {
-        if (gridManager == null || animationController == null)
-            return false;
-
-        if (!gridManager.CanWater(cell))
-            return false;
-
-        // Bắt đầu animation tưới nước
-        bool started = animationController.TryPlayAction(
-            PlayerAnimationController.Anim.Water,
-            WATERING_DURATION
-        );
-
-        if (!started)
-            return false;
-
-        // Cập nhật trạng thái đất
-        return gridManager.WaterTilledCell(cell);
+        if (grid == null || animation == null || !grid.CanWater(cell)) return false;
+        return animation.TryPlayAction(PlayerAnimationController.Anim.Water, 0.5f, () =>
+        {
+            if (grid != null) grid.WaterTilledCell(cell);
+        });
     }
 }

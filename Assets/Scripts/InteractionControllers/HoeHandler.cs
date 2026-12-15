@@ -1,38 +1,22 @@
-﻿using UnityEngine;
+using UnityEngine;
 
-public class HoeHandler
+public sealed class HoeHandler
 {
-    private readonly GridManager gridManager;
-    private readonly PlayerAnimationController animationController;
+    private readonly GridManager grid;
+    private readonly PlayerAnimationController animation;
 
-    private const float HOE_DURATION = 0.5f;
-
-    public HoeHandler(
-        GridManager gridManager,
-        PlayerAnimationController animationController)
+    public HoeHandler(GridManager grid, PlayerAnimationController animation)
     {
-        this.gridManager = gridManager;
-        this.animationController = animationController;
+        this.grid = grid;
+        this.animation = animation;
     }
 
     public bool Execute(Vector3Int cell)
     {
-        if (gridManager == null || animationController == null)
-            return false;
-
-        if (!gridManager.CanTill(cell))
-            return false;
-
-        // Bắt đầu animation cuốc đất
-        bool started = animationController.TryPlayAction(
-            PlayerAnimationController.Anim.Hoe,
-            HOE_DURATION
-        );
-
-        if (!started)
-            return false;
-
-        // Thay đổi trạng thái ô đất
-        return gridManager.TillCell(cell);
+        if (grid == null || animation == null || !grid.CanTill(cell)) return false;
+        return animation.TryPlayAction(PlayerAnimationController.Anim.Hoe, 0.5f, () =>
+        {
+            if (grid != null) grid.TillCell(cell);
+        });
     }
 }

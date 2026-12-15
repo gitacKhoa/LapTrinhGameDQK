@@ -219,6 +219,7 @@ GameObject:
   - component: {fileID: 8328216429487501228}
   - component: {fileID: 5377008361442678130}
   - component: {fileID: 7212979051228054800}
+  - component: {fileID: 4961106305192615225}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -479,4 +480,58 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 963cff3c874d0454fb654cf8a426c79c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerToolController
-  currentTool: 1
+--- !u!114 &4961106305192615225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9078302270494577382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c4832197f0f416780a79920200f5876, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
+  startingItems:
+  - item: {fileID: 11400000, guid: 7312241fd51b0eb42b57c6ccd6807fe0, type: 2}
+    count: 1
+    inBackpack: 0
+  - item: {fileID: 11400000, guid: c68026d5af8450243b46369cc45022aa, type: 2}
+    count: 1
+    inBackpack: 0
+  - item: {fileID: 11400000, guid: 367c57aef3d9eed40a20f97a7db306d6, type: 2}
+    count: 1
+    inBackpack: 0
+  - item: {fileID: 11400000, guid: bd4343e523df2a94e873919a4bf0ce8d, type: 2}
+    count: 1
+    inBackpack: 0
+  - item: {fileID: 11400000, guid: 645863f340d5a0a4ca9a16f1f4a0c832, type: 2}
+    count: 1
+    inBackpack: 0
+  - item: {fileID: 11400000, guid: ccea74e4e3bb5dc4ba6e9acee4650cc6, type: 2}
+    count: 5
+    inBackpack: 0
+  - item: {fileID: 11400000, guid: c6800b58242b70b40b7338651564ed77, type: 2}
+    count: 8
+    inBackpack: 0
+  - item: {fileID: 11400000, guid: e1349f810d8c6144dafbf33d65ee0d48, type: 2}
+    count: 3
+    inBackpack: 0
+  - item: {fileID: 11400000, guid: 075a5906033d75e40ab4a6ab306e0d4e, type: 2}
+    count: 3
+    inBackpack: 1
+  - item: {fileID: 11400000, guid: 5bcd2219e687a4a409ba746fe2766d76, type: 2}
+    count: 2
+    inBackpack: 1
+  - item: {fileID: 11400000, guid: 40d2023d7bfcafa43ae71481a7c2932c, type: 2}
+    count: 2
+    inBackpack: 1
+  - item: {fileID: 11400000, guid: 76a0b1fcd93786844b45c49b58bf05ed, type: 2}
+    count: 2
+    inBackpack: 1
+  - item: {fileID: 11400000, guid: a4bf420334730394896eacfe49af2cd0, type: 2}
+    count: 2
+    inBackpack: 1
+  - item: {fileID: 11400000, guid: 7d20bea325b01a94597598282f729685, type: 2}
+    count: 2
+    inBackpack: 1

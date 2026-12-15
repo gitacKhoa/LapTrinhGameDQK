@@ -109,25 +109,45 @@ public static class Phase0Validation
             }
 
             tools.SelectTool(PlayerToolController.ToolType.Hoe);
-            Check(!treeInteraction.CanDestroy(player), "Hoe cannot chop trees");
+            Check(!PickaxeHandler.CanHit(treeInteraction, tools.CurrentTool), "Hoe cannot chop trees");
             tools.SelectNextTool();
             Check(tools.CurrentTool == PlayerToolController.ToolType.WateringCan, "Next selects watering can");
             tools.SelectNextTool();
-            Check(treeInteraction.CanDestroy(player), "Axe can chop a live tree");
+            Check(PickaxeHandler.CanHit(treeInteraction, tools.CurrentTool), "Axe can chop a live tree");
             tools.SelectPreviousTool();
             Check(tools.CurrentTool == PlayerToolController.ToolType.WateringCan, "Previous cycles backward");
-            tools.SelectTool(PlayerToolController.ToolType.None);
+            var small = (GameObject)PrefabUtility.InstantiatePrefab(
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Rocks/Rock_5.prefab"), testScene);
+            var large = (GameObject)PrefabUtility.InstantiatePrefab(
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Rocks/Rock_1.prefab"), testScene);
+            var pebble = small.GetComponent<RockInteraction>();
+            var boulder = large.GetComponent<RockInteraction>();
+            tools.SelectTool(PlayerToolController.ToolType.Pickaxe);
+            Check(tools.CurrentTool == PlayerToolController.ToolType.Pickaxe &&
+                PickaxeHandler.CanHit(boulder, tools.CurrentTool) && PickaxeHandler.CanHit(pebble, tools.CurrentTool)
+                && !PickaxeHandler.CanHit(treeInteraction, tools.CurrentTool), "Pickaxe mines rocks only");
+            tools.SelectNextTool();
+            Check(tools.CurrentTool == PlayerToolController.ToolType.Hammer &&
+                !PickaxeHandler.CanHit(boulder, tools.CurrentTool) && PickaxeHandler.CanHit(pebble, tools.CurrentTool)
+                && !PickaxeHandler.CanHit(treeInteraction, tools.CurrentTool), "Hammer breaks small rocks only");
+            pebble.ApplyHit();
+            Check(pebble.Health == 1 && pebble.CanTakeHit, "Small rock survives one blow");
+            pebble.ApplyHit();
+            pebble.ApplyHit();
+            Check(pebble.Health == 0 && !small.activeSelf && !pebble.CanTakeHit, "Depleted rock rejects further hits");
+            tools.SelectTool(PlayerToolController.ToolType.Hoe);
             tools.SelectPreviousTool();
-            Check(tools.CurrentTool == PlayerToolController.ToolType.Axe, "Tool selection wraps backward");
+            Check(player.GetComponent<PlayerInventory>().SelectedSlot == InventoryModel.HotbarSize - 1,
+                "Tool selection wraps backward");
             var initialHealth = tree.currentHealth;
-            tree.Chop();
+            treeInteraction.ApplyHit();
             Check(tree.currentHealth == initialHealth - 1, "One chop removes exactly one health");
-            while (tree.currentHealth > 0) tree.Chop();
+            for (int i = 1; i < initialHealth; i++) treeInteraction.ApplyHit();
             // Explicit lifecycle calls: these checks run in Edit Mode, not Play Mode.
             Invoke(placement, "OnDisable");
             Check(!treeObject.activeSelf && !manager.IsOccupiedByObject(Vector3Int.right),
                 "Depleted tree is inactive and releases its footprint");
-            tree.Chop();
+            treeInteraction.ApplyHit();
             Check(tree.currentHealth == 0, "Depleted tree cannot take extra damage");
 
             ValidatePrefabs();
@@ -177,6 +197,15 @@ public static class Phase0Validation
         }
         var rock = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Rocks/Rock_2.prefab");
         Check(rock.GetComponents<ObjectPlacementData>().Length == 1, "Rock_2 has one placement component");
+        foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs/Rocks" }))
+        {
+            var path = AssetDatabase.GUIDToAssetPath(guid);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            foreach (var sprite in prefab.GetComponentsInChildren<SpriteRenderer>(true))
+                Check(sprite.GetComponents<RockInteraction>().Length == 1 &&
+                    GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(sprite.gameObject) == 0,
+                    $"One valid rock interaction per sprite: {path}/{sprite.name}");
+        }
         var oldGrid = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Manager/WorldManager.prefab");
         Check(Get(oldGrid.GetComponent<GridManager>(), "tilledRuleTile") != null,
             "FormerlySerializedAs preserves the old tilledTile reference");

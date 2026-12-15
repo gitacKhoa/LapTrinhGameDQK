@@ -51,6 +51,7 @@ public class PlayerController : MonoBehaviour
     // ==========================================
 
     private Vector2 moveInput;
+    private PlayerInventory inventory;
 
     private bool isCarrying;
 
@@ -76,9 +77,8 @@ public class PlayerController : MonoBehaviour
             ? animationController.FacingDirection
             : Vector2.down;
 
-    public bool IsBusy =>
-        animationController != null &&
-        animationController.IsBusy;
+    public bool IsBusy => (inventory != null && inventory.IsOpen) ||
+        (animationController != null && animationController.IsBusy);
 
     public bool IsMoving =>
         !IsBusy && moveInput.sqrMagnitude > 0.001f;
@@ -106,6 +106,7 @@ public class PlayerController : MonoBehaviour
 
     private void Awake()
     {
+        inventory = GetComponent<PlayerInventory>();
         if (rb == null)
             rb = GetComponent<Rigidbody2D>();
 
@@ -143,16 +144,10 @@ public class PlayerController : MonoBehaviour
         EnableAction(sprintAction);
         EnableAction(interactAction);
         EnableAction(attackAction);
-
-        SubscribeAction(interactAction, OnInteract);
-        SubscribeAction(attackAction, OnAttackAction);
     }
 
     private void OnDisable()
     {
-        UnsubscribeAction(interactAction, OnInteract);
-        UnsubscribeAction(attackAction, OnAttackAction);
-
         DisableAction(moveAction);
         DisableAction(sprintAction);
         DisableAction(interactAction);
@@ -176,22 +171,6 @@ public class PlayerController : MonoBehaviour
             reference.action.Disable();
     }
 
-    private void SubscribeAction(
-        InputActionReference reference,
-        Action<InputAction.CallbackContext> callback)
-    {
-        if (reference != null && reference.action != null)
-            reference.action.performed += callback;
-    }
-
-    private void UnsubscribeAction(
-        InputActionReference reference,
-        Action<InputAction.CallbackContext> callback)
-    {
-        if (reference != null && reference.action != null)
-            reference.action.performed -= callback;
-    }
-
 
     // ==========================================
     // 9. UPDATE
@@ -200,6 +179,7 @@ public class PlayerController : MonoBehaviour
     private void Update()
     {
         ReadMovementInput();
+        ReadWorldActions();
 
         // Send movement information to animation controller.
         animationController?.SetMovement(moveInput, isCarrying);
@@ -212,7 +192,7 @@ public class PlayerController : MonoBehaviour
 
     private void ReadMovementInput()
     {
-        if (moveAction == null || moveAction.action == null)
+        if ((inventory != null && inventory.IsOpen) || moveAction == null || moveAction.action == null)
         {
             moveInput = Vector2.zero;
             return;
@@ -267,29 +247,19 @@ public class PlayerController : MonoBehaviour
     // 13. PLAYER ACTIONS
     // ==========================================
 
-    private void OnInteract(InputAction.CallbackContext context)
+    // InputAction callbacks run before PlayerInventory.Update processes E and UI clicks.
+    // Resolve world actions afterwards so the bag always gets the first use of this frame.
+    private void ReadWorldActions()
     {
-        if (!context.performed || IsBusy)
-            return;
-
-        if (Mouse.current == null)
-            return;
+        if (IsBusy || Mouse.current == null) return;
+        bool interact = interactAction != null && interactAction.action?.WasPerformedThisFrame() == true;
+        bool attack = attackAction != null && attackAction.action?.WasPerformedThisFrame() == true;
+        if (!interact && !attack) return;
 
         Vector3 mousePosition = Mouse.current.position.ReadValue();
-
-        RightClickRequested?.Invoke(mousePosition);
-
-    }
-
-    private void OnAttackAction(InputAction.CallbackContext context)
-    {
-        if (!context.performed || IsBusy)
-            return;
-        if (Mouse.current == null)
-            return;
-
-        Vector3 mousePosition = Mouse.current.position.ReadValue();
-        AttackActionRequested?.Invoke(mousePosition);
+        if (inventory != null && inventory.BlocksPointer(mousePosition)) return;
+        if (interact) RightClickRequested?.Invoke(mousePosition);
+        if (attack && !IsBusy) AttackActionRequested?.Invoke(mousePosition);
     }
 
     public void SetFacingDirection(Vector2 direction)

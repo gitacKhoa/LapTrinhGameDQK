@@ -13,6 +13,7 @@ public class PlayerInteraction : MonoBehaviour
     [SerializeField] private LayerMask targetLayers = ~0;
 
     private CellInteraction cellInteraction;
+    private PickaxeHandler pickaxeHandler;
     private PlayerAnimationController animationController;
 
     public Vector3Int TargetCell { get; private set; }
@@ -24,6 +25,7 @@ public class PlayerInteraction : MonoBehaviour
         if (playerController == null) playerController = GetComponent<PlayerController>();
         if (playerToolController == null) playerToolController = GetComponent<PlayerToolController>();
         animationController = GetComponentInChildren<PlayerAnimationController>(true);
+        pickaxeHandler = new PickaxeHandler(animationController);
         BindSceneReferences();
     }
 
@@ -75,7 +77,7 @@ public class PlayerInteraction : MonoBehaviour
             }
         }
         cellInteraction = gridManager != null
-            ? new CellInteraction(gridManager, animationController) : null;
+            ? new CellInteraction(gridManager, animationController, GetComponent<PlayerInventory>()) : null;
     }
 
     private bool TryGetWorldPosition(Vector3 screenPosition, out Vector3 worldPosition)
@@ -105,9 +107,15 @@ public class PlayerInteraction : MonoBehaviour
     {
         if (!TryGetWorldPosition(mousePos, out var worldPos)) return;
         var destroyable = FindTarget<IDestroyable>(worldPos);
-        if (destroyable == null || !destroyable.CanDestroy(playerController)) return;
+        // The visible top of a rock can be outside its small foot collider.
+        if (destroyable == null && gridManager != null &&
+            gridManager.TryGetPlacedObject(gridManager.WorldToCell(worldPos), out var placed) &&
+            (targetLayers.value & (1 << placed.gameObject.layer)) != 0)
+            destroyable = placed.GetComponent<IDestroyable>();
+        var tool = playerToolController.CurrentTool;
+        if (!PickaxeHandler.CanHit(destroyable, tool)) return;
         UpdateFacingDirection(worldPos);
-        destroyable.Destroy(playerController);
+        pickaxeHandler.Execute(destroyable, tool);
     }
 
     public void InteractWithCell(Vector3 worldPos)
