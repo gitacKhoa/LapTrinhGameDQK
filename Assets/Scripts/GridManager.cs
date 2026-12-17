@@ -25,6 +25,7 @@ public class GridManager : MonoBehaviour
     [SerializeField] private Transform objectsRoot;
 
     private readonly Dictionary<Vector3Int, TileState> tileStates = new();
+    private readonly HashSet<Vector3Int> authoredSoil = new();
     private readonly PlacedObjectIndex placedObjects = new();
     private readonly List<Vector3Int> activeCells = new();
     private readonly List<Collider2D> obstacles = new();
@@ -48,6 +49,7 @@ public class GridManager : MonoBehaviour
         foreach (var cell in soilTilemap.cellBounds.allPositionsWithin)
         {
             if (!soilTilemap.HasTile(cell)) continue;
+            authoredSoil.Add(cell);
             SetTileState(cell, new TileState
             {
                 IsTilled = true,
@@ -150,6 +152,19 @@ public class GridManager : MonoBehaviour
 
     public TileState GetTileState(Vector3Int cell) =>
         tileStates.TryGetValue(cell, out var state) ? state : default;
+
+    internal IReadOnlyDictionary<Vector3Int, TileState> Cultivated => tileStates;
+
+    // Chỉ kiểm tra bản đồ gốc: vật cản đang có có thể đã bị phá trong bản lưu.
+    internal bool CanRestorePlot(Vector3Int cell, int dryDays) =>
+        farmView != null && tilledRuleTile != null && dryDays >= 0 && dryDays < dryDaysUntilRemoval &&
+        (authoredSoil.Contains(cell) || IsTillableGround(cell));
+
+    internal void ClearPlots()
+    {
+        foreach (var cell in tileStates.Keys) farmView.Draw(cell, default);
+        tileStates.Clear();
+    }
 
     public bool SetTileState(Vector3Int cell, TileState state)
     {

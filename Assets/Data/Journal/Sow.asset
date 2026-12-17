@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c53fe98fea5ef352eaf57f6ae02dc184, type: 3}
   m_Name: Sow
   m_EditorClassIdentifier: Assembly-CSharp::FarmQuest
+  saveId: sow
   category: "Trang trại"
   title: "Hạt nằm trong tay"
   description: "Đừng rắc cả nắm như hồi nhỏ nhé. Chọn hạt giống trên thanh công cụ rồi nhấn chuột phải vào từng ô đất đã cuốc."

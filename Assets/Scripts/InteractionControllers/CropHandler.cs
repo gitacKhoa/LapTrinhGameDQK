@@ -4,37 +4,34 @@ using UnityEngine;
 public sealed class CropHandler
 {
     private readonly GridManager grid;
-    private readonly PlayerAnimationController animation;
     private readonly PlayerInventory inventory;
     private readonly JournalEvents events;
 
-    public CropHandler(GridManager grid, PlayerAnimationController animation, PlayerInventory inventory,
-        JournalEvents events = null)
+    public CropHandler(GridManager grid, PlayerInventory inventory, JournalEvents events = null)
     {
         this.grid = grid;
-        this.animation = animation;
         this.inventory = inventory;
         this.events = events;
     }
 
-    public bool Execute(Vector3Int cell)
+    public bool Execute(Vector3Int cell, PlayToolAction play)
     {
-        if (inventory == null || inventory.IsOpen || animation == null || grid == null) return false;
+        if (inventory == null || inventory.IsOpen || grid == null) return false;
         var state = grid.GetTileState(cell);
         if (!state.IsTilled) return false;
         if (state.IsReady && !grid.IsBlocked(cell))
-            return animation.TryPlayAction(PlayerAnimationController.Anim.Harvest, 0.5f,
+            return play(PlayerAnimationController.Anim.Harvest,
                 () => Harvest(cell));
 
         int slot = inventory.SelectedSlot;
         var item = inventory.SelectedStack.Item;
         if (item != null && item.category == ItemCategory.Fertilizer && grid.CanFertilize(cell))
-            return animation.TryPlayAction(PlayerAnimationController.Anim.Harvest, 0.5f,
+            return play(PlayerAnimationController.Anim.Harvest,
                 () => UseItem(cell, slot, item, null));
 
         var crop = InventoryCatalog.Instance.GetCrop(item);
         if (crop != null && grid.CanPlant(cell, crop))
-            return animation.TryPlayAction(PlayerAnimationController.Anim.Harvest, 0.5f,
+            return play(PlayerAnimationController.Anim.Harvest,
                 () => UseItem(cell, slot, item, crop));
 
         if (!state.HasCrop) return false;

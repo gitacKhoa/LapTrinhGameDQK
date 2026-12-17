@@ -1,0 +1,98 @@
+.village {
+    background-image: url("project://database/Assets/Art/MockUps/Aseprite_Files/03.png?fileID=8793915729297761979&guid=a26d3c78b95677048a8519656ad95c1b&type=3#03_0");
+    -unity-background-scale-mode: scale-and-crop;
+}
+.menu-card {
+    align-items: center;
+    justify-content: center;
+    width: 610px;
+    padding: 39px 56px 43px 56px;
+    color: #24382d;
+    font-size: 32px;
+    -unity-background-image-tint-color: #f8fff9;
+}
+.menu-title {
+    font-size: 57px;
+    -unity-font-style: bold;
+    margin-bottom: 14px;
+}
+.menu-button {
+    width: 400px;
+    height: 82px;
+    margin: 8px 0;
+    padding: 0 12px 5px 12px;
+    border-width: 0;
+    border-radius: 0;
+    color: #24382d;
+    font-size: 36px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    background-color: transparent;
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_keycap.png?fileID=21300000&guid=dc4908407dcd7334490d2ab9383aa049&type=3#ui_keycap");
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-background-image-tint-color: #e1f4e8;
+}
+.menu-button:hover, .menu-button:focus {
+    background-color: transparent;
+    -unity-background-image-tint-color: #bef399;
+}
+.menu-button:active {
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_keycap_pressed.png?fileID=21300000&guid=585275338f13a5e4e802bd3df68513fd&type=3#ui_keycap_pressed");
+    padding-top: 6px;
+}
+.menu-button:disabled { opacity: 0.5; }
+.setup-card {
+    width: 1090px;
+    padding-left: 20px;
+    padding-right: 60px;
+    -unity-background-image-tint-color: #e2f5ea;
+}
+.setup-card .menu-title, .dialog-card .menu-title { font-size: 50px; }
+.farmer {
+    width: 320px; height: 320px;
+    background-image: url("project://database/Assets/Art/Characters/Player/player_a_sheet.png?fileID=2019472182&guid=efa1cc2e03c6b0744ba73e983559e88d&type=3#player_a_idle_down_00");
+    -unity-background-scale-mode: scale-to-fit;
+}
+.profile { width: 680px; }
+.profile TextField { height: 78px; margin: 5px 0 15px 0; }
+.profile TextField > .unity-base-text-field__input {
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_dialogue_box.png?fileID=21300000&guid=e92278d530932044fbc2f0641c33356c&type=3#ui_dialogue_box");
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 0;
+    padding: 0 23px;
+    color: #24382d;
+    font-size: 36px;
+    --unity-cursor-color: #24382d;
+}
+.profile TextField:focus > .unity-base-text-field__input { -unity-background-image-tint-color: #e1ffd4; }
+.actions { width: 100%; margin-top: 26px; }
+.actions .menu-button { width: 47%; }
+.dialog-card { width: 780px; }
+.dialog-text { width: 100%; margin-top: 12px; -unity-text-align: middle-center; }
+.option { width: 100%; min-height: 82px; }
+.option .toggle-option { width: 178px; height: 70px; font-size: 30px; }
+#volume { flex-grow: 1; margin: 0 20px; height: 50px; }
+#volume .unity-base-slider__tracker { height: 10px; background-color: #796047; }
+#volume .unity-base-slider__dragger {
+    height: 32px; width: 32px;
+    background-color: transparent; border-width: 0;
+    background-image: url("../Art/UI/Sprites/ui_scroll_handle.png");
+}
+#percent { width: 88px; -unity-text-align: middle-right; }
+.pause-card { width: 740px; }
+.pause-card .menu-title { margin-bottom: 0; font-size: 47px; }
+.profile-summary { font-size: 24px; margin: 4px 0 15px 0; -unity-text-align: middle-center; }
+.session-message {
+    position: absolute; bottom: 4px;
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_hud_plate.png?fileID=21300000&guid=5894ecbf866768b44946c032e15bb635&type=3#ui_hud_plate");
+    color: #fff8d7;
+    font-size: 23px;
+    padding: 12px 28px;
+    -unity-text-align: middle-center;
+}
+.farm-button.pause-open { width: 59px; height: 58px; margin-left: 9px; }
+.pause-icon { width: 32px; height: 32px; background-image: url("../Art/UI/Icons/icon_pause.png"); }

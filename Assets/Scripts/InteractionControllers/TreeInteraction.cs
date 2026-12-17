@@ -4,7 +4,7 @@ using UnityEngine;
 // Only the tree reacts here. Player animation, selected tool and input live in PickaxeHandler.
 [DisallowMultipleComponent]
 [RequireComponent(typeof(TreeController))]
-public sealed class TreeInteraction : MonoBehaviour, IDestroyable
+public sealed class TreeInteraction : MonoBehaviour, IDestroyable, ISavedResource
 {
     [SerializeField] private Transform trunk;
     private TreeController tree;
@@ -14,6 +14,17 @@ public sealed class TreeInteraction : MonoBehaviour, IDestroyable
     public bool CanTakeHit => this != null && isActiveAndEnabled && tree != null &&
         tree.isActiveAndEnabled && !tree.IsDepleted;
 
+    int ISavedResource.InitialHealth => tree != null ? tree.InitialHealth : 0;
+    int ISavedResource.Health => tree.currentHealth;
+
+    void ISavedResource.RestoreHealth(int health)
+    {
+        StopAllCoroutines();
+        if (trunk != null) trunk.localRotation = restingRotation;
+        tree.currentHealth = health;
+        gameObject.SetActive(health > 0);
+    }
+
     private void Awake()
     {
         tree = GetComponent<TreeController>();
@@ -21,11 +32,11 @@ public sealed class TreeInteraction : MonoBehaviour, IDestroyable
         if (trunk != null) restingRotation = trunk.localRotation;
     }
 
-    public void ApplyHit()
+    public void ApplyHit(int damage = 1)
     {
         // A second impact can arrive after the node has been depleted or removed.
-        if (!CanTakeHit) return;
-        tree.currentHealth--;
+        if (damage <= 0 || !CanTakeHit) return;
+        tree.currentHealth = Mathf.Max(0, tree.currentHealth - damage);
         if (tree.IsDepleted && Application.isPlaying) DropLoot();
 
         if (Application.isPlaying && trunk != null)

@@ -3,20 +3,18 @@ using UnityEngine;
 public sealed class WateringHandler
 {
     private readonly GridManager grid;
-    private readonly PlayerAnimationController animation;
     private readonly JournalEvents events;
 
-    public WateringHandler(GridManager grid, PlayerAnimationController animation, JournalEvents events = null)
+    public WateringHandler(GridManager grid, JournalEvents events = null)
     {
         this.grid = grid;
-        this.animation = animation;
         this.events = events;
     }
 
-    public bool Execute(Vector3Int cell)
+    public bool Execute(Vector3Int cell, PlayToolAction play)
     {
-        if (grid == null || animation == null || !grid.CanWater(cell)) return false;
-        return animation.TryPlayAction(PlayerAnimationController.Anim.Water, 0.5f, () =>
+        if (grid == null || !grid.CanWater(cell)) return false;
+        return play(PlayerAnimationController.Anim.Water, () =>
         {
             if (grid != null && grid.WaterTilledCell(cell))
             {

@@ -2,7 +2,9 @@
     <ui:Template name="Trade" src="Trade.uxml" />
     <ui:Template name="Journal" src="Journal.uxml" />
     <ui:Template name="Inventory" src="Inventory.uxml" />
+    <ui:Template name="Session" src="Session.uxml" />
     <Style src="Farm.uss" />
+    <Style src="Session.uss" />
     <ui:VisualElement name="farm-screen" class="full farm-root" picking-mode="Ignore">
         <ui:VisualElement name="account-hud" class="account-hud">
             <ui:VisualElement class="balance">
@@ -15,9 +17,13 @@
                 <ui:Label name="book-key" class="key" picking-mode="Ignore" />
                 <ui:VisualElement name="journal-alert" class="alert is-hidden" picking-mode="Ignore" />
             </ui:Button>
+            <ui:Button name="pause-open" class="farm-button pause-open" tooltip="Tạm dừng (Esc)">
+                <ui:VisualElement class="pause-icon" picking-mode="Ignore" />
+            </ui:Button>
         </ui:VisualElement>
         <ui:Instance template="Inventory" name="inventory-root" class="full" picking-mode="Ignore" />
         <ui:Instance template="Trade" name="trade-screen" class="full is-hidden" />
         <ui:Instance template="Journal" name="journal-screen" class="full is-hidden" />
+        <ui:Instance template="Session" name="session-screen" class="full is-hidden" />
     </ui:VisualElement>
 </ui:UXML>

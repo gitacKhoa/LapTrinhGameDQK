@@ -56,6 +56,15 @@ public class PlayerData : MonoBehaviour
 
     public bool IsDead => currentHealth <= 0f;
 
+    // Dữ liệu đã được kiểm tra trước khi nạp. Không phát Died hay mô phỏng nhận sát thương.
+    internal void RestoreVitals(float health, float stamina)
+    {
+        currentHealth = health;
+        currentStamina = stamina;
+        HealthChanged?.Invoke(currentHealth, maxHealth);
+        StaminaChanged?.Invoke(currentStamina, maxStamina);
+    }
+
 
     // ==========================================
     // 5. INITIALIZATION

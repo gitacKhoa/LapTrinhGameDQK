@@ -10,10 +10,12 @@ public class PlayerInteraction : MonoBehaviour
     [SerializeField] private PlayerToolController playerToolController;
 
     [Header("Target Detection")]
+    [SerializeField] private InteractionConfig config;
+    [SerializeField] private TargetSelector selectorPrefab;
     [SerializeField] private LayerMask targetLayers = ~0;
 
     private CellInteraction cellInteraction;
-    private PickaxeHandler pickaxeHandler;
+    private PlayerInventory inventory;
     private PlayerAnimationController animationController;
 
     public Vector3Int TargetCell { get; private set; }
@@ -25,9 +27,12 @@ public class PlayerInteraction : MonoBehaviour
         if (playerController == null) playerController = GetComponent<PlayerController>();
         if (playerToolController == null) playerToolController = GetComponent<PlayerToolController>();
         animationController = GetComponentInChildren<PlayerAnimationController>(true);
-        pickaxeHandler = new PickaxeHandler(animationController);
+        inventory = GetComponent<PlayerInventory>();
+        if (config == null) Debug.LogError("PlayerInteraction: thiếu Interaction Config.", this);
         BindSceneReferences();
     }
+
+    private void Start() => TargetSelector.Attach(this, selectorPrefab);
 
     private void OnEnable()
     {
@@ -39,6 +44,7 @@ public class PlayerInteraction : MonoBehaviour
 
     private void OnDisable()
     {
+        if (animationController != null) animationController.CancelPendingImpact();
         if (playerController == null) return;
         playerController.RightClickRequested -= Interact;
         playerController.AttackActionRequested -= Attack;
@@ -77,8 +83,22 @@ public class PlayerInteraction : MonoBehaviour
             }
         }
         cellInteraction = gridManager != null
-            ? new CellInteraction(gridManager, animationController, GetComponent<PlayerInventory>(),
-                GetComponent<PlayerJournal>()?.Events) : null;
+            ? new CellInteraction(gridManager, inventory, GetComponent<PlayerJournal>()?.Events) : null;
+    }
+
+    public bool CanReach(Vector2 point) => isActiveAndEnabled && config != null &&
+        InteractionRange.Contains(transform.position, point, config.radius);
+
+    // Chỉ căn hình đánh dấu theo ô. Kiểm tra tầm với trên đúng điểm bấm như Interact/Attack.
+    public bool TryPreview(Vector2 screenPosition, out Vector3 center, out bool inRange)
+    {
+        center = default;
+        inRange = false;
+        if (mainCamera == null || gridManager == null || gridManager.gameObject.scene != gameObject.scene ||
+            !TryGetWorldPosition(screenPosition, out var point)) return false;
+        center = gridManager.CellToWorld(gridManager.WorldToCell(point));
+        inRange = CanReach(point);
+        return true;
     }
 
     private bool TryGetWorldPosition(Vector3 screenPosition, out Vector3 worldPosition)
@@ -88,7 +108,8 @@ public class PlayerInteraction : MonoBehaviour
         if (mainCamera == null || mainCamera.gameObject.scene != gameObject.scene ||
             gridManager == null || gridManager.gameObject.scene != gameObject.scene)
             BindSceneReferences();
-        if (mainCamera == null) return false;
+        if (mainCamera == null || !mainCamera.pixelRect.Contains(screenPosition) ||
+            (inventory != null && inventory.BlocksPointer(screenPosition))) return false;
 
         var plane = new Plane(Vector3.forward, transform.position);
         var ray = mainCamera.ScreenPointToRay(screenPosition);
@@ -99,14 +120,14 @@ public class PlayerInteraction : MonoBehaviour
 
     public void Interact(Vector3 mousePos)
     {
-        if (!TryGetWorldPosition(mousePos, out var worldPos)) return;
+        if (!TryGetWorldPosition(mousePos, out var worldPos) || !CanReach(worldPos)) return;
         UpdateFacingDirection(worldPos);
         if (!InteractWithObject(worldPos)) InteractWithCell(worldPos);
     }
 
     public void Attack(Vector3 mousePos)
     {
-        if (!TryGetWorldPosition(mousePos, out var worldPos)) return;
+        if (!TryGetWorldPosition(mousePos, out var worldPos) || !CanReach(worldPos)) return;
         var destroyable = FindTarget<IDestroyable>(worldPos);
         // The visible top of a rock can be outside its small foot collider.
         if (destroyable == null && gridManager != null &&
@@ -116,30 +137,40 @@ public class PlayerInteraction : MonoBehaviour
         var tool = playerToolController.CurrentTool;
         if (!PickaxeHandler.CanHit(destroyable, tool)) return;
         UpdateFacingDirection(worldPos);
-        pickaxeHandler.Execute(destroyable, tool);
+        PickaxeHandler.Execute(destroyable, tool, config.Damage(tool), ActionAt(worldPos));
     }
 
     public void InteractWithCell(Vector3 worldPos)
     {
-        if (!isActiveAndEnabled || playerController == null || playerController.IsBusy ||
+        if (!CanReach(worldPos) || playerController == null || playerController.IsBusy ||
             playerToolController == null) return;
         if (gridManager == null || gridManager.gameObject.scene != gameObject.scene)
             BindSceneReferences();
         if (gridManager == null || cellInteraction == null) return;
 
         TargetCell = gridManager.WorldToCell(worldPos);
-        cellInteraction.Interact(TargetCell, playerToolController.CurrentTool);
+        cellInteraction.Interact(TargetCell, playerToolController.CurrentTool, ActionAt(worldPos));
     }
 
     // True means an object owns this click, even when its gameplay condition rejects it.
     public bool InteractWithObject(Vector2 worldPosition)
     {
-        if (!isActiveAndEnabled || playerController == null || playerController.IsBusy) return false;
+        if (!CanReach(worldPosition) || playerController == null || playerController.IsBusy) return false;
         var interactable = FindTarget<IInteractable>(worldPosition);
         if (interactable == null) return false;
         if (interactable.CanInteract(playerController)) interactable.Interact(playerController);
         return true;
     }
+
+    // Di chuột không đổi mục tiêu giữa chừng, nhưng nếu nhân vật bị đẩy ra xa
+    // trước khung hình tiếp xúc thì không trừ đồ, gây sát thương hay ghi tiến độ.
+    private PlayToolAction ActionAt(Vector2 point) => (motion, impact) =>
+        animationController != null && animationController.isActiveAndEnabled &&
+        animationController.TryPlayAction(motion, config.actionDuration, () =>
+        {
+            if (this != null && CanReach(point) && (inventory == null || !inventory.BlocksGameplay))
+                impact();
+        });
 
     private T FindTarget<T>(Vector2 worldPosition) where T : class
     {

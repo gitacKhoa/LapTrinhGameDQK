@@ -28,6 +28,13 @@ public sealed class InventoryModel
     public ItemStack this[int index] => slots[index];
     public ItemStack Cursor => cursor;
 
+    // Nạp trực tiếp các ô đã kiểm tra, không gộp chồng hay lấp khoảng trống như Add.
+    internal void RestoreSlots(ItemStack[] restored)
+    {
+        restored.CopyTo(slots, 0);
+        Changed?.Invoke();
+    }
+
     // Không tính chồng đang kéo: các giao dịch chỉ thao tác với ô thật trong túi.
     public long CountOf(ItemData item)
     {
@@ -174,7 +181,7 @@ public sealed class InventoryModel
             if (slots[i].IsEmpty) Place(ref source, ref slots[i], source.Count);
     }
 
-    private static int StackLimit(ItemData item) =>
+    internal static int StackLimit(ItemData item) =>
         item.category == ItemCategory.Tool ? 1 : Math.Max(1, item.maxStack);
 
     private static bool Place(ref ItemStack source, ref ItemStack target, int count)

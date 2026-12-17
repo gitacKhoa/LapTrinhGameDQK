@@ -225,6 +225,8 @@ GameObject:
   - component: {fileID: 7137009006160000003}
   - component: {fileID: 7137009006160000004}
   - component: {fileID: 7137009006160000005}
+  - component: {fileID: 7137009006160000006}
+  - component: {fileID: 7137009006160000007}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -434,10 +436,7 @@ MonoBehaviour:
   sprintAction: {fileID: -7471211009204490832, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   interactAction: {fileID: 1781555164194001046, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   attackAction: {fileID: 1120369429361536294, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
-  moveSpeed: 4
-  sprintMultiplier: 1.5
-  rb: {fileID: 0}
-  animationController: {fileID: 0}
+  animationController: {fileID: 2817362859395144199}
 --- !u!114 &8328216429487501228
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -452,7 +451,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   gridManager: {fileID: 0}
   mainCamera: {fileID: 0}
-  playerController: {fileID: 0}
+  playerController: {fileID: 2758711542634160874}
+  playerToolController: {fileID: 7212979051228054800}
+  config: {fileID: 11400000, guid: 01a609c520854373ba9cc8661d21636a, type: 2}
+  selectorPrefab: {fileID: 8672836801176930973, guid: 040d00aa19edc7042b6c65518f971130, type: 3}
   targetLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -612,3 +614,29 @@ MonoBehaviour:
   animations: {fileID: 2817362859395144199}
   copy: {fileID: 11400000, guid: be7ebb5fc0de4713bdedd6318590c067, type: 2}
   journalKey: 24
+  session: {fileID: 7137009006160000006}
+--- !u!114 &7137009006160000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9078302270494577382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55b19c85557b4f87a81ab27a095f606a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::GameSession
+--- !u!114 &7137009006160000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9078302270494577382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9598f9c1eec24365b976f51aa0044fd2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
+  config: {fileID: 11400000, guid: 954df0c9acaa4059a20ebc6329271c23, type: 2}

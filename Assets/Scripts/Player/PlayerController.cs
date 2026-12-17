@@ -22,25 +22,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private InputActionReference attackAction;
 
 
-    // ==========================================
-    // 2. MOVEMENT SETTINGS
-    // ==========================================
-
-    [Header("Movement Settings")]
-
-    [SerializeField, Min(0f)] private float moveSpeed = 4f;
-
-    [SerializeField, Min(1f)]
-    private float sprintMultiplier = 1.5f;
-
-
-    // ==========================================
-    // 3. REFERENCES
-    // ==========================================
-
     [Header("References")]
-
-    [SerializeField] private Rigidbody2D rb;
 
     [SerializeField]
     private PlayerAnimationController animationController;
@@ -69,6 +51,7 @@ public class PlayerController : MonoBehaviour
     // ==========================================
 
     public Vector2 MoveInput => moveInput;
+    public bool IsSprinting => sprintAction != null && sprintAction.action?.IsPressed() == true;
 
     public InputActionMap ActionMap => moveAction != null ? moveAction.action?.actionMap : null;
 
@@ -92,8 +75,6 @@ public class PlayerController : MonoBehaviour
 
     private void Reset()
     {
-        rb = GetComponent<Rigidbody2D>();
-
         animationController =
             GetComponent<PlayerAnimationController>();
 
@@ -107,8 +88,6 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         inventory = GetComponent<PlayerInventory>();
-        if (rb == null)
-            rb = GetComponent<Rigidbody2D>();
 
         if (animationController == null)
         {
@@ -154,9 +133,6 @@ public class PlayerController : MonoBehaviour
         DisableAction(attackAction);
 
         moveInput = Vector2.zero;
-
-        if (rb != null)
-            rb.linearVelocity = Vector2.zero;
     }
 
     private void EnableAction(InputActionReference reference)
@@ -202,34 +178,6 @@ public class PlayerController : MonoBehaviour
 
         // Prevent faster diagonal movement.
         moveInput = Vector2.ClampMagnitude(moveInput, 1f);
-    }
-
-
-    // ==========================================
-    // 11. PHYSICS MOVEMENT
-    // ==========================================
-
-    private void FixedUpdate()
-    {
-        // Stop movement while performing an action.
-        if (IsBusy || moveInput.sqrMagnitude <= 0.001f)
-        {
-            rb.linearVelocity = Vector2.zero;
-            return;
-        }
-
-        float currentSpeed = moveSpeed;
-
-        bool isSprinting =
-            sprintAction != null &&
-            sprintAction.action != null &&
-            sprintAction.action.IsPressed();
-
-        if (isSprinting)
-            currentSpeed *= sprintMultiplier;
-
-        // Apply movement.
-        rb.linearVelocity = moveInput * currentSpeed;
     }
 
 

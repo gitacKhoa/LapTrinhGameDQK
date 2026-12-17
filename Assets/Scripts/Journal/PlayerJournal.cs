@@ -33,6 +33,19 @@ public sealed class PlayerJournal : MonoBehaviour
     public bool IsComplete(JournalQuest quest) =>
         quest != null && quest.requiredCount > 0 && Progress(quest) >= quest.requiredCount;
 
+    internal void RestoreProgress(IReadOnlyDictionary<JournalQuest, int> restored)
+    {
+        bool changed = false;
+        foreach (var entry in restored)
+        {
+            // Có thể nạp trước OnEnable khi khởi tạo người chơi từ bản lưu.
+            if (!progress.TryGetValue(entry.Key, out int previous)) tracked.Add(entry.Key);
+            changed |= previous != entry.Value;
+            progress[entry.Key] = entry.Value;
+        }
+        if (changed) Changed?.Invoke();
+    }
+
     private void Record(JournalEvent signal)
     {
         bool changed = false;

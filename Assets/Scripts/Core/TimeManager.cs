@@ -35,6 +35,7 @@ namespace Core
         public event Action<int> OnDayEnded;          // (day)
 
         private float minuteTimer;
+        public float MinuteProgress => minuteTimer / realSecondsPerGameMinute;
 
         private void Awake()
         {
@@ -48,10 +49,16 @@ namespace Core
 
         private void Start()
         {
-            Day = startDay;
-            Hour = startHour;
-            Minute = startMinute;
-            minuteTimer = 0f;
+            RestoreTime(startDay, startHour, startMinute, 0f);
+        }
+
+        // Khôi phục thời điểm, không kết thúc ngày hiện tại hay cho cây lớn thêm.
+        internal void RestoreTime(int day, int hour, int minute, float progress)
+        {
+            Day = day;
+            Hour = hour;
+            Minute = minute;
+            minuteTimer = progress * realSecondsPerGameMinute;
 
             OnDayStarted?.Invoke(Day);
             OnHourChanged?.Invoke(Hour);

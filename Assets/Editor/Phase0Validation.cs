@@ -98,6 +98,7 @@ public static class Phase0Validation
             Invoke(interaction, "Awake");
             Check(Get(interaction, "gridManager") == manager, "Interaction binds to its own scene's grid");
             Check(Get(interaction, "mainCamera") == localCamera, "Interaction binds to its own scene's camera");
+            ValidateReach(interaction, localCamera, testScene);
             for (int i = 0; i < 3; i++)
             {
                 Invoke(interaction, "OnEnable");
@@ -179,6 +180,50 @@ public static class Phase0Validation
             Debug.LogException(exception);
             EditorApplication.Exit(1);
         }
+    }
+
+    private static void ValidateReach(PlayerInteraction interaction, Camera camera, Scene scene)
+    {
+        var config = Get(interaction, "config") as InteractionConfig;
+        Check(config != null && config.radius > 0 && config.actionDuration > 0, "Interaction settings on player");
+        Check(config.Damage(PlayerToolController.ToolType.Axe) > 0 &&
+              config.Damage(PlayerToolController.ToolType.Pickaxe) > 0 &&
+              config.Damage(PlayerToolController.ToolType.Hammer) > 0 &&
+              config.Damage(PlayerToolController.ToolType.Hoe) == 0, "Tool damage settings");
+        var movement = interaction.GetComponent<PlayerMovement>();
+        var speed = Get(movement, "config") as MovementConfig;
+        Check(speed && speed.Speed(false) > 0 && speed.Speed(true) >= speed.Speed(false), "Movement settings");
+        Check(InteractionRange.Contains(new Vector2(-4, -3), Vector2.zero, 5), "Inclusive circular boundary");
+        Check(!InteractionRange.Contains(Vector2.zero, new Vector2(2.2f, 2.2f), 3), "Diagonal outside radius");
+        Check(!InteractionRange.Contains(Vector2.zero, Vector2.zero, -1), "Invalid radius is not squared");
+
+        var prefab = Get(interaction, "selectorPrefab") as TargetSelector;
+        Check(prefab != null && Get(prefab, "inRangeSprite") && Get(prefab, "outOfRangeSprite") &&
+            Get(prefab, "inRangeSprite") != Get(prefab, "outOfRangeSprite"), "Both selector sprites assigned");
+        var placed = (GameObject)PrefabUtility.InstantiatePrefab(prefab.gameObject, scene);
+        Invoke(interaction, "Start");
+        Check(Get(placed.GetComponent<TargetSelector>(), "player") == interaction &&
+            interaction.GetComponentInChildren<TargetSelector>() == null, "Reuse scene selector");
+
+        // Two points in one tile, on opposite sides of the player's reach.
+        var menus = interaction.GetComponent<PlayerMenus>();
+        menus.enabled = false; // Isolate the projection test from the title/pause screens.
+        var edge = new Vector3(4.5f, 0.5f, 0f);
+        interaction.transform.position = edge - config.radius * Vector3.right;
+        camera.transform.position = edge + 10f * Vector3.back;
+        camera.orthographic = true;
+        camera.pixelRect = new Rect(0, 0, 800, 600);
+        float delta = Mathf.Min(0.1f, config.radius * 0.5f);
+        var near = camera.WorldToScreenPoint(edge - delta * Vector3.right);
+        var far = camera.WorldToScreenPoint(edge + delta * Vector3.right);
+        Check(interaction.TryPreview(near, out var first, out var nearReach) && nearReach, "Near cursor in reach");
+        Check(interaction.TryPreview(far, out var second, out var farReach) && !farReach && first == second,
+            "Range uses cursor rather than the snapped cell center");
+        var previous = interaction.TargetCell;
+        interaction.Interact(far);
+        interaction.InteractWithCell(edge + delta * Vector3.right);
+        Check(interaction.TargetCell == previous, "Distant clicks never select a cell");
+        menus.enabled = true;
     }
 
     private static void ValidatePrefabs()

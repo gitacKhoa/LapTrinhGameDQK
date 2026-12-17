@@ -98,6 +98,13 @@ public sealed class PlayerInventory : MonoBehaviour
         if (!IsOpen) view?.Notify(SelectedStack.Item?.displayName);
     }
 
+    internal void RestoreSlots(ItemStack[] slots, int selected)
+    {
+        dragSource = -1;
+        SelectedSlot = selected;
+        Model.RestoreSlots(slots);
+    }
+
     public void Cycle(int direction)
     {
         const int size = InventoryModel.HotbarSize;

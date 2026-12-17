@@ -15,17 +15,19 @@ public sealed class PlayerMenus : MonoBehaviour
     [SerializeField] private PlayerAnimationController animations;
     [SerializeField] private MenuText copy;
     [SerializeField] private Key journalKey;
+    [SerializeField] private GameSession session;
 
     private VisualElement hud, alert, screen;
     private Label coins;
-    private Button openBook;
+    private Button openBook, pause;
     private TradeView shop;
     private JournalView book;
+    private SessionView sessionView;
     private int closedFrame = -1;
 
     // Giữ cả frame đóng UI: cú nhấp / Enter / Escape này không được gửi xuống thế giới.
     public bool BlocksGameplay => isActiveAndEnabled &&
-        (trade.IsOpen || book?.IsOpen == true || closedFrame == Time.frameCount);
+        (trade.IsOpen || book?.IsOpen == true || sessionView?.IsOpen == true || closedFrame == Time.frameCount);
 
     public bool BlocksPointer(Vector2 position)
     {
@@ -43,10 +45,15 @@ public sealed class PlayerMenus : MonoBehaviour
         coins = hud.Q<Label>("balance");
         alert = hud.Q("journal-alert");
         openBook = hud.Q<Button>("journal-open");
+        pause = hud.Q<Button>("pause-open");
         hud.Q<Label>("book-key").text = journalKey.ToString();
         hud.Q<Label>("book-name").text = journal.Definition.title;
         shop = new TradeView(root.Q("trade-screen"), trade, inventory.Model, wallet, copy);
         book = new JournalView(root.Q("journal-screen"), journal, copy, CloseBook);
+        sessionView = new SessionView(root.Q("session-screen"), session, Resume);
+        if (!session.Started) sessionView.Open();
+        session.Notice += inventory.Notify;
+        pause.clicked += Pause;
         openBook.clicked += ToggleBook;
         trade.VendorChanged += VendorChanged;
         journal.Changed += JournalChanged;
@@ -66,22 +73,32 @@ public sealed class PlayerMenus : MonoBehaviour
         journal.Changed -= JournalChanged;
         trade.VendorChanged -= VendorChanged;
         openBook.clicked -= ToggleBook;
+        pause.clicked -= Pause;
+        session.Notice -= inventory.Notify;
         trade.Close();
         shop.Dispose();
         book.Dispose();
+        sessionView.Dispose();
         RefreshOverlays();
         shop = null;
         book = null;
+        sessionView = null;
     }
 
     private void Update()
     {
         var keys = Keyboard.current;
         if (keys == null || inventory.IsOpen) return;
+        if (sessionView.IsOpen)
+        {
+            if (keys.escapeKey.wasPressedThisFrame) sessionView.Back();
+            return;
+        }
         if (keys.escapeKey.wasPressedThisFrame)
         {
             if (trade.IsOpen) trade.Close();
             else if (book.IsOpen) CloseBook();
+            else Pause();
         }
         else if (journalKey != Key.None && keys[journalKey].wasPressedThisFrame) ToggleBook();
         else if (book.IsOpen)
@@ -89,6 +106,22 @@ public sealed class PlayerMenus : MonoBehaviour
             if (keys.leftArrowKey.wasPressedThisFrame) book.Turn(-1);
             if (keys.rightArrowKey.wasPressedThisFrame) book.Turn(1);
         }
+    }
+
+    private void Pause()
+    {
+        if (inventory.IsOpen || BlocksGameplay) return;
+        animations.CancelPendingImpact();
+        sessionView.Open();
+        RefreshOverlays();
+    }
+
+    private void Resume(string notice)
+    {
+        sessionView.Close();
+        closedFrame = Time.frameCount;
+        RefreshOverlays();
+        inventory.Notify(notice);
     }
 
     private void VendorChanged()
@@ -117,7 +150,7 @@ public sealed class PlayerMenus : MonoBehaviour
 
     private void RefreshOverlays()
     {
-        bool modal = book.IsOpen || shop.IsOpen;
+        bool modal = book.IsOpen || shop.IsOpen || sessionView.IsOpen;
         screen.EnableInClassList("has-modal", modal);
         hud.EnableInClassList("is-hidden", modal || inventory.IsOpen);
     }
@@ -131,7 +164,7 @@ public sealed class PlayerMenus : MonoBehaviour
     private void JournalChanged()
     {
         if (book.IsOpen) book.Refresh();
-        else alert.RemoveFromClassList("is-hidden");
+        else if (session.Started) alert.RemoveFromClassList("is-hidden");
     }
 }
 
@@ -161,7 +194,7 @@ internal abstract class MenuView : IDisposable
 
     public void Hide() => SetOpen(false);
 
-    public void Dispose()
+    public virtual void Dispose()
     {
         Hide();
         unsubscribe?.Invoke();

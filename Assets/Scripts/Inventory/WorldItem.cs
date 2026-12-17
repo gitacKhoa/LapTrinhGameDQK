@@ -18,6 +18,7 @@ public sealed class WorldItem : MonoBehaviour
 
     public ItemData Item => item;
     public int Count => count;
+    internal float PickupDelayRemaining => Mathf.Max(0f, availableAt - Time.time);
 
     public static WorldItem Spawn(ItemData item, int count, Vector3 position, Scene scene,
         float pickupDelay = 0f)
@@ -68,7 +69,7 @@ public sealed class WorldItem : MonoBehaviour
         float height = 0.48f + 0.07f * Mathf.Sin(age * 3.5f) + bounce * (1f - bounce) * 1.6f;
         icon.localPosition = Vector3.up * height;
 
-        if (Time.time < availableAt || Time.time < nextCheck) return;
+        if (Time.timeScale == 0f || Time.time < availableAt || Time.time < nextCheck) return;
         nextCheck = Time.time + 0.12f;
 
         // Retry even when a stationary player frees space or the drop delay expires.

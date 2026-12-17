@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c53fe98fea5ef352eaf57f6ae02dc184, type: 3}
   m_Name: Till
   m_EditorClassIdentifier: Assembly-CSharp::FarmQuest
+  saveId: till
   category: "Trang trại"
   title: "Luống đất trước hiên"
   description: "Hồi bé, cháu hay lấy que vẽ luống ngay trước hiên nhà. Giờ hãy cầm cuốc, chọn một khoảnh đất trống rồi nhấn chuột phải."

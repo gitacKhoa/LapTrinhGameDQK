@@ -1,0 +1,67 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Farm.uss" />
+    <Style src="Session.uss" />
+    <ui:VisualElement name="session" class="full farm-root shade">
+        <ui:VisualElement name="village" class="full village" picking-mode="Ignore" />
+        <ui:VisualElement name="title-page" class="parchment menu-card">
+            <ui:Label text="Hoa Mộc Thôn" class="menu-title" />
+            <ui:Button name="new-farm" text="Chơi mới" class="menu-button" />
+            <ui:Button name="continue-farm" text="Tiếp tục" class="menu-button" />
+            <ui:Button name="title-options" text="Tùy chọn" class="menu-button" />
+            <ui:Button name="quit" text="Thoát" class="menu-button" />
+        </ui:VisualElement>
+        <ui:VisualElement name="create-page" class="parchment menu-card setup-card is-hidden">
+            <ui:Label text="Khởi tạo nông trại" class="menu-title" />
+            <ui:VisualElement class="row">
+                <ui:VisualElement class="farmer" picking-mode="Ignore" />
+                <ui:VisualElement class="profile">
+                    <ui:Label text="Tên nhân vật" />
+                    <ui:TextField name="player-name" value="An" max-length="24" />
+                    <ui:Label text="Tên nông trại" />
+                    <ui:TextField name="farm-name" value="Vườn Mộc" max-length="24" />
+                    <ui:VisualElement class="row spread actions">
+                        <ui:Button name="cancel-create" text="Quay lại" class="menu-button" />
+                        <ui:Button name="begin" text="Bắt đầu" class="menu-button" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="replace-page" class="parchment menu-card dialog-card is-hidden">
+            <ui:Label text="Tạo nông trại mới?" class="menu-title" />
+            <ui:Label text="Nông trại mới sẽ thay thế bản lưu hiện tại trên bản đồ này." class="dialog-text wrap" />
+            <ui:VisualElement class="row spread actions">
+                <ui:Button name="keep-save" text="Quay lại" class="menu-button" />
+                <ui:Button name="replace-save" text="Ghi đè" class="menu-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="pause-page" class="parchment menu-card pause-card is-hidden">
+            <ui:Label text="Tạm dừng" class="menu-title" />
+            <ui:Label name="current-farm" enable-rich-text="false" class="profile-summary" />
+            <ui:Button name="resume" text="Chơi tiếp" class="menu-button" />
+            <ui:Button name="save" text="Lưu trò chơi" class="menu-button" />
+            <ui:Button name="pause-options" text="Tùy chọn" class="menu-button" />
+            <ui:Button name="return-title" text="Lưu và về menu" class="menu-button" />
+        </ui:VisualElement>
+        <ui:VisualElement name="options-page" class="parchment menu-card dialog-card is-hidden">
+            <ui:Label text="Tùy chọn" class="menu-title" />
+            <ui:VisualElement class="row spread option">
+                <ui:Label text="Âm lượng" />
+                <ui:SliderInt name="volume" low-value="0" high-value="100" />
+                <ui:Label name="percent" text="100%" />
+            </ui:VisualElement>
+            <ui:VisualElement class="row spread option">
+                <ui:Label text="Toàn màn hình" />
+                <ui:Button name="fullscreen" class="menu-button toggle-option" />
+            </ui:VisualElement>
+            <ui:VisualElement class="row spread option">
+                <ui:Label text="Tự lưu đầu ngày" />
+                <ui:Button name="autosave" class="menu-button toggle-option" />
+            </ui:VisualElement>
+            <ui:VisualElement class="row spread actions">
+                <ui:Button name="cancel-options" text="Quay lại" class="menu-button" />
+                <ui:Button name="apply-options" text="Áp dụng" class="menu-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="session-message" class="session-message is-hidden" />
+    </ui:VisualElement>
+</ui:UXML>

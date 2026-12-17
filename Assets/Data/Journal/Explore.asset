@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19006f24a6bbc9fe7683e39e069a94ce, type: 3}
   m_Name: Explore
   m_EditorClassIdentifier: Assembly-CSharp::ExplorationQuest
+  saveId: explore_market
   category: "Khám phá"
   title: "Ghé chợ làng"
   description: "Khi đất đã đủ ẩm, mình đi dạo một vòng nhé. Cháu hãy tìm nơi bán hạt giống và vật tư. Hai hàng ấy nằm gần nhau trong chợ làng."

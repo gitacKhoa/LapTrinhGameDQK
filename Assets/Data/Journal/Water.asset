@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c53fe98fea5ef352eaf57f6ae02dc184, type: 3}
   m_Name: Water
   m_EditorClassIdentifier: Assembly-CSharp::FarmQuest
+  saveId: water
   category: "Trang trại"
   title: "Chuyện của nước"
   description: "Chọn bình tưới và nhấn chuột phải lên luống. Đất sẫm màu là đã đủ nước. Sáng mai đất khô, cháu nhớ quay lại tưới nhé."

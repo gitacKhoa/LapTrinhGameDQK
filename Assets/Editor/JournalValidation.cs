@@ -36,6 +36,8 @@ public static class JournalValidation
                 "Quest pages must be unique");
             Check(pages.All(p => p != null && p.requiredCount > 0 &&
                 HasText(p.title, p.description, p.category, p.objective)), "Quest text and goals");
+            Check(pages.All(p => HasText(p.saveId)) && pages.Select(p => p.saveId).Distinct().Count() == pages.Length,
+                "Every journal quest must have a unique save ID");
             Check(pages.OfType<InteractionQuest>().Any() && pages.OfType<ExplorationQuest>().Any() &&
                 pages.OfType<FarmQuest>().Any(), "Missing quest family");
 

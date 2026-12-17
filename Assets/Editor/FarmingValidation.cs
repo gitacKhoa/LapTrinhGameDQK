@@ -96,6 +96,7 @@ public static class FarmingValidation
                 farm.AdvanceDay();
                 farm.AdvanceDay();
             }
+            ValidateSave(scene, farm, plants, carrot);
             Debug.Log($"FARMING_VALIDATION_OK: {checks} checks passed.");
         }
         finally
@@ -109,6 +110,46 @@ public static class FarmingValidation
             UnityEngine.Object.DestroyImmediate(grass);
             Random.state = randomState;
         }
+    }
+
+    private static void ValidateSave(Scene scene, GridManager farm, Tilemap plants, CropData carrot)
+    {
+        var cell = Vector3Int.zero;
+        var catalog = InventoryCatalog.Instance;
+        var tree = NewObject(scene, "Tree", typeof(TreeController), typeof(TreeInteraction));
+        var trunk = tree.GetComponent<TreeController>();
+        var axeTarget = tree.GetComponent<TreeInteraction>();
+        var rock = NewObject(scene, "Rock", typeof(RockInteraction)).GetComponent<RockInteraction>();
+        Invoke(trunk, "Awake");
+        Invoke(axeTarget, "Awake");
+        Invoke(rock, "Awake");
+        var clean = FarmSnapshot.Capture(scene);
+        Check(farm.TillCell(cell) && farm.TryPlant(cell, carrot) && farm.WaterTilledCell(cell),
+            "Plant before save");
+        farm.AdvanceDay();
+        Check(farm.WaterTilledCell(cell) && farm.TryFertilize(cell), "Wet and fertilized plot before save");
+        axeTarget.ApplyHit();
+        rock.ApplyHit(0);
+        Check(rock.Health == rock.InitialHealth, "Ignore non-positive tool damage");
+        rock.ApplyHit(rock.InitialHealth + 1);
+        Check(rock.Health == 0, "Clamp overkill to zero for saved resources");
+        var json = JsonUtility.ToJson(FarmSnapshot.Capture(scene));
+        var snapshot = JsonUtility.FromJson<FarmSnapshot>(json);
+        var unknown = JsonUtility.FromJson<FarmSnapshot>(json.Replace(carrot.seedItem.id, "missing_seed"));
+        Check(snapshot.IsValid(scene, catalog) && !unknown.IsValid(scene, catalog), "Validate crop IDs");
+
+        clean.Restore(scene, catalog);
+        Check(!farm.IsTilled(cell) && !plants.HasTile(cell) && rock.CanTakeHit &&
+            rock.Health == rock.InitialHealth && trunk.currentHealth == trunk.InitialHealth,
+            "Loading older save clears newer plots and resets resource nodes");
+
+        for (int i = 0; i < trunk.InitialHealth; i++) axeTarget.ApplyHit();
+        snapshot.Restore(scene, catalog);
+        var state = farm.GetTileState(cell);
+        Check(state.Crop == carrot && state.IsWet && state.HasFertilizer && state.DaysGrown == 1 &&
+            plants.GetSprite(cell) == carrot.GetSprite(1, false), "Restore exact crop state and sprite");
+        Check(axeTarget.CanTakeHit && trunk.currentHealth == trunk.InitialHealth - 1 &&
+            !rock.gameObject.activeSelf && rock.Health == 0, "Restore partial damage and depletion");
     }
 
     private static void ValidateCrop(GridManager farm, Tilemap plants, Vector3Int cell, CropData crop)
@@ -161,8 +202,8 @@ public static class FarmingValidation
         return obj;
     }
 
-    private static void Invoke(GridManager grid, string method) =>
-        typeof(GridManager).GetMethod(method, PrivateInstance).Invoke(grid, null);
+    private static void Invoke(MonoBehaviour component, string method) =>
+        component.GetType().GetMethod(method, PrivateInstance).Invoke(component, null);
 
     private static void Check(bool ok, string label)
     {

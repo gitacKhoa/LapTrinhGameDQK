@@ -2,5 +2,5 @@
 public interface IDestroyable
 {
     bool CanTakeHit { get; }
-    void ApplyHit();
+    void ApplyHit(int damage = 1);
 }

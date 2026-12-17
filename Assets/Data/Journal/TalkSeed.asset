@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b5c381db9633fc5045389c88a8c2b3b6, type: 3}
   m_Name: TalkSeed
   m_EditorClassIdentifier: Assembly-CSharp::InteractionQuest
+  saveId: talk_seed
   category: "Tương tác"
   title: "Mùa sau trồng gì?"
   description: "Ở chợ làng có một tiệm nhỏ bán hạt giống. Cháu cứ hỏi xem họ có gì, chưa cần mua ngay đâu."

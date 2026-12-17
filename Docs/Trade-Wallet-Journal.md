@@ -4,12 +4,19 @@ Các tham chiếu dưới đây đã được nối trong project. Dùng danh s�
 
 ## Chạy thử
 
-- Mở [Start_Base](../Assets/Scenes/Start_Base.unity) hoặc [Nha_kho](../Assets/Scenes/Nha_kho.unity). Nhấn **Play**. Tiền và nút sổ nằm ở góc trên trái. Số dư khởi tạo là 500, lấy từ cấu hình ví.
-- **Chuột phải** lên NPC để mở quầy. Chọn **Mua** hoặc **Bán** từ góc nhìn người chơi, chọn dòng hàng, đổi số lượng bằng **− / +** rồi nhấn nút xác nhận. Dùng mũi tên dưới danh sách để xem phần còn lại. Quầy không thu mua sẽ khóa tab Bán. Số dư, số lượng đang có và tổng tiền cập nhật ngay.
+- Mở [Start_Base](../Assets/Scenes/Start_Base.unity), [Nha_kho](../Assets/Scenes/Nha_kho.unity) hoặc [Khu_ho_nuoc](../Assets/Scenes/Khu_ho_nuoc.unity). Nhấn **Play → Chơi mới**, nhập tên hoặc giữ **An / Vườn Mộc**, rồi nhấn **Bắt đầu**. Số dư ban đầu là 500, lấy từ cấu hình ví. Nếu đã có bản lưu, trò chơi hỏi trước khi ghi đè.
+- **Chuột phải** lên NPC trong tầm để mở quầy. Chọn **Mua** hoặc **Bán** từ góc nhìn người chơi, chọn dòng hàng, đổi số lượng bằng **− / +** rồi nhấn nút xác nhận. Dùng mũi tên dưới danh sách để xem phần còn lại. Quầy không thu mua sẽ khóa tab Bán. Số dư, số lượng đang có và tổng tiền cập nhật ngay.
 - **J** hoặc nút **Sổ của ông** mở sổ. **← / →** hoặc hai nút mũi tên lật trang. **Việc chưa xong** chuyển đến nhiệm vụ đầu tiên còn thiếu. Sổ nhớ trang đang đọc khi đóng/mở trong phiên. Dấu báo trên nút sổ cho biết tiến độ vừa thay đổi.
 - **Esc** hoặc **×** đóng cửa sổ hiện hành. Không thể dùng công cụ, di chuyển, đổi ô hoặc thả đồ khi đang giao dịch / xem sổ. **E** mở túi như trước.
 - Trên bản đồ chính, Bếp làng gần nhà đầu tiên, hai quầy còn lại ở phía đông. Ở nhà kho, hai quầy này ở phía dưới điểm xuất phát. NPC có thể đi quanh vị trí gốc.
-- Số dư, túi đồ và tiến độ nằm trên từng Player trong bộ nhớ. Tắt/bật lại cùng Player giữ dữ liệu; hủy Player hoặc nạp lại scene tạo phiên mới. Không có lưu đĩa hay tự thưởng hạt giống đặc biệt.
+- Khi không mở cửa sổ khác, **Esc** hoặc nút tạm dừng cạnh sổ mở menu. Chọn **Lưu trò chơi** để lưu tại chỗ, **Chơi tiếp** để đóng, hoặc **Lưu và về menu → Tiếp tục** để mở lại nông trại. Dừng Play Mode không thay thế thao tác lưu.
+
+## Tầm tương tác và bản lưu
+
+- [InteractionConfig](../Assets/Data/InteractionConfig.asset) chỉnh bán kính (mặc định 3 đơn vị thế giới), thời gian thao tác và sát thương rìu, cuốc chim, búa. Khoảng cách tính từ chân nhân vật đến **điểm chuột trên mặt phẳng bản đồ**, không làm tròn sang tâm ô. Khung xanh báo trong tầm, đỏ báo ngoài tầm; loại công cụ và trạng thái mục tiêu vẫn quyết định có thể thao tác hay không. Tầm với được kiểm tra lại tại khung hình tác động. [MovementConfig](../Assets/Data/MovementConfig.asset) chỉnh tốc độ và hệ số chạy nhanh.
+- Mỗi scene có một bản lưu riêng trong `Application.persistentDataPath/Saves/<tên scene>.json`. **Tiếp tục** bị khóa nếu chưa có tệp. Trò chơi lưu lúc bắt đầu, khi lưu thủ công và mặc định khi sang ngày mới (đợi cất đồ trên con trỏ). **Tùy chọn → Áp dụng** lưu âm lượng, toàn màn hình (bản build) và tự lưu đầu ngày bằng PlayerPrefs.
+- [GameSession](../Assets/Scripts/Save/GameSession.cs) khôi phục tên, vị trí, hướng nhìn, máu, thể lực, đồng hồ, ví, 36 ô đồ, ô đang chọn, nhiệm vụ, đất, cây trồng, cây/đá đã tác động và vật phẩm rơi. Không phát lại sự kiện kết thúc ngày, thu hoạch hoặc nhận thưởng. Vị trí đi lang thang của NPC không thuộc bản lưu.
+- [GameSaveStore](../Assets/Scripts/Save/GameSaveStore.cs) ghi tệp tạm rồi thay tệp chính, giữ phiên bản trước ở đuôi `.bak`. Nếu kiểm tra toàn vẹn, phiên bản hoặc dữ liệu không đạt, trò chơi thử bản dự phòng trước khi thay đổi thế giới. Giữ ổn định ItemData.id, JournalQuest.saveId, tên và vị trí của cây/đá đã đặt khi chỉnh bản đồ. Thay đổi danh sách nhiệm vụ hoặc xóa tài nguyên đã lưu có thể làm bản cũ không còn tương thích.
 
 ## 1. Lắp Player trong Inspector
 
@@ -24,6 +31,9 @@ Mở [Player.prefab](../Assets/Prefabs/Player.prefab) bằng Prefab Mode. Tất 
 | Player Menus | Document · Wallet · Trade · Journal | UI Document · Player Wallet · Player Trade · Player Journal |
 | Player Menus | Inventory · Animations · Copy | Player Inventory · Player Animation Controller · [MenuText](../Assets/UI/MenuText.asset) |
 | Player Menus | Journal Key | J (Unity Input System); nhãn phím tự cập nhật khi khởi tạo |
+| Player Menus | Session | Game Session trên cùng Player |
+| Player Movement | Config | [MovementConfig](../Assets/Data/MovementConfig.asset) |
+| Player Interaction | Config · Selector Prefab | [InteractionConfig](../Assets/Data/InteractionConfig.asset) · [Target Selector](../Assets/Prefabs/UI/Target%20Selector.prefab) |
 | Player Inventory | Document · Menus | Cùng UI Document · Player Menus |
 | Player Inventory | Starting Items | Mỗi dòng: Item = asset gốc, Count = số ban đầu, In Backpack = đưa vào túi thay vì thanh nhanh |
 
@@ -67,6 +77,7 @@ Hai vùng **Journal Area - Village Market** cùng trỏ [Landmark](../Assets/Dat
 Mở **Window → UI Toolkit → UI Builder**, chọn tài liệu trong [Assets/UI](../Assets/UI/). Không có Canvas hoặc danh sách nút được dựng bằng script. UI Document là reference Inspector; các phần tử con được tìm trong tài liệu theo thuộc tính **Name**, không phải GameObject riêng để kéo vào Inspector.
 
 - [FarmHUD.uxml](../Assets/UI/FarmHUD.uxml) ghép HUD, túi, quầy và sổ. [FarmPanel](../Assets/UI/FarmPanel.asset) dùng Scale With Screen Size, Expand 1280 × 720. [Farm.uss](../Assets/UI/Farm.uss) dùng hình trong [Art/UI](../Assets/Art/UI/). [MenuText](../Assets/UI/MenuText.asset) chứa thông báo giao dịch và trạng thái sổ.
+- [Session.uxml](../Assets/UI/Session.uxml) và [Session.uss](../Assets/UI/Session.uss) chứa menu chính, tạo nông trại, xác nhận ghi đè, tùy chọn và tạm dừng. Trong UI Builder, chuyển class **is-hidden** giữa các trang để xem trước. Nền là ảnh làng có sẵn, nhân vật là sprite đứng yên hướng xuống. [SessionView](../Assets/Scripts/UI/SessionView.cs) chỉ liên kết sự kiện và dữ liệu.
 - Chỉnh [Trade.uxml](../Assets/UI/Trade.uxml) trực tiếp để xem quầy. Mỗi con của **offers** là một [Offer.uxml](../Assets/UI/Offer.uxml). Muốn đổi số dòng mỗi trang, kéo thêm hoặc bớt instance ở đây, giữ ít nhất một dòng và chỉnh chiều cao cho phù hợp. Không cần nhân bản theo số món trong từng shop.
 - [Journal.uxml](../Assets/UI/Journal.uxml) là một quyển sổ dùng lại cho tất cả trang. Nội dung thay đổi từ asset sách, không cần tạo panel riêng cho mỗi nhiệm vụ.
 - [Inventory.uxml](../Assets/UI/Inventory.uxml), [Slot.uxml](../Assets/UI/Slot.uxml) và [Inventory.uss](../Assets/UI/Inventory.uss): 36 ô được đặt sẵn. Thêm tạm class **inv-open** vào **inv-main** trong UI Builder để xem túi, gỡ trước khi lưu. Giữ nguyên Name của control và các ô **inv-slot-0** đến **inv-slot-35** khi chỉnh layout.
@@ -78,5 +89,5 @@ Mở **Window → UI Toolkit → UI Builder**, chọn tài liệu trong [Assets/
 - [PlayerWallet](../Assets/Scripts/Trade/PlayerWallet.cs) là nguồn số dư duy nhất. Dùng CanAfford, TrySpend, TryCredit; không ghi lại WalletConfig. [InventoryModel](../Assets/Scripts/Inventory/InventoryModel.cs) và ví phát Changed khi số liệu đã nhất quán.
 - [PlayerJournal](../Assets/Scripts/Journal/PlayerJournal.cs) nhận [JournalEvents](../Assets/Scripts/Journal/JournalEvents.cs) của từng người chơi. Các handler trong [InteractionControllers](../Assets/Scripts/InteractionControllers/) phát sự kiện tại thời điểm công cụ thực sự tác động. Mỗi asset nhiệm vụ chỉ chứa dữ liệu và phương thức Matches, không chứa tiến độ.
 - [PlayerMenus](../Assets/Scripts/UI/PlayerMenus.cs) điều phối input và ba presenter trong [UI](../Assets/Scripts/UI/). Đóng menu không chuyển cú nhấp xuống thế giới trong cùng frame.
-- Ngoài Play Mode, chạy **Tools → Living Farm → Validate Trade** và **Validate Journal**. Chạy thêm **Validate Inventory**, **Validate Farming** và **Validate Phase 0** để kiểm tra hồi quy.
+- Ngoài Play Mode, chạy **Tools → Living Farm → Validate Save** để kiểm tra giao diện, lưu/tải và phục hồi khi tệp hỏng trong thư mục tạm. Chạy thêm **Validate Trade**, **Validate Journal**, **Validate Inventory**, **Validate Farming** và **Validate Phase 0** để kiểm tra hồi quy.
 - Kiểm tra tay: bán gỗ ở Bếp làng, mua hạt và phân, cuốc → gieo → tưới → bón. Mở sổ xem tiến độ. Trong Play Mode, dùng menu **Sang ngày mới (Play Mode)** trên Time Manager và tưới giữa các ngày để thử thu hoạch. Mở sổ trước lúc công cụ chạm đất để kiểm tra hành động bị hủy không tăng tiến độ.

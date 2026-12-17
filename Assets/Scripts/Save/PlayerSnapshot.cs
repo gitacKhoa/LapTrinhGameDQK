@@ -1,0 +1,106 @@
+using System;
+using System.Collections.Generic;
+
+// Chỉ lưu mã dữ liệu và giá trị của phiên chơi, không lưu tham chiếu Unity hay tên hiển thị.
+[Serializable]
+public sealed class PlayerSnapshot
+{
+    [Serializable]
+    public struct Slot
+    {
+        public string itemId;
+        public int count;
+    }
+
+    [Serializable]
+    public struct Quest
+    {
+        public string id;
+        public int progress;
+    }
+
+    public long balance;
+    public int selectedSlot;
+    public Slot[] slots;
+    public Quest[] quests;
+
+    public static PlayerSnapshot Capture(PlayerInventory inventory, PlayerWallet wallet, PlayerJournal journal)
+    {
+        if (!inventory.Model.Cursor.IsEmpty)
+            throw new InvalidOperationException("Return the held stack before saving.");
+
+        var pages = journal.Definition.quests;
+        var snapshot = new PlayerSnapshot
+        {
+            balance = wallet.Balance,
+            selectedSlot = inventory.SelectedSlot,
+            slots = new Slot[InventoryModel.Capacity],
+            quests = new Quest[pages.Length]
+        };
+        for (int i = 0; i < snapshot.slots.Length; i++)
+        {
+            var stack = inventory.Model[i];
+            if (!stack.IsEmpty)
+                snapshot.slots[i] = new Slot { itemId = stack.Item.id, count = stack.Count };
+        }
+        for (int i = 0; i < pages.Length; i++)
+        {
+            var page = pages[i];
+            snapshot.quests[i] = new Quest { id = page.saveId, progress = journal.Progress(page) };
+        }
+        return snapshot;
+    }
+
+    public bool IsValid(InventoryCatalog catalog, PlayerJournal journal) =>
+        TryResolve(catalog, journal, out _, out _);
+
+    public void Restore(InventoryCatalog catalog, PlayerInventory inventory, PlayerWallet wallet, PlayerJournal journal)
+    {
+        if (!inventory.Model.Cursor.IsEmpty ||
+            !TryResolve(catalog, journal, out var stacks, out var progress))
+            throw new InvalidOperationException("Cannot restore player snapshot.");
+
+        if (!wallet.TrySetBalance(balance, () =>
+        {
+            inventory.RestoreSlots(stacks, selectedSlot);
+            return true;
+        }))
+            throw new InvalidOperationException("A wallet transaction is in progress.");
+        journal.RestoreProgress(progress);
+    }
+
+    // Kiểm tra toàn bộ túi và sổ trước khi cập nhật bất kỳ dữ liệu nào của người chơi.
+    private bool TryResolve(InventoryCatalog catalog, PlayerJournal journal,
+        out ItemStack[] stacks, out Dictionary<JournalQuest, int> progress)
+    {
+        stacks = null;
+        progress = null;
+        if (balance < 0 || (uint)selectedSlot >= InventoryModel.HotbarSize ||
+            slots == null || slots.Length != InventoryModel.Capacity ||
+            catalog == null || catalog.items == null || journal == null || journal.Definition == null ||
+            quests == null || quests.Length != journal.Definition.quests?.Length) return false;
+
+        stacks = new ItemStack[slots.Length];
+        for (int i = 0; i < slots.Length; i++)
+        {
+            var slot = slots[i];
+            if (slot.count == 0 && string.IsNullOrEmpty(slot.itemId)) continue;
+            if (slot.count <= 0 || string.IsNullOrWhiteSpace(slot.itemId)) return false;
+            var item = catalog.GetItem(slot.itemId);
+            if (item == null || slot.count > InventoryModel.StackLimit(item)) return false;
+            stacks[i] = new ItemStack(item, slot.count);
+        }
+
+        var pages = new Dictionary<string, JournalQuest>();
+        foreach (var page in journal.Definition.quests)
+            if (page == null || page.requiredCount <= 0 || string.IsNullOrWhiteSpace(page.saveId) ||
+                !pages.TryAdd(page.saveId, page)) return false;
+
+        progress = new Dictionary<JournalQuest, int>();
+        foreach (var saved in quests)
+            if (saved.id == null || !pages.TryGetValue(saved.id, out var page) ||
+                saved.progress < 0 || saved.progress > page.requiredCount ||
+                !progress.TryAdd(page, saved.progress)) return false;
+        return true;
+    }
+}

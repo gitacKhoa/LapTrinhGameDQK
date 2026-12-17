@@ -30,19 +30,26 @@ public sealed class PlayerWallet : MonoBehaviour
     // transfer phải là một thao tác nguyên lô: false nghĩa là chưa thay đổi món nào.
     internal bool TryExchange(long delta, Func<bool> transfer)
     {
-        if (changing || delta == 0 || delta < -Balance || delta > long.MaxValue - Balance)
-            return false;
+        if (delta == 0 || delta < -Balance || delta > long.MaxValue - Balance) return false;
+        return TrySetBalance(Balance + delta, transfer);
+    }
+
+    // Khi tải lại, túi đồ có thể khác dù số dư không đổi.
+    internal bool TrySetBalance(long value, Func<bool> transfer)
+    {
+        if (changing || value < 0) return false;
 
         changing = true;
         try
         {
-            Balance += delta;
+            long previous = Balance;
+            Balance = value;
             if (transfer != null && !transfer())
             {
-                Balance -= delta;
+                Balance = previous;
                 return false;
             }
-            Changed?.Invoke();
+            if (previous != value) Changed?.Invoke();
             return true;
         }
         finally { changing = false; }

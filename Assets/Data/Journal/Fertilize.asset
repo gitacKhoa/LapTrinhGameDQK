@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c53fe98fea5ef352eaf57f6ae02dc184, type: 3}
   m_Name: Fertilize
   m_EditorClassIdentifier: Assembly-CSharp::FarmQuest
+  saveId: fertilize
   category: "Trang trại"
   title: "Một chút bồi bổ"
   description: "Về vườn thôi! Chọn phân bón rồi nhấn chuột phải lên luống. Lần tới, nếu đủ nước, cây sẽ lớn nhanh hơn."

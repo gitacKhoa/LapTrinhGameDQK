@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c53fe98fea5ef352eaf57f6ae02dc184, type: 3}
   m_Name: Harvest
   m_EditorClassIdentifier: Assembly-CSharp::FarmQuest
+  saveId: harvest
   category: "Trang trại"
   title: "Vụ mùa đầu tiên"
   description: "Khi cây đã chín, cất bình tưới rồi nhấn chuột phải để hái. Mẻ đầu này, cháu cứ giữ lại món mình thích nhất. Ông tự hào về cháu."

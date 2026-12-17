@@ -45,9 +45,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7067fe47aa49dd644add3812aeda1e3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TargetSelector
-  gridManager: {fileID: 0}
-  mainCamera: {fileID: 0}
   highlight: {fileID: 6686899955500066161}
+  inRangeSprite: {fileID: 5113995990841616352, guid: b0d9ec7193c3bbc49b5b3ba6109fa879, type: 3}
+  outOfRangeSprite: {fileID: 3937553037632367305, guid: b0d9ec7193c3bbc49b5b3ba6109fa879, type: 3}
 --- !u!212 &6686899955500066161
 SpriteRenderer:
   serializedVersion: 2
@@ -98,7 +98,7 @@ SpriteRenderer:
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 5113995990841616352, guid: b0d9ec7193c3bbc49b5b3ba6109fa879, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.55}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
