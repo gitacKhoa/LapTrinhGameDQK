@@ -77,7 +77,7 @@ public class PlayerController : MonoBehaviour
             ? animationController.FacingDirection
             : Vector2.down;
 
-    public bool IsBusy => (inventory != null && inventory.IsOpen) ||
+    public bool IsBusy => (inventory != null && inventory.BlocksGameplay) ||
         (animationController != null && animationController.IsBusy);
 
     public bool IsMoving =>
@@ -192,7 +192,7 @@ public class PlayerController : MonoBehaviour
 
     private void ReadMovementInput()
     {
-        if ((inventory != null && inventory.IsOpen) || moveAction == null || moveAction.action == null)
+        if ((inventory != null && inventory.BlocksGameplay) || moveAction == null || moveAction.action == null)
         {
             moveInput = Vector2.zero;
             return;

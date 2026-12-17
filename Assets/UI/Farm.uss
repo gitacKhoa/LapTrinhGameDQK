@@ -1,0 +1,126 @@
+.full { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.farm-root {
+    -unity-font-definition: url("../TextMesh Pro/Fonts/LiberationSans.ttf");
+    font-size: 21px;
+    color: #43291e;
+}
+.farm-root .is-hidden { display: none; }
+.has-modal #inventory-root { display: none; }
+.row, .account-hud, .balance, .book { flex-direction: row; align-items: center; }
+.spread { justify-content: space-between; min-height: 43px; }
+.wrap { white-space: normal; }
+.quiet { color: #785339; font-size: 19px; }
+.strong { -unity-font-style: bold; color: #4d6526; font-size: 22px; }
+.heading { -unity-font-style: bold; font-size: 33px; color: #57311d; }
+.shade { align-items: center; justify-content: center; background-color: rgba(21, 13, 26, 0.65); }
+.parchment { background-image: url("project://database/Assets/Art/UI/Sprites/ui_panel_parchment.png?fileID=21300000&guid=5c2e1b64f78a7744bb73a86f589860a3&type=3#ui_panel_parchment"); }
+.rule { height: 7px; background-image: url("project://database/Assets/Art/UI/Sprites/ui_divider.png?fileID=21300000&guid=4d9439c31cc8aa143b9b2398d6bcffe1&type=3#ui_divider"); }
+.farm-button {
+    margin: 0;
+    padding: 0 12px 3px 12px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: transparent;
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_btn_wood_normal.png?fileID=21300000&guid=e6e297bc0d651da46b7f164d7ab53f30&type=3#ui_btn_wood_normal");
+   
+    color: #3d241a;
+    font-size: 21px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    align-items: center;
+    flex-direction: row;
+    justify-content: center;
+}
+.farm-button:hover, .farm-button:focus { background-image: url("project://database/Assets/Art/UI/Sprites/ui_btn_wood_hover.png?fileID=21300000&guid=aebd31486b0414c4cb434e4348e43ee6&type=3#ui_btn_wood_hover"); background-color: transparent; }
+.farm-button:active { background-image: url("project://database/Assets/Art/UI/Sprites/ui_btn_wood_pressed.png?fileID=21300000&guid=11ba58e28c65ebf4ea9e119677e1989a&type=3#ui_btn_wood_pressed"); }
+.farm-button:disabled { opacity: 0.48; }
+.farm-button.green, .farm-button.tab.current { background-image: url("project://database/Assets/Art/UI/Sprites/ui_btn_green_normal.png?fileID=21300000&guid=0c832303ea9ce564c88916c876aab4a8&type=3#ui_btn_green_normal"); color: #233d1c; }
+.farm-button.green:hover, .farm-button.tab.current:hover { background-image: url("project://database/Assets/Art/UI/Sprites/ui_btn_green_hover.png?fileID=21300000&guid=3cbe28b11005a214eab7e00c36db7aa6&type=3#ui_btn_green_hover"); }
+.farm-button.green:active { background-image: url("project://database/Assets/Art/UI/Sprites/ui_btn_green_pressed.png?fileID=21300000&guid=2ccbb344f48947c4b8ad806936fbecc9&type=3#ui_btn_green_pressed"); }
+.farm-button.square {
+    width: 44px; height: 44px; padding: 0;
+    -unity-background-scale-mode: scale-to-fit;
+    background-color: #e5bc7d;
+    border-width: 2px; border-color: #9c653c; border-radius: 6px;
+}
+.farm-button.square:hover { background-color: #ffe19a; }
+.farm-button.square:active { background-color: #c79558; }
+.farm-button.square.close { background-image: url("../Art/UI/Icons/icon_close.png"); }
+.farm-button.square.prev { background-image: url("../Art/UI/Icons/icon_arrow_left.png"); }
+.farm-button.square.next { background-image: url("../Art/UI/Icons/icon_arrow_right.png"); }
+.farm-button.square.minus { background-image: url("../Art/UI/Icons/icon_minus.png"); }
+.farm-button.square.plus { background-image: url("../Art/UI/Icons/icon_plus.png"); }
+.coin { width: 30px; height: 30px; background-image: url("../Art/UI/Icons/icon_coin.png"); margin: 0 3px; }
+.scroll-icon { width: 38px; height: 38px; background-image: url("../Art/UI/Icons/icon_quest.png"); }
+.account-hud { position: absolute; top: 20px; left: 20px; }
+.balance {
+    height: 58px; min-width: 152px; padding: 0 21px 2px 16px;
+    justify-content: space-between;
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_hud_plate.png?fileID=21300000&guid=5894ecbf866768b44946c032e15bb635&type=3#ui_hud_plate");
+}
+.balance-value { font-size: 23px; color: #ffdb83; -unity-font-style: bold; margin-left: 8px; }
+.journal-open { height: 58px; margin-left: 8px; }
+.key { width: 33px; height: 33px; margin-left: 7px; font-size: 17px; -unity-text-align: middle-center; background-image: url("project://database/Assets/Art/UI/Sprites/ui_keycap.png?fileID=21300000&guid=dc4908407dcd7334490d2ab9383aa049&type=3#ui_keycap"); }
+.alert { position: absolute; right: -10px; top: -9px; width: 28px; height: 28px; background-image: url("../Art/UI/Icons/icon_alert.png"); }
+.shop { width: 960px; height: 620px; padding: 28px 38px 32px 38px; }
+.shop-top { height: 89px; margin-bottom: 12px; }
+.portrait-frame, .product-frame { background-image: url("project://database/Assets/Art/UI/Sprites/ui_slot.png?fileID=21300000&guid=0b76901e6c65ea94e82df250c0108bed&type=3#ui_slot"); align-items: center; justify-content: center; }
+.portrait-frame { height: 84px; width: 84px; overflow: hidden; }
+.portrait { width: 76px; height: 76px; -unity-background-scale-mode: scale-to-fit; }
+.shop-intro { flex-grow: 1; flex-shrink: 1; margin: 0 13px; }
+.shop-intro .quiet { max-width: 510px; }
+.shop-top .close { margin-left: 14px; }
+.shop-body { align-items: stretch; margin-top: 16px; flex-grow: 1; }
+.list { width: 462px; margin-right: 24px; }
+.tabs { height: 51px; margin-bottom: 8px; }
+.tab { flex-grow: 1; height: 100%; margin: 0 3px; }
+.offers { flex-grow: 1; }
+.farm-button.offer {
+    height: 73px; margin: 3px; padding: 0 15px 0 11px;
+    background-image: none; background-color: #f0cf94;
+    border-width: 2px; border-radius: 5px; border-color: #c59963;
+}
+.farm-button.offer:hover { background-color: #ffe8b2; }
+.farm-button.offer.current { background-color: #ffebae; border-color: #925024; border-width: 3px; }
+.offer-icon { width: 52px; height: 52px; -unity-background-scale-mode: scale-to-fit; }
+.offer-name { flex-grow: 1; margin-left: 10px; -unity-text-align: middle-left; }
+.offer-price { margin-right: 4px; color: #71451d; }
+.pager { justify-content: center; height: 50px; }
+.page-count { min-width: 118px; -unity-text-align: middle-center; font-size: 19px; -unity-font-style: bold; }
+.order {
+    flex-grow: 1; flex-basis: 0; align-items: center; justify-content: space-between;
+    padding: 14px 23px 11px 23px;
+    background-color: #f8e2b7; border-radius: 8px; border-width: 2px; border-color: #c59a65;
+}
+.product-frame { width: 88px; height: 88px; }
+.product-art { width: 70px; height: 70px; -unity-background-scale-mode: scale-to-fit; }
+.product-name { font-size: 26px; -unity-font-style: bold; }
+.description { min-height: 47px; -unity-text-align: upper-center; width: 100%; }
+.order .spread { width: 100%; }
+.quantity { min-width: 64px; -unity-text-align: middle-center; -unity-font-style: bold; }
+.confirm { width: 100%; height: 54px; font-size: 23px; }
+.status { height: 28px; font-size: 17px; color: #8d3227; -unity-text-align: middle-center; }
+.status.success { color: #436121; }
+.book {
+    width: 984px; height: 640px; padding: 15px;
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_panel_wood.png?fileID=21300000&guid=e8158cf4c53b0c747aa8c88c1593464f&type=3#ui_panel_wood");
+}
+.cover, .page { height: 100%; padding: 38px; }
+.cover { width: 386px; justify-content: center; align-items: center; }
+.cover .rule { width: 255px; margin: 24px 0; }
+.cover .strong { margin-top: 6px; font-size: 27px; }
+.bookmark { position: absolute; top: 9px; left: 49px; width: 31px; height: 82px; background-color: #b64136; border-bottom-width: 8px; border-bottom-color: #e6ac49; }
+.book-title { color: #5f381f; font-size: 38px; -unity-font-style: bold; margin-bottom: 25px; }
+.house { width: 214px; height: 172px; background-image: url("../Art/Buildings/bld_house.png"); -unity-background-scale-mode: scale-to-fit; }
+.jump { margin-top: 20px; width: 230px; height: 53px; }
+.page { flex-grow: 1; flex-basis: 0; padding-top: 28px; padding-bottom: 29px; }
+.chapter { font-size: 18px; color: #9c4d29; -unity-font-style: bold; }
+.page .heading { margin: 5px 0 12px 0; }
+.story { margin-top: 16px; font-size: 21px; -unity-paragraph-spacing: 3px; }
+.task { position: absolute; left: 40px; right: 40px; bottom: 112px; padding: 14px 17px; background-color: #f1d49f; border-radius: 6px; }
+.objective { font-size: 20px; }
+.task .spread { margin-top: 6px; }
+.tick { width: 28px; height: 28px; background-image: url("../Art/UI/Icons/icon_check.png"); margin-right: 5px; }
+.meter { height: 12px; border-radius: 3px; background-color: #c59861; overflow: hidden; }
+.meter-fill { height: 100%; background-color: #69913b; }
+.book-pages { position: absolute; bottom: 30px; left: 0; right: 0; }

@@ -32,30 +32,18 @@ public class PlayerData : MonoBehaviour
 
 
     // ==========================================
-    // 3. WALLET
-    // ==========================================
-
-    [Header("Wallet")]
-
-    [SerializeField, Min(0)]
-    private int money = 500;
-
-
-    // ==========================================
-    // 4. EVENTS
+    // 3. EVENTS
     // ==========================================
 
     public event Action<float, float> HealthChanged;
 
     public event Action<float, float> StaminaChanged;
 
-    public event Action<int> MoneyChanged;
-
     public event Action Died;
 
 
     // ==========================================
-    // 5. PUBLIC PROPERTIES
+    // 4. PUBLIC PROPERTIES
     // ==========================================
 
     public float MaxHealth => maxHealth;
@@ -66,13 +54,11 @@ public class PlayerData : MonoBehaviour
 
     public float CurrentStamina => currentStamina;
 
-    public int Money => money;
-
     public bool IsDead => currentHealth <= 0f;
 
 
     // ==========================================
-    // 6. INITIALIZATION
+    // 5. INITIALIZATION
     // ==========================================
 
     private void Awake()
@@ -87,13 +73,11 @@ public class PlayerData : MonoBehaviour
         currentStamina = Mathf.Clamp(
             currentStamina, 0f, maxStamina
         );
-
-        money = Mathf.Max(0, money);
     }
 
 
     // ==========================================
-    // 7. HEALTH MANAGEMENT
+    // 6. HEALTH MANAGEMENT
     // ==========================================
 
     public void TakeDamage(float amount)
@@ -132,7 +116,7 @@ public class PlayerData : MonoBehaviour
 
 
     // ==========================================
-    // 8. STAMINA MANAGEMENT
+    // 7. STAMINA MANAGEMENT
     // ==========================================
 
     public bool TryConsumeStamina(float amount)
@@ -169,35 +153,5 @@ public class PlayerData : MonoBehaviour
         {
             StaminaChanged?.Invoke(currentStamina, maxStamina);
         }
-    }
-
-
-    // ==========================================
-    // 9. MONEY MANAGEMENT
-    // ==========================================
-
-    public void AddMoney(int amount)
-    {
-        if (amount <= 0)
-            return;
-
-        money = (int)Mathf.Min(
-            int.MaxValue,
-            (long)money + amount
-        );
-
-        MoneyChanged?.Invoke(money);
-    }
-
-    public bool TrySpendMoney(int amount)
-    {
-        if (amount <= 0 || money < amount)
-            return false;
-
-        money -= amount;
-
-        MoneyChanged?.Invoke(money);
-
-        return true;
     }
 }

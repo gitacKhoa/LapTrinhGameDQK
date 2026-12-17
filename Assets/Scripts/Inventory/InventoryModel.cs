@@ -28,6 +28,48 @@ public sealed class InventoryModel
     public ItemStack this[int index] => slots[index];
     public ItemStack Cursor => cursor;
 
+    // Không tính chồng đang kéo: các giao dịch chỉ thao tác với ô thật trong túi.
+    public long CountOf(ItemData item)
+    {
+        if (item == null) return 0;
+        long total = 0;
+        foreach (var slot in slots)
+            if (slot.Item == item) total += slot.Count;
+        return total;
+    }
+
+    public bool CanAdd(ItemData item, int count)
+    {
+        if (item == null || count <= 0 || !cursor.IsEmpty) return false;
+        int limit = StackLimit(item);
+        foreach (var slot in slots)
+        {
+            if (!slot.IsEmpty && slot.Item != item) continue;
+            count -= Math.Max(0, limit - slot.Count);
+            if (count <= 0) return true;
+        }
+        return false;
+    }
+
+    // Khác nhặt đồ, mua bán phải chuyển đủ cả lô hoặc không thay đổi ô nào.
+    public bool TryAddExact(ItemData item, int count) =>
+        CanAdd(item, count) && Add(item, count) == 0;
+
+    public bool TryTakeExact(ItemData item, int count)
+    {
+        if (count <= 0 || !cursor.IsEmpty || CountOf(item) < count) return false;
+        // Ưu tiên lấy từ cuối túi, giữ thanh công cụ ổn định khi còn đủ hàng.
+        for (int i = Capacity - 1; i >= 0 && count > 0; i--)
+        {
+            if (slots[i].Item != item) continue;
+            int take = Math.Min(count, slots[i].Count);
+            Remove(ref slots[i], take);
+            count -= take;
+        }
+        Changed?.Invoke();
+        return true;
+    }
+
     // Return only the amount that did not fit, so a partial pickup stays in the world.
     public int Add(ItemData item, int count, bool backpackOnly = false)
     {
@@ -132,11 +174,14 @@ public sealed class InventoryModel
             if (slots[i].IsEmpty) Place(ref source, ref slots[i], source.Count);
     }
 
+    private static int StackLimit(ItemData item) =>
+        item.category == ItemCategory.Tool ? 1 : Math.Max(1, item.maxStack);
+
     private static bool Place(ref ItemStack source, ref ItemStack target, int count)
     {
         if (!target.IsEmpty && target.Item != source.Item) return false;
         var item = source.Item;
-        int limit = item.category == ItemCategory.Tool ? 1 : Math.Max(1, item.maxStack);
+        int limit = StackLimit(item);
         int moved = Math.Min(count, limit - target.Count);
         if (moved <= 0) return false;
         target = new ItemStack(item, target.Count + moved);

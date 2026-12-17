@@ -1,0 +1,70 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Template name="Offer" src="Offer.uxml" />
+    <Style src="Farm.uss" />
+    <ui:VisualElement class="full farm-root shade">
+        <ui:VisualElement class="parchment shop">
+            <ui:VisualElement class="row shop-top">
+                <ui:VisualElement class="portrait-frame">
+                    <ui:VisualElement name="portrait" class="portrait" />
+                </ui:VisualElement>
+                <ui:VisualElement class="shop-intro">
+                    <ui:Label name="shop-title" class="heading" />
+                    <ui:Label name="greeting" class="wrap quiet" />
+                </ui:VisualElement>
+                <ui:VisualElement class="balance">
+                    <ui:VisualElement class="coin" />
+                    <ui:Label name="shop-balance" class="balance-value" />
+                </ui:VisualElement>
+                <ui:Button name="shop-close" class="farm-button square close" />
+            </ui:VisualElement>
+            <ui:VisualElement class="rule" />
+            <ui:VisualElement class="row shop-body">
+                <ui:VisualElement class="list">
+                    <ui:VisualElement class="row tabs">
+                        <ui:Button name="buy" text="Mua" class="farm-button tab" />
+                        <ui:Button name="sell" text="Bán" class="farm-button tab" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="offers" class="offers">
+                        <ui:Instance template="Offer" name="offer-a" />
+                        <ui:Instance template="Offer" name="offer-b" />
+                        <ui:Instance template="Offer" name="offer-c" />
+                        <ui:Instance template="Offer" name="offer-d" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="offer-pages" class="row pager">
+                        <ui:Button name="items-back" class="farm-button square prev" />
+                        <ui:Label name="item-page" class="page-count" />
+                        <ui:Button name="items-next" class="farm-button square next" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="order">
+                    <ui:VisualElement class="product-frame">
+                        <ui:VisualElement name="item-icon" class="product-art" />
+                    </ui:VisualElement>
+                    <ui:Label name="item-name" class="product-name" />
+                    <ui:Label name="item-description" class="wrap quiet description" />
+                    <ui:VisualElement class="row spread">
+                        <ui:Label text="Trong túi" />
+                        <ui:Label name="owned" class="strong" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="row spread">
+                        <ui:Label text="Số lượng" />
+                        <ui:VisualElement class="row">
+                            <ui:Button name="less" class="farm-button square minus" />
+                            <ui:Label name="quantity" class="quantity" />
+                            <ui:Button name="more" class="farm-button square plus" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="row spread">
+                        <ui:Label text="Tổng cộng" />
+                        <ui:VisualElement class="row">
+                            <ui:Label name="total" class="strong" />
+                            <ui:VisualElement class="coin" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Button name="confirm" class="farm-button green confirm" />
+                    <ui:Label name="status" class="status" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,76 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Template name="Slot" src="Slot.uxml" />
+    <Style src="Inventory.uss" />
+    <ui:VisualElement name="inv-main" class="inv-fill" picking-mode="Ignore">
+        <ui:VisualElement name="inv-hud" class="inv-plate" picking-mode="Ignore">
+            <ui:Label name="inv-notice" class="inv-outlined" picking-mode="Ignore" />
+            <ui:VisualElement name="inv-open" tooltip="Túi đồ  [E]">
+                <ui:VisualElement class="inv-backpack-icon" picking-mode="Ignore" />
+                <ui:Label text="E" class="inv-keycap" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="inv-modal" class="inv-fill">
+            <ui:VisualElement name="inv-panel">
+                <ui:VisualElement name="inv-header-icon" class="inv-backpack-icon" />
+                <ui:Label name="inv-title" text="Túi đồ" />
+                <ui:Label name="inv-usage" />
+                <ui:Label name="inv-sort" text="Sắp xếp" />
+                <ui:VisualElement name="inv-close" class="inv-keycap">
+                    <ui:VisualElement name="inv-cross" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="inv-grid" class="inv-row">
+                    <ui:Instance template="Slot" name="inv-slot-9" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-10" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-11" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-12" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-13" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-14" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-15" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-16" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-17" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-18" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-19" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-20" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-21" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-22" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-23" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-24" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-25" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-26" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-27" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-28" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-29" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-30" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-31" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-32" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-33" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-34" class="inv-slot" />
+                    <ui:Instance template="Slot" name="inv-slot-35" class="inv-slot" />
+                </ui:VisualElement>
+                <ui:Label name="inv-hotbar-title" text="Thanh nhanh" />
+                <ui:VisualElement name="inv-divider" />
+                <ui:VisualElement name="inv-details" class="inv-plate">
+                    <ui:VisualElement name="inv-detail-icon" class="inv-backpack-icon" />
+                    <ui:Label name="inv-item-name" text="Ô trống" />
+                    <ui:Label name="inv-description" text="Chọn một vật phẩm để xem thông tin." />
+                    <ui:Label name="inv-capacity" />
+                    <ui:VisualElement name="inv-coin" />
+                    <ui:Label name="inv-price" />
+                </ui:VisualElement>
+                <ui:Label name="inv-help" text="Trái: di chuyển     Phải: tách / đặt 1     Shift + trái: chuyển nhanh     Q: thả     Esc: đóng" class="inv-outlined" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="inv-hotbar" class="inv-row" picking-mode="Ignore">
+            <ui:Instance template="Slot" name="inv-slot-0" class="inv-slot" />
+            <ui:Instance template="Slot" name="inv-slot-1" class="inv-slot" />
+            <ui:Instance template="Slot" name="inv-slot-2" class="inv-slot" />
+            <ui:Instance template="Slot" name="inv-slot-3" class="inv-slot" />
+            <ui:Instance template="Slot" name="inv-slot-4" class="inv-slot" />
+            <ui:Instance template="Slot" name="inv-slot-5" class="inv-slot" />
+            <ui:Instance template="Slot" name="inv-slot-6" class="inv-slot" />
+            <ui:Instance template="Slot" name="inv-slot-7" class="inv-slot" />
+            <ui:Instance template="Slot" name="inv-slot-8" class="inv-slot" />
+        </ui:VisualElement>
+        <ui:Instance template="Slot" name="inv-cursor" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

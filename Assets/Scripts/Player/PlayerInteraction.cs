@@ -77,7 +77,8 @@ public class PlayerInteraction : MonoBehaviour
             }
         }
         cellInteraction = gridManager != null
-            ? new CellInteraction(gridManager, animationController, GetComponent<PlayerInventory>()) : null;
+            ? new CellInteraction(gridManager, animationController, GetComponent<PlayerInventory>(),
+                GetComponent<PlayerJournal>()?.Events) : null;
     }
 
     private bool TryGetWorldPosition(Vector3 screenPosition, out Vector3 worldPosition)

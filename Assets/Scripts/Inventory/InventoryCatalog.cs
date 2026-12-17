@@ -10,6 +10,28 @@ public sealed class InventoryCatalog : ScriptableObject
     public ItemData[] items;
     public Sprite dropShadow;
 
+    [System.Serializable]
+    private struct ToolBinding
+    {
+        public ItemData item;
+        public PlayerToolController.ToolType action;
+    }
+
+    [Header("Tools and drops")]
+    [SerializeField] private ToolBinding[] tools;
+    public ItemData treeDrop, rockDrop;
+
+    public PlayerToolController.ToolType GetTool(ItemData item)
+    {
+        if (item != null && tools != null)
+            foreach (var entry in tools)
+                if (entry.item == item) return entry.action;
+        return PlayerToolController.ToolType.None;
+    }
+
+    [Header("Trade")]
+    public ShopDefinition[] shops;
+
     [Header("Farming")]
     public UnityEngine.Tilemaps.Tile soil;
     public CropData[] crops;

@@ -22,6 +22,15 @@ public class NPCWander : MonoBehaviour
     private Vector2 startPosition;
     private Vector2 targetPosition;
     private Dir facing = Dir.Down;
+    private bool talking;
+
+    public void SetTalking(bool value)
+    {
+        talking = value;
+        if (!value) return;
+        rb.linearVelocity = Vector2.zero;
+        ApplyAnimation(Vector2.zero);
+    }
 
     void Awake()
     {
@@ -57,6 +66,12 @@ public class NPCWander : MonoBehaviour
 
             while (Vector2.Distance(transform.position, targetPosition) > 0.2f && timer < maxTravelTime)
             {
+                // Tạm ngừng cả bước đi và bộ đếm timeout khi khách đang xem hàng.
+                if (talking)
+                {
+                    yield return null;
+                    continue;
+                }
                 timer += Time.deltaTime;
                 Vector2 direction = (targetPosition - (Vector2)transform.position).normalized;
 

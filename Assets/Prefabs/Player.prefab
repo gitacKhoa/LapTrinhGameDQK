@@ -220,6 +220,11 @@ GameObject:
   - component: {fileID: 5377008361442678130}
   - component: {fileID: 7212979051228054800}
   - component: {fileID: 4961106305192615225}
+  - component: {fileID: 7137009006160000001}
+  - component: {fileID: 7137009006160000002}
+  - component: {fileID: 7137009006160000003}
+  - component: {fileID: 7137009006160000004}
+  - component: {fileID: 7137009006160000005}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -467,7 +472,6 @@ MonoBehaviour:
   currentHealth: 100
   maxStamina: 100
   currentStamina: 100
-  money: 500
 --- !u!114 &7212979051228054800
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -492,6 +496,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c4832197f0f416780a79920200f5876, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
+  document: {fileID: 7137009006160000004}
+  menus: {fileID: 7137009006160000005}
   startingItems:
   - item: {fileID: 11400000, guid: 7312241fd51b0eb42b57c6ccd6807fe0, type: 2}
     count: 1
@@ -526,12 +532,83 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 40d2023d7bfcafa43ae71481a7c2932c, type: 2}
     count: 2
     inBackpack: 1
-  - item: {fileID: 11400000, guid: 76a0b1fcd93786844b45c49b58bf05ed, type: 2}
-    count: 2
-    inBackpack: 1
-  - item: {fileID: 11400000, guid: a4bf420334730394896eacfe49af2cd0, type: 2}
-    count: 2
-    inBackpack: 1
   - item: {fileID: 11400000, guid: 7d20bea325b01a94597598282f729685, type: 2}
     count: 2
     inBackpack: 1
+--- !u!114 &7137009006160000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9078302270494577382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62e4af84b2c14d96942078958940fa3a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerWallet
+  config: {fileID: 11400000, guid: befd0b56bc0a49258017dd7294b1bf7e, type: 2}
+--- !u!114 &7137009006160000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9078302270494577382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcc6173808eeb11dadd04c1ebe23196c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerJournal
+  definition: {fileID: 11400000, guid: f9da553fbe3c3c9bfa41a2a23b1ee4c8, type: 2}
+--- !u!114 &7137009006160000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9078302270494577382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d860d4c0de7a4b5280be3486bd880050, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerTrade
+  wallet: {fileID: 7137009006160000001}
+  inventory: {fileID: 4961106305192615225}
+  journal: {fileID: 7137009006160000002}
+--- !u!114 &7137009006160000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9078302270494577382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_PanelSettings: {fileID: 11400000, guid: 22b2b901801a470e9cd5407ee3ed1121, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: 51c7add6d1054834912b838dd6a07f40, type: 3}
+  m_SortingOrder: 0
+--- !u!114 &7137009006160000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9078302270494577382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08cae54937014a19a0549e358f0b8c5a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMenus
+  document: {fileID: 7137009006160000004}
+  wallet: {fileID: 7137009006160000001}
+  trade: {fileID: 7137009006160000003}
+  journal: {fileID: 7137009006160000002}
+  inventory: {fileID: 4961106305192615225}
+  animations: {fileID: 2817362859395144199}
+  copy: {fileID: 11400000, guid: be7ebb5fc0de4713bdedd6318590c067, type: 2}
+  journalKey: 24

@@ -18,15 +18,7 @@ public class PlayerToolController : MonoBehaviour
     // The selected slot is the sole source of truth, even after moving or dropping a tool.
     public ToolType CurrentTool => ToolFor(Inventory.SelectedStack);
 
-    private static ToolType ToolFor(ItemStack stack) => stack.Item?.id switch
-    {
-        "hoe" => ToolType.Hoe,
-        "watering_can" => ToolType.WateringCan,
-        "axe" => ToolType.Axe,
-        "pickaxe" => ToolType.Pickaxe,
-        "hammer" => ToolType.Hammer,
-        _ => ToolType.None
-    };
+    private static ToolType ToolFor(ItemStack stack) => InventoryCatalog.Instance.GetTool(stack.Item);
 
     private void OnEnable()
     {
@@ -74,6 +66,13 @@ public class PlayerToolController : MonoBehaviour
 
     public void SelectNextTool() => Inventory.Cycle(1);
     public void SelectPreviousTool() => Inventory.Cycle(-1);
-    private void OnNext(InputAction.CallbackContext context) => SelectNextTool();
-    private void OnPrevious(InputAction.CallbackContext context) => SelectPreviousTool();
+    private void OnNext(InputAction.CallbackContext context)
+    {
+        if (!Inventory.BlocksGameplay) SelectNextTool();
+    }
+
+    private void OnPrevious(InputAction.CallbackContext context)
+    {
+        if (!Inventory.BlocksGameplay) SelectPreviousTool();
+    }
 }

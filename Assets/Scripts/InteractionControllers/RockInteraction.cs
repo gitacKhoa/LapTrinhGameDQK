@@ -36,7 +36,7 @@ public sealed class RockInteraction : MonoBehaviour, IDestroyable
 
         if (Application.isPlaying)
         {
-            var item = dropItem != null ? dropItem : InventoryCatalog.Instance?.GetItem("stone");
+            var item = dropItem != null ? dropItem : InventoryCatalog.Instance?.rockDrop;
             if (item != null) WorldItem.Spawn(item, dropCount, transform.position, gameObject.scene, 0.2f);
         }
         gameObject.SetActive(false);

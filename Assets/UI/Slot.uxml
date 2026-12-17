@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="slot-highlight" class="inv-highlight" picking-mode="Ignore" />
+    <ui:VisualElement name="slot-icon" class="inv-icon" picking-mode="Ignore" />
+    <ui:Label name="slot-number" class="inv-number inv-outlined" picking-mode="Ignore" />
+    <ui:Label name="slot-count" class="inv-count inv-outlined" picking-mode="Ignore" />
+</ui:UXML>

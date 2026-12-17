@@ -7,11 +7,11 @@ public class CellInteraction
     private readonly CropHandler cropHandler;
 
     public CellInteraction(GridManager gridManager, PlayerAnimationController animationController,
-        PlayerInventory inventory)
+        PlayerInventory inventory, JournalEvents events = null)
     {
-        hoeHandler = new HoeHandler(gridManager, animationController);
-        wateringHandler = new WateringHandler(gridManager, animationController);
-        cropHandler = new CropHandler(gridManager, animationController, inventory);
+        hoeHandler = new HoeHandler(gridManager, animationController, events);
+        wateringHandler = new WateringHandler(gridManager, animationController, events);
+        cropHandler = new CropHandler(gridManager, animationController, inventory, events);
     }
 
     public bool Interact(

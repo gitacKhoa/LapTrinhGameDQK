@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7a93da2eaad4f62aac2e289697e1b18, type: 3}
+  m_Name: Shop_npc_1
+  m_EditorClassIdentifier: Assembly-CSharp::ShopDefinition
+  displayName: "Bếp làng"
+  greeting: "Bánh mới ra lò đấy! Nhà bếp cũng đang cần nông sản và gỗ."
+  offers:
+  - item: {fileID: 11400000, guid: b9186c2721c9e8d4ea3df9f27c3a3ec3, type: 2}
+    direction: 0
+    priceOverride: 110
+  - item: {fileID: 11400000, guid: 99b62e47fc2243c4facf4148886a7435, type: 2}
+    direction: 0
+    priceOverride: 195
+  - item: {fileID: 11400000, guid: 77d8a9f169adc8a4e96ca9e424ef1d5c, type: 2}
+    direction: 0
+    priceOverride: 180
+  - item: {fileID: 11400000, guid: 6a9177ae560425645bd7f15b69025423, type: 2}
+    direction: 1
+    priceOverride: 0
+  - item: {fileID: 11400000, guid: 3ae585a3e002a2147b7b4f83c534a66c, type: 2}
+    direction: 1
+    priceOverride: 0
+  - item: {fileID: 11400000, guid: 10d1935359862ac4a85e381fb9270aee, type: 2}
+    direction: 1
+    priceOverride: 0
+  - item: {fileID: 11400000, guid: 03ddde2babb293a4eb2010ba8ec3ba75, type: 2}
+    direction: 1
+    priceOverride: 0
+  - item: {fileID: 11400000, guid: 1138bbfa589c7514dbcb77e638b30593, type: 2}
+    direction: 1
+    priceOverride: 0
+  - item: {fileID: 11400000, guid: f7834be2c790abf4d8838fdd13fc3e80, type: 2}
+    direction: 1
+    priceOverride: 0
+  - item: {fileID: 11400000, guid: 1aaa07ae9ac8f7a48b0082ae665db737, type: 2}
+    direction: 1
+    priceOverride: 0
+  - item: {fileID: 11400000, guid: 075a5906033d75e40ab4a6ab306e0d4e, type: 2}
+    direction: 1
+    priceOverride: 0

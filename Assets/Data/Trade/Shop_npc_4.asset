@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7a93da2eaad4f62aac2e289697e1b18, type: 3}
+  m_Name: Shop_npc_4
+  m_EditorClassIdentifier: Assembly-CSharp::ShopDefinition
+  displayName: "Vật tư nông trại"
+  greeting: "Cần phân bón cho luống mới hay vật liệu cho trang trại?"
+  offers:
+  - item: {fileID: 11400000, guid: e1349f810d8c6144dafbf33d65ee0d48, type: 2}
+    direction: 0
+    priceOverride: 0
+  - item: {fileID: 11400000, guid: 24d60cafd6907954488b671a7b93a4e8, type: 2}
+    direction: 0
+    priceOverride: 0
+  - item: {fileID: 11400000, guid: bb488690c427a2045b1f4c5f905ec94b, type: 2}
+    direction: 0
+    priceOverride: 0
+  - item: {fileID: 11400000, guid: ec74168e55b210d428b461a31baf6971, type: 2}
+    direction: 0
+    priceOverride: 0

@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 2222393123018089338}
   - component: {fileID: 4642668422753543878}
   - component: {fileID: 5289370226613100016}
+  - component: {fileID: 3176906034500801002}
   m_Layer: 0
   m_Name: npc_2
   m_TagString: Untagged
@@ -81,9 +82,9 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: -1617322575
-  m_SortingLayer: 7
-  m_SortingOrder: 0
+  m_SortingLayerID: 1216518945
+  m_SortingLayer: 3
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1436244907, guid: 3e0df2077e01db240aca3b2d275d771c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -206,3 +207,19 @@ MonoBehaviour:
   wanderRadius: 3
   minIdleTime: 2
   maxIdleTime: 5
+--- !u!114 &3176906034500801002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8876082385821492496}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59af7c7d04c84e9d8bd3ff9616dd4d91, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::NpcVendor
+  shop: {fileID: 11400000, guid: 3a41eb8b0e3f4e8bac1ff27b36484646, type: 2}
+  target: {fileID: 11400000, guid: cf6b88a4cebd702af3380e021b49241e, type: 2}
+  wander: {fileID: 5289370226613100016}
+  portrait: {fileID: 2962182556585454593}

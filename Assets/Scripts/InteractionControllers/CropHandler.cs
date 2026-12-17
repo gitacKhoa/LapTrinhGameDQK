@@ -6,12 +6,15 @@ public sealed class CropHandler
     private readonly GridManager grid;
     private readonly PlayerAnimationController animation;
     private readonly PlayerInventory inventory;
+    private readonly JournalEvents events;
 
-    public CropHandler(GridManager grid, PlayerAnimationController animation, PlayerInventory inventory)
+    public CropHandler(GridManager grid, PlayerAnimationController animation, PlayerInventory inventory,
+        JournalEvents events = null)
     {
         this.grid = grid;
         this.animation = animation;
         this.inventory = inventory;
+        this.events = events;
     }
 
     public bool Execute(Vector3Int cell)
@@ -48,6 +51,7 @@ public sealed class CropHandler
         bool applied = crop != null ? grid.TryPlant(cell, crop) : grid.TryFertilize(cell);
         if (!applied) return;
         inventory.Model.Take(slot, 1);
+        events?.Farm(crop != null ? FarmAction.Sow : FarmAction.Fertilize, item);
         inventory.Notify(crop != null ? $"Đã gieo: {crop.displayName}" : "Đã bón phân");
     }
 
@@ -58,5 +62,7 @@ public sealed class CropHandler
         int extra = inventory.Add(harvest.Item, harvest.Count);
         if (extra > 0)
             WorldItem.Spawn(harvest.Item, extra, grid.CellToWorld(cell), grid.gameObject.scene);
+        // Một lần hái là một hành động, bất kể sản lượng và chỗ trống trong túi.
+        events?.Farm(FarmAction.Harvest, harvest.Item);
     }
 }

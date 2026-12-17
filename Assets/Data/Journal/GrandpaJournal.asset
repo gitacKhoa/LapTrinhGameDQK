@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d977018e79b2b9a83872043ea85d6f81, type: 3}
+  m_Name: GrandpaJournal
+  m_EditorClassIdentifier: Assembly-CSharp::JournalDefinition
+  title: "Sổ của ông"
+  letterTitle: "Lời ông để lại"
+  letter: "Cháu thương của ông,\n\nÔng để lại cho cháu căn nhà, mảnh vườn và cuốn sổ này. Bên hiên vẫn còn chiếc cuốc cũ. Ngày cháu còn bé, nó cao hơn cháu cả một cái đầu!\n\nCứ làm từng luống nhỏ, ghé thăm hàng xóm và nhớ nghỉ tay ngắm chiều xuống. Từ nay trang trại là của cháu.\n\nThương cháu,\nÔng"
+  quests:
+  - {fileID: 11400000, guid: 6b73d74320ae7efb26169b5713b3c668, type: 2}
+  - {fileID: 11400000, guid: 5f528f2480855e02a4d6bb5147ac471a, type: 2}
+  - {fileID: 11400000, guid: dda6c4e3ddfc788ac62e7661a699249c, type: 2}
+  - {fileID: 11400000, guid: 8743b9b0bdabf568ace5140d97d83a15, type: 2}
+  - {fileID: 11400000, guid: 9fbc5d1881493391dc7db710efba68a9, type: 2}
+  - {fileID: 11400000, guid: 1476185001fcb1c7f31df8b17347a1df, type: 2}
+  - {fileID: 11400000, guid: a8c9451352547b651d0f6a3aae91cad7, type: 2}
+  - {fileID: 11400000, guid: b4ba4ad2fda8c39f27f33dda06f59bc9, type: 2}
+  - {fileID: 11400000, guid: c72df237a69aa51dd98c0c6745841bf0, type: 2}

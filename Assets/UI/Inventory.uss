@@ -1,0 +1,199 @@
+/* UI Builder: bật class inv-open trên inv-main để xem cả túi và thanh nhanh. */
+.inv-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+#inv-main {
+    color: rgb(58, 38, 32);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+#inv-main Label {
+    position: absolute;
+    padding: 0;
+    margin: 0;
+    white-space: nowrap;
+}
+
+#inv-main .inv-outlined {
+    color: rgb(255, 244, 218);
+    -unity-text-outline-color: rgb(36, 20, 17);
+    -unity-text-outline-width: 2px;
+}
+
+.inv-plate {
+    position: absolute;
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_hud_plate.png?fileID=21300000&guid=5894ecbf866768b44946c032e15bb635&type=3#ui_hud_plate");
+}
+
+#inv-hud {
+    bottom: 15px;
+    left: 50%;
+    margin-left: -353px;
+    width: 706px;
+    height: 98px;
+}
+
+#inv-notice {
+    left: -47px;
+    width: 800px;
+    top: -49px;
+    height: 38px;
+    font-size: 22px;
+}
+
+#inv-open {
+    position: absolute;
+    left: 714px;
+    top: 9px;
+    width: 80px;
+    height: 80px;
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_btn_wood_normal.png?fileID=21300000&guid=e6e297bc0d651da46b7f164d7ab53f30&type=3#ui_btn_wood_normal");
+}
+
+#inv-open.inv-hover {
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_btn_wood_hover.png?fileID=21300000&guid=aebd31486b0414c4cb434e4348e43ee6&type=3#ui_btn_wood_hover");
+}
+
+.inv-backpack-icon {
+    position: absolute;
+    left: 16px;
+    top: 14px;
+    width: 48px;
+    height: 48px;
+    background-image: url("project://database/Assets/Art/UI/Icons/icon_backpack.png?fileID=21300000&guid=7c40819bf8311bf44a75ea962796fb4e&type=3#icon_backpack");
+}
+
+.inv-keycap {
+    position: absolute;
+    left: 54px;
+    top: 52px;
+    width: 26px;
+    height: 26px;
+    font-size: 17px;
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_keycap.png?fileID=21300000&guid=dc4908407dcd7334490d2ab9383aa049&type=3#ui_keycap");
+}
+
+#inv-modal {
+    display: none;
+    background-color: rgba(18, 13, 25, 0.62);
+}
+
+.inv-open #inv-hud { display: none; }
+.inv-open #inv-modal { display: flex; }
+
+#inv-panel {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin-left: -374px;
+    margin-top: -308px;
+    width: 748px;
+    height: 576px;
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_panel_parchment.png?fileID=21300000&guid=5c2e1b64f78a7744bb73a86f589860a3&type=3#ui_panel_parchment");
+}
+
+#inv-header-icon { left: 33px; top: 44px; width: 56px; height: 56px; }
+#inv-title { left: 106px; top: 47px; height: 50px; font-size: 34px; }
+#inv-usage { left: 232px; top: 49px; height: 50px; font-size: 20px; color: rgb(130, 86, 56); }
+
+#inv-sort {
+    left: 492px;
+    top: 47px;
+    width: 152px;
+    height: 50px;
+    font-size: 22px;
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_btn_green_normal.png?fileID=21300000&guid=0c832303ea9ce564c88916c876aab4a8&type=3#ui_btn_green_normal");
+}
+
+#inv-sort.inv-hover {
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_btn_green_hover.png?fileID=21300000&guid=3cbe28b11005a214eab7e00c36db7aa6&type=3#ui_btn_green_hover");
+}
+
+#inv-sort.inv-disabled {
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_btn_disabled.png?fileID=21300000&guid=063c2eed798a41a4b932176d16d9513a&type=3#ui_btn_disabled");
+}
+
+#inv-close { left: 666px; top: 48px; width: 48px; height: 48px; }
+#inv-close.inv-hover { -unity-background-image-tint-color: rgb(255, 208, 177); }
+#inv-cross {
+    position: absolute;
+    left: 8px;
+    top: 6px;
+    width: 32px;
+    height: 32px;
+    background-image: url("project://database/Assets/Art/UI/Icons/icon_close.png?fileID=21300000&guid=e88e50e0557a8864c97b828e17b9c348&type=3#icon_close");
+}
+
+.inv-row {
+    position: absolute;
+    flex-direction: row;
+    width: 684px;
+    left: 50%;
+    margin-left: -342px;
+    align-content: flex-start;
+}
+
+#inv-grid { top: 108px; height: 228px; flex-wrap: wrap; }
+#inv-hotbar { bottom: 26px; height: 76px; }
+.inv-open #inv-hotbar { top: 50%; margin-top: 72px; bottom: auto; }
+#inv-hotbar-title { left: 36px; top: 341px; height: 34px; font-size: 21px; }
+
+#inv-divider {
+    position: absolute;
+    left: 189px;
+    top: 355px;
+    width: 522px;
+    height: 6px;
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_divider.png?fileID=21300000&guid=4d9439c31cc8aa143b9b2398d6bcffe1&type=3#ui_divider");
+}
+
+.inv-slot {
+    width: 72px;
+    height: 72px;
+    margin: 2px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_slot.png?fileID=21300000&guid=0b76901e6c65ea94e82df250c0108bed&type=3#ui_slot");
+}
+
+.inv-slot.inv-selected {
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_slot_selected.png?fileID=21300000&guid=d9d8cd1a82ee06349a0806b3f5c1e807&type=3#ui_slot_selected");
+}
+
+.inv-highlight {
+    position: absolute;
+    left: 7px;
+    top: 7px;
+    width: 58px;
+    height: 58px;
+}
+
+.inv-hover .inv-highlight { background-color: rgba(255, 237, 156, 0.19); }
+.inv-icon { position: absolute; left: 12px; top: 12px; width: 48px; height: 48px; }
+.inv-number { left: 5px; top: 4px; width: 20px; height: 24px; font-size: 16px; }
+.inv-count { right: 6px; bottom: 5px; height: 26px; font-size: 18px; -unity-text-align: middle-right; }
+#inv-cursor { position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; display: none; }
+#inv-cursor.inv-held { display: flex; }
+
+#inv-details { left: 34px; top: 461px; width: 680px; height: 82px; color: rgb(255, 244, 218); }
+#inv-detail-icon { left: 20px; top: 17px; }
+#inv-item-name { left: 86px; top: 12px; height: 32px; font-size: 22px; color: rgb(255, 218, 119); }
+#inv-description { left: 86px; top: 40px; height: 30px; font-size: 18px; -unity-font-style: normal; }
+#inv-capacity { right: 30px; top: 14px; height: 30px; font-size: 18px; }
+#inv-price { right: 61px; top: 39px; height: 30px; font-size: 18px; color: rgb(255, 218, 119); }
+#inv-coin {
+    position: absolute;
+    right: 30px;
+    top: 42px;
+    width: 24px;
+    height: 24px;
+    background-image: url("project://database/Assets/Art/UI/Icons/icon_coin.png?fileID=21300000&guid=aa01b74dbcdbad54488fcfd16f020e4b&type=3#icon_coin");
+}
+
+#inv-help { left: -86px; top: 588px; width: 920px; height: 36px; font-size: 18px; }

@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Button class="farm-button offer">
+        <ui:VisualElement name="offer-icon" class="offer-icon" picking-mode="Ignore" />
+        <ui:Label name="offer-name" class="offer-name" picking-mode="Ignore" />
+        <ui:Label name="offer-price" class="offer-price" picking-mode="Ignore" />
+        <ui:VisualElement class="coin" picking-mode="Ignore" />
+    </ui:Button>
+</ui:UXML>

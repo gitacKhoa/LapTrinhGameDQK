@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 // Read the bag toggle before PlayerController polls movement.
 [DefaultExecutionOrder(-50)]
@@ -17,6 +18,8 @@ public sealed class PlayerInventory : MonoBehaviour
         public bool inBackpack;
     }
 
+    [SerializeField] private UIDocument document;
+    [SerializeField] private PlayerMenus menus;
     [SerializeField] private StartingStack[] startingItems = Array.Empty<StartingStack>();
     private InventoryModel model;
     private InventoryView view;
@@ -30,6 +33,8 @@ public sealed class PlayerInventory : MonoBehaviour
     public int SelectedSlot { get; private set; }
     public ItemStack SelectedStack => Model[SelectedSlot];
     public bool IsOpen { get; private set; }
+    public event Action VisibilityChanged;
+    public bool BlocksGameplay => IsOpen || (menus != null && menus.BlocksGameplay);
     public void Notify(string message) => view?.Notify(message);
 
     private InventoryModel CreateModel()
@@ -41,47 +46,48 @@ public sealed class PlayerInventory : MonoBehaviour
         return bag;
     }
 
-    private void Awake()
-    {
-        player = GetComponent<PlayerController>();
-        view = new InventoryView(this, InventoryCatalog.Instance);
-        Model.Changed += view.Refresh;
-    }
+    private void Awake() => player = GetComponent<PlayerController>();
 
     private void OnEnable()
     {
-        view.Root.SetActive(true);
-        view.Refresh();
+        Model.Changed += RefreshView;
+        BindDocument();
     }
+
+    // UIDocument can reload its visual tree when the player prefab is re-enabled.
+    private void BindDocument()
+    {
+        if (document == null || document.rootVisualElement?.panel == null) return;
+        var root = document.rootVisualElement.Q("inventory-root");
+        if (root != null) view = new InventoryView(this, root);
+    }
+
+    private void RefreshView() => view?.Refresh();
 
     private void OnDisable()
     {
-        if (view == null || view.Root == null) return;
         if (IsOpen) SetOpen(false);
-        view.Root.SetActive(false);
-    }
-
-    private void OnDestroy()
-    {
-        if (view == null) return;
-        Model.Changed -= view.Refresh;
-        if (view.Root != null) Destroy(view.Root);
+        Model.Changed -= RefreshView;
+        view?.Hide();
+        view = null;
     }
 
     public bool BlocksPointer(Vector2 position) =>
-        isActiveAndEnabled && (IsOpen || toggleFrame == Time.frameCount ||
+        isActiveAndEnabled && (BlocksGameplay || toggleFrame == Time.frameCount ||
+            (menus != null && menus.BlocksPointer(position)) ||
             (view != null && view.ContainsHud(position)));
 
     public void SetOpen(bool open)
     {
-        if (open == IsOpen) return;
+        if (open == IsOpen || (open && menus != null && menus.BlocksGameplay)) return;
         dragSource = -1;
         // A split followed by a swap can leave 37 independent stacks in 36 slots.
         if (!open && !Model.ReturnCursor() && !Drop(-1, true)) return;
         IsOpen = open;
         toggleFrame = Time.frameCount;
         if (open) GetComponentInChildren<PlayerAnimationController>()?.CancelPendingImpact();
-        view.SetOpen(open);
+        view?.SetOpen(open);
+        VisibilityChanged?.Invoke();
     }
 
     public void SelectSlot(int index)
@@ -114,6 +120,12 @@ public sealed class PlayerInventory : MonoBehaviour
 
     private void Update()
     {
+        if (view == null || !view.IsAttached)
+        {
+            BindDocument();
+            if (view == null || !view.IsAttached) return;
+        }
+        if (menus != null && menus.BlocksGameplay) return;
         var keys = Keyboard.current;
         var mouse = Mouse.current;
         if (keys != null)

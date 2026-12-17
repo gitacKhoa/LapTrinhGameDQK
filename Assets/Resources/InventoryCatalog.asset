@@ -12,6 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26189a53a3bf4e2c8ca768b1196f1733, type: 3}
   m_Name: InventoryCatalog
   m_EditorClassIdentifier: Assembly-CSharp::InventoryCatalog
+  tools:
+  - item: {fileID: 11400000, guid: 7312241fd51b0eb42b57c6ccd6807fe0, type: 2}
+    action: 1
+  - item: {fileID: 11400000, guid: c68026d5af8450243b46369cc45022aa, type: 2}
+    action: 2
+  - item: {fileID: 11400000, guid: 367c57aef3d9eed40a20f97a7db306d6, type: 2}
+    action: 3
+  - item: {fileID: 11400000, guid: bd4343e523df2a94e873919a4bf0ce8d, type: 2}
+    action: 4
+  - item: {fileID: 11400000, guid: 645863f340d5a0a4ca9a16f1f4a0c832, type: 2}
+    action: 5
+  treeDrop: {fileID: 11400000, guid: 075a5906033d75e40ab4a6ab306e0d4e, type: 2}
+  rockDrop: {fileID: 11400000, guid: ec74168e55b210d428b461a31baf6971, type: 2}
+  shops:
+  - {fileID: 11400000, guid: 67cf4127ac754a7aba0a669e9720b1bf, type: 2}
+  - {fileID: 11400000, guid: 3a41eb8b0e3f4e8bac1ff27b36484646, type: 2}
+  - {fileID: 11400000, guid: 4b5c42c77f6d4294a8dfa6373625012d, type: 2}
   items:
   - {fileID: 11400000, guid: 367c57aef3d9eed40a20f97a7db306d6, type: 2}
   - {fileID: 11400000, guid: b9186c2721c9e8d4ea3df9f27c3a3ec3, type: 2}

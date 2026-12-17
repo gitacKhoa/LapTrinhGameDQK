@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32dfc771f57d419c8ba68b332f093c64, type: 3}
+  m_Name: MenuText
+  m_EditorClassIdentifier: Assembly-CSharp::MenuText
+  letter: "Thư gửi cháu"
+  inProgress: "Đang thực hiện"
+  completed: "Đã hoàn thành"
+  purchased: "Đã mua"
+  sold: "Đã bán"
+  invalidOffer: "Mặt hàng không hợp lệ."
+  invalidCount: "Số lượng không hợp lệ."
+  heldItem: "Hãy cất vật phẩm đang cầm."
+  noFunds: "Không đủ tiền."
+  noSpace: "Túi không đủ chỗ."
+  noItems: "Không đủ vật phẩm để bán."
+  overflow: "Số dư vượt giới hạn."
+  busy: "Đang xử lý giao dịch."

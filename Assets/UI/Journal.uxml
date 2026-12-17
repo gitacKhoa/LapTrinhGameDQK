@@ -1,0 +1,44 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Farm.uss" />
+    <ui:VisualElement class="full farm-root shade">
+        <ui:VisualElement class="book">
+            <ui:VisualElement class="parchment cover">
+                <ui:VisualElement class="bookmark" />
+                <ui:VisualElement class="scroll-icon" />
+                <ui:Label name="journal-title" class="book-title" />
+                <ui:VisualElement class="house" />
+                <ui:VisualElement class="rule" />
+                <ui:Label text="Nhiệm vụ đã xong" class="quiet" />
+                <ui:Label name="finished" class="strong" />
+                <ui:Button name="first-open" class="farm-button jump" text="Việc chưa xong" />
+            </ui:VisualElement>
+            <ui:VisualElement class="parchment page">
+                <ui:VisualElement class="row spread">
+                    <ui:Label name="chapter" class="chapter" />
+                    <ui:Button name="journal-close" class="farm-button square close" />
+                </ui:VisualElement>
+                <ui:Label name="page-title" class="heading" />
+                <ui:VisualElement class="rule" />
+                <ui:Label name="story" class="story wrap" />
+                <ui:VisualElement name="task" class="task">
+                    <ui:Label name="objective" class="objective wrap" />
+                    <ui:VisualElement class="row spread">
+                        <ui:Label name="quest-status" class="strong" />
+                        <ui:VisualElement class="row">
+                            <ui:VisualElement name="done-mark" class="tick" />
+                            <ui:Label name="progress" class="strong" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="meter">
+                        <ui:VisualElement name="fill" class="meter-fill" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="row pager book-pages">
+                    <ui:Button name="page-back" class="farm-button square prev" />
+                    <ui:Label name="page-number" class="page-count" />
+                    <ui:Button name="page-next" class="farm-button square next" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

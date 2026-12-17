@@ -56,7 +56,7 @@ public sealed class TreeInteraction : MonoBehaviour, IDestroyable
         int count = data != null ? data.dropCount : TreeData.DefaultDropCount;
         if (count <= 0) return;
         var item = data != null ? data.dropItem : null;
-        if (item == null) item = InventoryCatalog.Instance?.GetItem("wood");
+        if (item == null) item = InventoryCatalog.Instance?.treeDrop;
         if (item != null) WorldItem.Spawn(item, count, transform.position, gameObject.scene, FallTime);
     }
 }
