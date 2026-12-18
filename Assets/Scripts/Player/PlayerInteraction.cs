@@ -128,12 +128,18 @@ public class PlayerInteraction : MonoBehaviour
     public void Attack(Vector3 mousePos)
     {
         if (!TryGetWorldPosition(mousePos, out var worldPos) || !CanReach(worldPos)) return;
-        var destroyable = FindTarget<IDestroyable>(worldPos);
+        var destroyable = FindTarget<IDestroyable>(worldPos, out _);
         // The visible top of a rock can be outside its small foot collider.
         if (destroyable == null && gridManager != null &&
             gridManager.TryGetPlacedObject(gridManager.WorldToCell(worldPos), out var placed) &&
             (targetLayers.value & (1 << placed.gameObject.layer)) != 0)
             destroyable = placed.GetComponent<IDestroyable>();
+        if (destroyable is BushController bush)
+        {
+            if (BushHandler.Execute(bush, playerToolController, ActionAt(worldPos)))
+                UpdateFacingDirection(worldPos);
+            return;
+        }
         var tool = playerToolController.CurrentTool;
         if (!PickaxeHandler.CanHit(destroyable, tool)) return;
         UpdateFacingDirection(worldPos);
@@ -156,8 +162,13 @@ public class PlayerInteraction : MonoBehaviour
     public bool InteractWithObject(Vector2 worldPosition)
     {
         if (!CanReach(worldPosition) || playerController == null || playerController.IsBusy) return false;
-        var interactable = FindTarget<IInteractable>(worldPosition);
-        if (interactable == null) return false;
+        var interactable = FindTarget<IInteractable>(worldPosition, out var bush);
+        if (interactable == null)
+        {
+            if (bush == null) return false;
+            BushHandler.Execute(bush, playerToolController, ActionAt(worldPosition));
+            return true; // Không cuốc/tưới/gieo xuyên qua bụi, kể cả khi đang cầm vật phẩm.
+        }
         if (interactable.CanInteract(playerController)) interactable.Interact(playerController);
         return true;
     }
@@ -172,13 +183,16 @@ public class PlayerInteraction : MonoBehaviour
                 impact();
         });
 
-    private T FindTarget<T>(Vector2 worldPosition) where T : class
+    private T FindTarget<T>(Vector2 worldPosition, out BushController bush) where T : class
     {
+        bush = null;
         // A player trigger or decorative collider must not hide an actionable object.
         foreach (var hit in Physics2D.OverlapPointAll(worldPosition, targetLayers))
         {
             if (hit.gameObject.scene != gameObject.scene ||
                 hit.GetComponentInParent<PlayerController>() != null) continue;
+            if (bush == null && hit.TryGetComponent<BushController>(out var candidate) &&
+                candidate.isActiveAndEnabled) bush = candidate;
             var target = hit.GetComponentInParent<T>();
             if (target is Behaviour behaviour && !behaviour.isActiveAndEnabled) continue;
             if (target != null) return target;

@@ -16,6 +16,7 @@ public sealed class PlayerMenus : MonoBehaviour
     [SerializeField] private MenuText copy;
     [SerializeField] private Key journalKey;
     [SerializeField] private GameSession session;
+    [SerializeField] private PlayerHome home;
 
     private VisualElement hud, alert, screen;
     private Label coins;
@@ -27,7 +28,8 @@ public sealed class PlayerMenus : MonoBehaviour
 
     // Giữ cả frame đóng UI: cú nhấp / Enter / Escape này không được gửi xuống thế giới.
     public bool BlocksGameplay => isActiveAndEnabled &&
-        (trade.IsOpen || book?.IsOpen == true || sessionView?.IsOpen == true || closedFrame == Time.frameCount);
+        (home.IsOpen || trade.IsOpen || book?.IsOpen == true || sessionView?.IsOpen == true ||
+         closedFrame == Time.frameCount);
 
     public bool BlocksPointer(Vector2 position)
     {
@@ -60,6 +62,7 @@ public sealed class PlayerMenus : MonoBehaviour
         wallet.Changed += BalanceChanged;
         inventory.Model.Changed += shop.Refresh;
         inventory.VisibilityChanged += RefreshOverlays;
+        home.VisibilityChanged += HomeChanged;
         BalanceChanged();
         VendorChanged();
     }
@@ -69,6 +72,7 @@ public sealed class PlayerMenus : MonoBehaviour
         if (shop == null) return;
         inventory.Model.Changed -= shop.Refresh;
         inventory.VisibilityChanged -= RefreshOverlays;
+        home.VisibilityChanged -= HomeChanged;
         wallet.Changed -= BalanceChanged;
         journal.Changed -= JournalChanged;
         trade.VendorChanged -= VendorChanged;
@@ -89,6 +93,11 @@ public sealed class PlayerMenus : MonoBehaviour
     {
         var keys = Keyboard.current;
         if (keys == null || inventory.IsOpen) return;
+        if (home.IsOpen)
+        {
+            if (keys.escapeKey.wasPressedThisFrame) home.Back();
+            return;
+        }
         if (sessionView.IsOpen)
         {
             if (keys.escapeKey.wasPressedThisFrame) sessionView.Back();
@@ -148,9 +157,15 @@ public sealed class PlayerMenus : MonoBehaviour
         closedFrame = Time.frameCount;
     }
 
+    private void HomeChanged()
+    {
+        if (!home.IsOpen) closedFrame = Time.frameCount;
+        RefreshOverlays();
+    }
+
     private void RefreshOverlays()
     {
-        bool modal = book.IsOpen || shop.IsOpen || sessionView.IsOpen;
+        bool modal = home.IsOpen || book.IsOpen || shop.IsOpen || sessionView.IsOpen;
         screen.EnableInClassList("has-modal", modal);
         hud.EnableInClassList("is-hidden", modal || inventory.IsOpen);
     }

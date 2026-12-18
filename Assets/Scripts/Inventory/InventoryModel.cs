@@ -35,6 +35,8 @@ public sealed class InventoryModel
         Changed?.Invoke();
     }
 
+    internal void CopySlotsFrom(InventoryModel source) => RestoreSlots(source.slots);
+
     // Không tính chồng đang kéo: các giao dịch chỉ thao tác với ô thật trong túi.
     public long CountOf(ItemData item)
     {

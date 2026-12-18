@@ -227,6 +227,7 @@ GameObject:
   - component: {fileID: 7137009006160000005}
   - component: {fileID: 7137009006160000006}
   - component: {fileID: 7137009006160000007}
+  - component: {fileID: 7137009006160000008}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -615,6 +616,7 @@ MonoBehaviour:
   copy: {fileID: 11400000, guid: be7ebb5fc0de4713bdedd6318590c067, type: 2}
   journalKey: 24
   session: {fileID: 7137009006160000006}
+  home: {fileID: 7137009006160000008}
 --- !u!114 &7137009006160000006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -640,3 +642,17 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   config: {fileID: 11400000, guid: 954df0c9acaa4059a20ebc6329271c23, type: 2}
+--- !u!114 &7137009006160000008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9078302270494577382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d01aec4876804d5e817435b76d114dd2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHome
+  inventory: {fileID: 4961106305192615225}
+  recipes: {fileID: 11400000, guid: 6c48912ef0984b8997d8a4901d404d83, type: 2}

@@ -9,6 +9,7 @@ namespace Core
     public class TimeManager : MonoBehaviour
     {
         public static TimeManager Instance { get; private set; }
+        public const int DayStartHour = 6;
 
         [Header("Time Settings")]
         [Tooltip("1 giờ game = 10 phút thật (600s) -> 1 phút game = 10s thật")]
@@ -16,7 +17,7 @@ namespace Core
 
         [Header("Start Time")]
         [SerializeField] private int startDay = 1;
-        [SerializeField] private int startHour = 6;
+        [SerializeField] private int startHour = DayStartHour;
         [SerializeField] private int startMinute = 0;
 
         public int Day { get; private set; }
@@ -111,7 +112,7 @@ namespace Core
             OnDayEnded?.Invoke(Day);
 
             Day++;
-            Hour = 6;
+            Hour = DayStartHour;
             Minute = 0;
             minuteTimer = 0f;
 

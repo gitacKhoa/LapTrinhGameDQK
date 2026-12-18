@@ -44,6 +44,17 @@ public class NPCWander : MonoBehaviour
         StartCoroutine(WanderRoutine());
     }
 
+    // Tắt GameObject sẽ dừng coroutine. Khi trở lại, giữ nguyên tâm đi lại của ngày đầu.
+    private void OnEnable()
+    {
+        if (didStart) StartCoroutine(WanderRoutine());
+    }
+
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+    }
+
     IEnumerator WanderRoutine()
     {
         while (true)

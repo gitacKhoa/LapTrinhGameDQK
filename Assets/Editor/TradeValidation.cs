@@ -49,6 +49,7 @@ public static class TradeValidation
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab");
             CheckBindings(prefab, shops);
+            CheckSchedules(scene);
             var player = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
             var startingBag = player.GetComponent<PlayerInventory>().Model;
             Check(registry.crops.Where(c => !seedShop.offers.Any(o => o.item == c.seedItem))
@@ -127,6 +128,29 @@ public static class TradeValidation
             Debug.Log($"TRADE_VALIDATION_OK: {checks} checks passed.");
         }
         finally { EditorSceneManager.ClosePreviewScene(scene); }
+    }
+
+    private static void CheckSchedules(UnityEngine.SceneManagement.Scene scene)
+    {
+        var refresh = typeof(NpcSchedule).GetMethod("Refresh", BindingFlags.NonPublic | BindingFlags.Instance);
+        for (int id = 1; id <= 6; id++)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/npc_{id}.prefab");
+            var npc = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+            var schedule = npc.GetComponent<NpcSchedule>();
+            Check(schedule && schedule.enabled, "Schedule on " + npc.name);
+            void Hour(int hour) => refresh.Invoke(schedule, new object[] { hour });
+            Hour(19);
+            Check(npc.activeSelf, "Available before night");
+            Hour(20);
+            Check(!npc.activeSelf && !npc.GetComponent<Collider2D>().isActiveAndEnabled, "No overnight collision");
+            Hour(5);
+            Check(!npc.activeSelf, "Hidden before dawn");
+            Hour(6);
+            Check(npc.activeSelf && npc.GetComponent<NPCWander>().isActiveAndEnabled, "Returns at dawn");
+        }
+        var cow = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/animal_cow_eat_down_00.prefab");
+        Check(!cow.GetComponent<NpcSchedule>(), "Farm animals do not follow vendor hours");
     }
 
     private static void CheckBindings(GameObject prefab, ShopDefinition[] shops)

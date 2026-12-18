@@ -1,0 +1,78 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Farm.uss" />
+    <Style src="HomeInterior.uss" />
+    <ui:VisualElement class="full farm-root">
+        <ui:VisualElement name="interior" class="full inside">
+            <ui:VisualElement class="row cabin">
+                <ui:VisualElement class="room-window">
+                    <ui:VisualElement class="room-art" picking-mode="Ignore" />
+                    <ui:VisualElement class="room-player" picking-mode="Ignore" />
+                    <ui:Button name="bed" class="furniture bed" tooltip="Ngủ qua đêm" />
+                    <ui:Button name="small-bed" class="furniture small-bed" tooltip="Ngủ qua đêm" />
+                    <ui:Button name="workbench" class="furniture workbench" tooltip="Chế tạo" />
+                </ui:VisualElement>
+                <ui:VisualElement class="parchment home-page">
+                    <ui:VisualElement class="row spread home-header">
+                        <ui:VisualElement class="row">
+                            <ui:VisualElement class="home-calendar" />
+                            <ui:Label name="home-day" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="row">
+                            <ui:VisualElement class="home-clock" />
+                            <ui:Label name="home-time" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="rule" />
+                    <ui:VisualElement name="home-actions" class="home-section">
+                        <ui:Label text="Nhà của bạn" class="heading home-heading" />
+                        <ui:Button name="open-craft" class="farm-button home-action">
+                            <ui:VisualElement class="bench-icon" picking-mode="Ignore" />
+                            <ui:Label text="Chế tạo" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="open-sleep" class="farm-button home-action">
+                            <ui:VisualElement class="moon-icon" picking-mode="Ignore" />
+                            <ui:Label text="Ngủ qua đêm" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="leave-home" text="Ra ngoài" class="farm-button green home-action" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="home-crafting" class="home-section is-hidden">
+                        <ui:Label text="Bàn chế tạo" class="heading" />
+                        <ui:VisualElement class="row spread recipe-browser">
+                            <ui:Button name="recipe-previous" class="farm-button square prev" />
+                            <ui:VisualElement class="product-frame">
+                                <ui:VisualElement name="recipe-icon" class="product-art" />
+                            </ui:VisualElement>
+                            <ui:Button name="recipe-next" class="farm-button square next" />
+                        </ui:VisualElement>
+                        <ui:Label name="recipe-title" class="product-name" />
+                        <ui:Label name="recipe-owned" class="quiet" />
+                        <ui:VisualElement class="row spread needs">
+                            <ui:Label text="Nguyên liệu" />
+                            <ui:Label text="Có / Cần" />
+                        </ui:VisualElement>
+                        <ui:ScrollView name="ingredient-scroll" class="recipe-materials" mode="Vertical">
+                            <ui:VisualElement class="row spread">
+                                <ui:Label name="ingredient-names" />
+                                <ui:Label name="ingredient-counts" />
+                            </ui:VisualElement>
+                        </ui:ScrollView>
+                        <ui:Label name="craft-result" class="status" />
+                        <ui:VisualElement class="row spread home-footer">
+                            <ui:Button name="craft-back" text="Quay lại" class="farm-button" />
+                            <ui:Button name="make" text="Chế tạo" class="farm-button green" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="home-sleep" class="home-section is-hidden">
+                        <ui:VisualElement class="moon-icon sleep-moon" />
+                        <ui:Label text="Ngủ qua đêm?" class="heading" />
+                        <ui:Label name="wake-time" class="wake-time" />
+                        <ui:VisualElement class="row spread home-footer">
+                            <ui:Button name="sleep-back" text="Quay lại" class="farm-button" />
+                            <ui:Button name="sleep-confirm" text="Đi ngủ" class="farm-button green" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

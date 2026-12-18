@@ -146,6 +146,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c9be5c1d2ed923448b971870d0776a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BushController
+  data: {fileID: 11400000, guid: 272cf174eab84527bcf8002662c8902c, type: 2}
   animator: {fileID: -3079983352004199810}
 --- !u!61 &-3539737153303118950
 BoxCollider2D:

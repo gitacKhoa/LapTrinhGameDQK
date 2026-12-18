@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 4642668422753543878}
   - component: {fileID: 5289370226613100016}
   - component: {fileID: 3176906034500801002}
+  - component: {fileID: 4902567206489903002}
   m_Layer: 0
   m_Name: npc_2
   m_TagString: Untagged
@@ -223,3 +224,15 @@ MonoBehaviour:
   target: {fileID: 11400000, guid: cf6b88a4cebd702af3380e021b49241e, type: 2}
   wander: {fileID: 5289370226613100016}
   portrait: {fileID: 2962182556585454593}
+--- !u!114 &4902567206489903002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8876082385821492496}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 210dbc5b17a542a2bf149124e40f6546, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::NpcSchedule

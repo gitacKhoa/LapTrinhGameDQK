@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1191d261b481434f9188260c0d5bda5b, type: 3}
+  m_Name: CraftingBook
+  m_EditorClassIdentifier: Assembly-CSharp::CraftingBook
+  recipes:
+  - ingredients:
+    - item: {fileID: 11400000, guid: 075a5906033d75e40ab4a6ab306e0d4e, type: 2}
+      count: 2
+    output:
+      item: {fileID: 11400000, guid: 24d60cafd6907954488b671a7b93a4e8, type: 2}
+      count: 1
+  - ingredients:
+    - item: {fileID: 11400000, guid: 6a9177ae560425645bd7f15b69025423, type: 2}
+      count: 3
+    output:
+      item: {fileID: 11400000, guid: b9186c2721c9e8d4ea3df9f27c3a3ec3, type: 2}
+      count: 1
+  - ingredients:
+    - item: {fileID: 11400000, guid: 1138bbfa589c7514dbcb77e638b30593, type: 2}
+      count: 2
+    output:
+      item: {fileID: 11400000, guid: 99b62e47fc2243c4facf4148886a7435, type: 2}
+      count: 1
