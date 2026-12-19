@@ -89,10 +89,11 @@ public sealed class PlayerMenus : MonoBehaviour
         hud.Q<Label>("book-key").text = journalKey.ToString();
         hud.Q<Label>("book-name").text = journal.Definition.title;
         shop = new TradeView(root.Q("trade-screen"), trade, inventory.Model, wallet, copy);
-        smith = new SmithView(root.Q("smith-screen"), GetComponent<PlayerToolController>(), wallet, CloseSmith);
+        smith = new SmithView(root.Q("smith-screen"), inventory.GetComponent<PlayerToolController>(), wallet, CloseSmith);
         dialogue = new DialogueView(root.Q("dialogue-screen"), CloseDialogue);
         interaction = inventory.GetComponent<PlayerInteraction>();
         interaction.DialogueRequested += OpenDialogue;
+        interaction.SmithRequested += OpenSmith;
         husbandry = inventory.GetComponent<PlayerHusbandry>();
         penView = new HusbandryView(root.Q("husbandry-screen"), husbandry);
         husbandry.Changed += HusbandryChanged;
@@ -126,6 +127,7 @@ public sealed class PlayerMenus : MonoBehaviour
     {
         if (shop == null) return;
         interaction.DialogueRequested -= OpenDialogue;
+        interaction.SmithRequested -= OpenSmith;
         dialogue.Dispose();
         smith.Dispose();
         inventory.Model.Changed -= shop.Refresh;
@@ -214,7 +216,7 @@ public sealed class PlayerMenus : MonoBehaviour
         }
     }
 
-    internal void OpenSmith(ToolSmith npc)
+    private void OpenSmith(ToolSmith npc)
     {
         if (!isActiveAndEnabled || inventory.BlocksGameplay || !session.Started) return;
         animations.CancelPendingImpact();

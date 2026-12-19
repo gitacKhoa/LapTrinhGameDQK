@@ -24,6 +24,9 @@ public class PlayerInteraction : MonoBehaviour
 
     internal GridManager BoundGrid => gridManager;
     internal event System.Action<NpcDialogue> DialogueRequested;
+    internal event System.Action<ToolSmith> SmithRequested;
+    internal void RequestSmith(ToolSmith smith) => SmithRequested?.Invoke(smith);
+
     internal void RequestDialogue(NpcDialogue speaker) => DialogueRequested?.Invoke(speaker);
 
     public Vector3Int TargetCell { get; private set; }
