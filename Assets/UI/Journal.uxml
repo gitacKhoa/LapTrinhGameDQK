@@ -1,15 +1,33 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="Farm.uss" />
+    <Style src="Journal.uss" />
     <ui:VisualElement class="full farm-root shade">
         <ui:VisualElement class="book">
             <ui:VisualElement class="parchment cover">
                 <ui:VisualElement class="bookmark" />
-                <ui:VisualElement class="scroll-icon" />
-                <ui:Label name="journal-title" class="book-title" />
                 <ui:VisualElement class="house" />
+                <ui:Label name="journal-title" class="book-title" />
                 <ui:VisualElement class="rule" />
-                <ui:Label text="Nhiệm vụ đã xong" class="quiet" />
-                <ui:Label name="finished" class="strong" />
+                <ui:Button name="line-farming" class="farm-button quest-line">
+                    <ui:Label text="Trang trại" picking-mode="Ignore" />
+                    <ui:Label class="line-count" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="line-interaction" class="farm-button quest-line">
+                    <ui:Label text="Tương tác" picking-mode="Ignore" />
+                    <ui:Label class="line-count" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="line-exploration" class="farm-button quest-line">
+                    <ui:Label text="Khám phá" picking-mode="Ignore" />
+                    <ui:Label class="line-count" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="line-husbandry" class="farm-button quest-line">
+                    <ui:Label text="Chăn nuôi" picking-mode="Ignore" />
+                    <ui:Label class="line-count" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:VisualElement class="row spread journal-total">
+                    <ui:Label text="Nhiệm vụ đã xong" class="quiet" />
+                    <ui:Label name="finished" class="strong" />
+                </ui:VisualElement>
                 <ui:Button name="first-open" class="farm-button jump" text="Việc chưa xong" />
             </ui:VisualElement>
             <ui:VisualElement class="parchment page">
@@ -23,7 +41,10 @@
                 <ui:VisualElement name="task" class="task">
                     <ui:Label name="objective" class="objective wrap" />
                     <ui:VisualElement class="row spread">
-                        <ui:Label name="quest-status" class="strong" />
+                        <ui:VisualElement class="row">
+                            <ui:VisualElement name="lock-mark" class="quest-lock is-hidden" />
+                            <ui:Label name="quest-status" class="strong" />
+                        </ui:VisualElement>
                         <ui:VisualElement class="row">
                             <ui:VisualElement name="done-mark" class="tick" />
                             <ui:Label name="progress" class="strong" />

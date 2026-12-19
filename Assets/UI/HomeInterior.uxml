@@ -23,6 +23,7 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="rule" />
+                    <ui:Label name="home-stamina" class="strong" />
                     <ui:VisualElement name="home-actions" class="home-section">
                         <ui:Label text="Nhà của bạn" class="heading home-heading" />
                         <ui:Button name="open-craft" class="farm-button home-action">
@@ -64,7 +65,8 @@
                     </ui:VisualElement>
                     <ui:VisualElement name="home-sleep" class="home-section is-hidden">
                         <ui:VisualElement class="moon-icon sleep-moon" />
-                        <ui:Label text="Ngủ qua đêm?" class="heading" />
+                        <ui:Label name="sleep-title" text="Ngủ qua đêm?" class="heading" />
+                        <ui:Label text="Ngủ để hồi đầy thể lực." class="strong" />
                         <ui:Label name="wake-time" class="wake-time" />
                         <ui:VisualElement class="row spread home-footer">
                             <ui:Button name="sleep-back" text="Quay lại" class="farm-button" />

@@ -9,12 +9,23 @@ public sealed class PlayerTrade : MonoBehaviour
     [SerializeField] private PlayerInventory inventory;
     [SerializeField] private PlayerJournal journal;
     private TradeService service;
+    private PlayerHusbandry husbandry;
 
     public NpcVendor Vendor { get; private set; }
     public bool IsOpen => Vendor != null;
     public event Action VendorChanged;
 
-    private void Awake() => service = new TradeService(wallet, inventory.Model);
+    internal PlayerHusbandry RepairService => IsOpen && Vendor.Shop.OffersPenRepair &&
+        husbandry != null && husbandry.HasPen ? husbandry : null;
+
+    private void Awake()
+    {
+        service = new TradeService(wallet, inventory.Model);
+        TryGetComponent(out husbandry);
+    }
+
+    internal bool TryRepairPen() => RepairService != null && !husbandry.IsRepaired &&
+        inventory.Model.Cursor.IsEmpty && husbandry.TryRepair();
 
     internal void Open(NpcVendor vendor)
     {

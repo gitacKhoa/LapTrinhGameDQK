@@ -21,6 +21,7 @@ public sealed class FarmSnapshot
         public Vector3Int cell;
         public bool wet, fertilized;
         public int dryDays, age;
+        public int dryDaysAtSowing; // Bản lưu cũ không có trường này: tính khô từ đầu đợt như trước.
         public string seed;
     }
 
@@ -29,6 +30,23 @@ public sealed class FarmSnapshot
     {
         public string key;
         public int health;
+        public int initialHealth;
+
+        // Save v1 cũ chỉ ghi máu còn lại; khi đó mọi cây trong bản đồ đều bắt đầu với 5 HP.
+        private const int LegacyTreeHealth = 5;
+
+        public bool TryResolve(ISavedResource node, out int remaining)
+        {
+            int previousMax = initialHealth;
+            if (previousMax == 0)
+                previousMax = node is TreeInteraction ? LegacyTreeHealth : node.InitialHealth;
+
+            remaining = 0;
+            if (previousMax <= 0 || health < 0 || health > previousMax) return false;
+            // Giữ lượng sát thương đã nhận khi cân bằng lại, không tự hạ hay hồi sinh cây.
+            if (health > 0) remaining = Mathf.Max(1, node.InitialHealth - (previousMax - health));
+            return true;
+        }
     }
 
     [Serializable]
@@ -40,14 +58,31 @@ public sealed class FarmSnapshot
         public float delay;
     }
 
+    [Serializable]
+    private struct Resident
+    {
+        public string id;
+        public int lastCollectedDay;
+    }
+
     [SerializeField] private List<Plot> plots;
     [SerializeField] private List<Damage> damage;
     [SerializeField] private List<Drop> drops;
+    [SerializeField] private bool penRepaired;
+    [SerializeField] private List<Resident> residents;
 
     public static FarmSnapshot Capture(Scene scene)
     {
         var world = new World(scene);
         var save = new FarmSnapshot { plots = new(), damage = new(), drops = new() };
+        if (world.Pen != null && world.Pen.IsRepaired)
+        {
+            save.penRepaired = true;
+            save.residents = new List<Resident>();
+            foreach (var animal in world.Pen.Animals)
+                if (animal.InPen)
+                    save.residents.Add(new Resident { id = animal.SaveId, lastCollectedDay = animal.LastCollectedDay });
+        }
         if (world.Grid != null)
         {
             foreach (var pair in world.Grid.Cultivated)
@@ -56,7 +91,7 @@ public sealed class FarmSnapshot
                 save.plots.Add(new Plot
                 {
                     cell = pair.Key, wet = tile.IsWet, fertilized = tile.HasFertilizer,
-                    dryDays = tile.DryDays, age = tile.DaysGrown,
+                    dryDays = tile.DryDays, dryDaysAtSowing = tile.DryDaysAtSowing, age = tile.DaysGrown,
                     seed = tile.HasCrop ? tile.Crop.seedItem.id : string.Empty
                 });
             }
@@ -65,7 +100,10 @@ public sealed class FarmSnapshot
         // Hàng nghìn cây/đá trên bản đồ, chỉ ghi những đối tượng đã bị tác động.
         foreach (var pair in world.Nodes)
             if (pair.Value.Health != pair.Value.InitialHealth)
-                save.damage.Add(new Damage { key = pair.Key, health = pair.Value.Health });
+                save.damage.Add(new Damage
+                {
+                    key = pair.Key, health = pair.Value.Health, initialHealth = pair.Value.InitialHealth
+                });
         foreach (var drop in world.Drops)
             save.drops.Add(new Drop
             {
@@ -76,30 +114,45 @@ public sealed class FarmSnapshot
     }
 
     public bool IsValid(Scene scene, InventoryCatalog catalog) =>
-        scene.IsValid() && scene.isLoaded && Validate(new World(scene), catalog);
+        IsValid(scene, catalog, int.MaxValue);
 
-    private bool Validate(World world, InventoryCatalog catalog)
+    internal bool IsValid(Scene scene, InventoryCatalog catalog, int day) =>
+        scene.IsValid() && scene.isLoaded && Validate(new World(scene), catalog, day);
+
+    private bool Validate(World world, InventoryCatalog catalog, int day = int.MaxValue)
     {
         if (catalog == null || catalog.items == null || catalog.crops == null ||
             plots == null || damage == null || drops == null) return false;
+        // Save trước khi có chuồng: chưa tân trang và không có danh sách vật nuôi.
+        if (penRepaired && (world.Pen == null || residents == null)) return false;
+        if (residents != null)
+        {
+            foreach (var saved in residents)
+            {
+                if (!penRepaired || string.IsNullOrEmpty(saved.id) || saved.lastCollectedDay < 0 ||
+                    saved.lastCollectedDay > day || !world.Animals.TryGetValue(saved.id, out var animal) ||
+                    !world.CollectionDays.TryAdd(animal, saved.lastCollectedDay)) return false;
+            }
+        }
         var cells = new HashSet<Vector3Int>();
         foreach (var plot in plots)
         {
             if (world.Grid == null || !world.Grid.CanRestorePlot(plot.cell, plot.dryDays) ||
-                !cells.Add(plot.cell) || (plot.wet && plot.dryDays != 0) || plot.age < 0) return false;
+                !cells.Add(plot.cell) || (plot.wet && plot.dryDays != 0) || plot.age < 0 ||
+                plot.dryDaysAtSowing < 0 || plot.dryDaysAtSowing > plot.dryDays) return false;
             if (string.IsNullOrEmpty(plot.seed))
             {
-                if (plot.age != 0) return false;
+                if (plot.age != 0 || plot.dryDaysAtSowing != 0) return false;
                 continue;
             }
             var crop = catalog.GetCrop(catalog.GetItem(plot.seed));
-            if (crop == null || crop.harvestItem == null || plot.age > crop.TotalDaysToReady) return false;
+            if (crop == null || crop.harvestItem == null || crop.TotalDaysToReady <= 0) return false;
         }
         foreach (var hit in damage)
         {
             if (string.IsNullOrEmpty(hit.key) || !world.Nodes.TryGetValue(hit.key, out var node) ||
-                hit.health < 0 || hit.health > node.InitialHealth ||
-                !world.SavedHealth.TryAdd(node, hit.health)) return false;
+                !hit.TryResolve(node, out int remaining) ||
+                !world.SavedHealth.TryAdd(node, remaining)) return false;
         }
         foreach (var drop in drops)
             if (string.IsNullOrEmpty(drop.item) || catalog.GetItem(drop.item) == null || drop.count <= 0 ||
@@ -113,12 +166,22 @@ public sealed class FarmSnapshot
         var world = new World(scene);
         if (!Validate(world, catalog)) throw new InvalidOperationException("Dữ liệu nông trại không hợp lệ.");
 
+        if (world.Pen != null)
+        {
+            world.Pen.SetRepaired(penRepaired);
+            foreach (var animal in world.Pen.Animals)
+            {
+                bool captured = world.CollectionDays.TryGetValue(animal, out int lastDay);
+                animal.SetResidence(captured ? world.Pen : null, lastDay);
+            }
+        }
+
         world.Grid?.ClearPlots();
         foreach (var plot in plots)
-            world.Grid.SetTileState(plot.cell, new TileState
+            world.Grid.RestorePlot(plot.cell, new TileState
             {
                 IsTilled = true, IsWet = plot.wet, HasFertilizer = plot.fertilized,
-                DryDays = plot.dryDays, DaysGrown = plot.age,
+                DryDays = plot.dryDays, DryDaysAtSowing = plot.dryDaysAtSowing, DaysGrown = plot.age,
                 Crop = string.IsNullOrEmpty(plot.seed) ? null : catalog.GetCrop(catalog.GetItem(plot.seed))
             });
 
@@ -142,6 +205,9 @@ public sealed class FarmSnapshot
     private sealed class World
     {
         public readonly GridManager Grid;
+        public readonly AnimalPen Pen;
+        public readonly Dictionary<string, FarmAnimal> Animals = new();
+        public readonly Dictionary<FarmAnimal, int> CollectionDays = new();
         public readonly List<WorldItem> Drops = new();
         public readonly Dictionary<string, ISavedResource> Nodes = new();
         public readonly Dictionary<ISavedResource, int> SavedHealth = new();
@@ -151,6 +217,15 @@ public sealed class FarmSnapshot
             foreach (var root in scene.GetRootGameObjects())
             {
                 if (Grid == null) Grid = root.GetComponentInChildren<GridManager>();
+                if (root.TryGetComponent<AnimalPen>(out var pen))
+                {
+                    if (Pen != null) throw new InvalidOperationException("Bản đồ có nhiều chuồng của ông.");
+                    Pen = pen;
+                    foreach (var animal in pen.Animals)
+                        if (animal == null || string.IsNullOrWhiteSpace(animal.SaveId) ||
+                            !Animals.TryAdd(animal.SaveId, animal))
+                            throw new InvalidOperationException("Chuồng có vật nuôi thiếu hoặc trùng mã lưu.");
+                }
                 foreach (var drop in root.GetComponentsInChildren<WorldItem>())
                     if (drop.isActiveAndEnabled && drop.Item != null && drop.Count > 0) Drops.Add(drop);
                 foreach (var node in root.GetComponentsInChildren<ISavedResource>(true))

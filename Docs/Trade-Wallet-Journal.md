@@ -11,6 +11,15 @@ Các tham chiếu dưới đây đã được nối trong project. Dùng danh s�
 - Trên bản đồ chính, Bếp làng gần nhà đầu tiên, hai quầy còn lại ở phía đông. Ở nhà kho, hai quầy này ở phía dưới điểm xuất phát. NPC có thể đi quanh vị trí gốc.
 - Khi không mở cửa sổ khác, **Esc** hoặc nút tạm dừng cạnh sổ mở menu. Chọn **Lưu trò chơi** để lưu tại chỗ, **Chơi tiếp** để đóng, hoặc **Lưu và về menu → Tiếp tục** để mở lại nông trại. Dừng Play Mode không thay thế thao tác lưu.
 
+## Vào nhà, chế tạo và ngủ
+
+- Đến gần rồi **nhấp chuột phải vào cửa** nhà đầu tiên ở [Start_Base](../Assets/Scenes/Start_Base.unity), cửa kho đỏ ở [Nha_kho](../Assets/Scenes/Nha_kho.unity) hoặc nhà mái đỏ ở [Khu_ho_nuoc](../Assets/Scenes/Khu_ho_nuoc.unity). [HomeEntrance](../Assets/Scripts/Home/HomeEntrance.cs) dùng vùng bấm trên cửa; nhà chính đặt sẵn tại [Starter_House](../Assets/Prefabs/Building/Starter_House.prefab). Không cần gán phím mới.
+- [PlayerHome](../Assets/Scripts/Home/PlayerHome.cs) trên [Player](../Assets/Prefabs/Player.prefab) nạp thêm [HomeInterior](../Assets/Scenes/HomeInterior.unity) và tạm dừng bản đồ bên ngoài. Chạy Play từ bản đồ có Player, **không** mở riêng scene nội thất để chơi. Scene này dùng chung UI Panel và EventSystem với bản đồ. Giữ HomeInterior trong danh sách scene của [Build Settings](../ProjectSettings/EditorBuildSettings.asset).
+- Bấm bàn hoặc **Chế tạo**. Dùng mũi tên để đổi công thức. Cột **Có / Cần** so sánh số lượng trong túi với số tiêu hao cho một lần. Công thức ban đầu: 2 gỗ → 1 ván gỗ, 3 lúa mì → 1 bánh mì, 2 dâu tây → 1 mứt.
+- Muốn thêm công thức, chọn [CraftingBook](../Assets/Data/CraftingBook.asset) → **Recipes → +**. Điền **Ingredients** (một hay nhiều dòng) và **Output**. Mỗi dòng chọn **Item** từ [danh mục](../Assets/Resources/InventoryCatalog.asset), **Count** lớn hơn 0. Không cần sửa UI. [CraftingService](../Assets/Scripts/Crafting/CraftingService.cs) thử công thức trên bản sao túi trước khi cập nhật [InventoryModel](../Assets/Scripts/Inventory/InventoryModel.cs), nên không mất nguyên liệu khi thiếu chỗ.
+- Bấm giường hoặc **Ngủ qua đêm → Đi ngủ** để sang 06:00 ngày kế tiếp và trở lại cửa. Cây trồng và tự lưu dùng đúng sự kiện đổi ngày của [TimeManager](../Assets/Scripts/Time/TimeManager.cs). **Esc** lùi một bước, ở trang chính sẽ ra ngoài mà không đổi ngày.
+- Chỉnh trang nhà trong [HomeInterior.uxml](../Assets/UI/HomeInterior.uxml) và [HomeInterior.uss](../Assets/UI/HomeInterior.uss). [HomeView](../Assets/Scripts/UI/HomeView.cs) quản lý các trang, [CraftingView](../Assets/Scripts/UI/CraftingView.cs) cập nhật công thức, [PlayerMenus](../Assets/Scripts/UI/PlayerMenus.cs) chặn điều khiển ngoài trời. Kiểm tra qua **Tools → Living Farm → Validate Crafting**.
+
 ## Tầm tương tác và bản lưu
 
 - [InteractionConfig](../Assets/Data/InteractionConfig.asset) chỉnh bán kính (mặc định 3 đơn vị thế giới), thời gian thao tác và sát thương rìu, cuốc chim, búa. Khoảng cách tính từ chân nhân vật đến **điểm chuột trên mặt phẳng bản đồ**, không làm tròn sang tâm ô. Khung xanh báo trong tầm, đỏ báo ngoài tầm; loại công cụ và trạng thái mục tiêu vẫn quyết định có thể thao tác hay không. Tầm với được kiểm tra lại tại khung hình tác động. [MovementConfig](../Assets/Data/MovementConfig.asset) chỉnh tốc độ và hệ số chạy nhanh.
@@ -54,7 +63,17 @@ Chỉ có một [InventoryCatalog](../Assets/Resources/InventoryCatalog.asset) t
 | [npc_2](../Assets/Prefabs/npc_2.prefab) | [Shop_npc_2](../Assets/Data/Trade/Shop_npc_2.asset) | [Npc2](../Assets/Data/Journal/Npc2.asset) | Hạt lúa mì, cà rốt, khoai tây, cà chua, bắp |
 | [npc_4](../Assets/Prefabs/npc_4.prefab) | [Shop_npc_4](../Assets/Data/Trade/Shop_npc_4.asset) | [Npc4](../Assets/Data/Journal/Npc4.asset) | Phân bón, ván gỗ, sợi cỏ, đá |
 
-**Dâu tây và bí ngô** vẫn có dữ liệu cây trồng, nhưng hạt không có trong shop hay túi ban đầu. Không có nhiệm vụ hoặc vùng bản đồ nào cấp hai loại hạt này.
+**Lịch NPC:** [NpcSchedule](../Assets/Scripts/NPC/NpcSchedule.cs) trên 6 prefab NPC ẩn dân làng lúc 20:00, đóng quầy đang mở và hiển thị lại lúc 06:00. [NPCWander](../Assets/Scripts/NPC/NPCWander.cs) tiếp tục cho NPC đi lại quanh tâm ban đầu. Vật nuôi không có lịch này.
+
+**Phá bụi:** ở Start_Base, cầm bất kỳ công cụ nào, nhấp trái hoặc phải trong tầm và giữ nguyên công cụ đến lúc chạm bụi. Không thể phá bằng hạt, phân bón, vật phẩm khác hay tay không. [PlayerInteraction](../Assets/Scripts/Interaction/PlayerInteraction.cs) và [BushHandler](../Assets/Scripts/World/Bushes/BushHandler.cs) kiểm tra thao tác. [BushController](../Assets/Scripts/World/Bushes/BushController.cs) lưu trạng thái đã phá, không rơi hạt lần nữa khi tải lại.
+
+| [Prefab](../Assets/Prefabs/Bush/) | [BushData](../Assets/Scripts/World/Bushes/BushData.cs) | Kết quả mặc định |
+|---|---|---|
+| Bush_1, Bush_2 | [Bush_Field](../Assets/Data/Bush/Bush_Field.asset) | 1 hạt lúa mì hoặc bắp |
+| Bush_3, Bush_4 | [Bush_Rare](../Assets/Data/Bush/Bush_Rare.asset) | 1 hạt dâu tây hoặc bí ngô, không bán tại quầy |
+| Bush_5, Bush_6 | [Bush_NoSeeds](../Assets/Data/Bush/Bush_NoSeeds.asset) | Không rơi hạt |
+
+Chỉnh **Drop Chance** từ 0 đến 1 cho xác suất rơi hạt. Nếu rơi, chọn ngẫu nhiên một phần tử trong **Seeds**. Kiểm tra qua **Tools → Living Farm → Validate Bushes** và **Validate Trade**.
 
 ## 3. Chỉnh sổ và vùng khám phá
 
@@ -85,9 +104,9 @@ Mở **Window → UI Toolkit → UI Builder**, chọn tài liệu trong [Assets/
 
 ## 5. Luồng code và kiểm thử
 
-- [NpcVendor](../Assets/Scripts/Trade/NpcVendor.cs) nhận IInteractable từ [PlayerInteraction](../Assets/Scripts/Player/PlayerInteraction.cs). [PlayerTrade](../Assets/Scripts/Trade/PlayerTrade.cs) mở phiên, tạm dừng NPC, phát tương tác và VendorChanged. [TradeService](../Assets/Scripts/Trade/TradeService.cs) dùng hai strategy mua/bán. Giao dịch kiểm tra lại giá, số lượng, số dư, con trỏ, sức chứa và quyền bán trước khi chuyển nguyên lô. Bán ưu tiên từ cuối túi để hạn chế xáo trộn thanh nhanh.
+- [NpcVendor](../Assets/Scripts/Trade/NpcVendor.cs) nhận IInteractable từ [PlayerInteraction](../Assets/Scripts/Interaction/PlayerInteraction.cs). [PlayerTrade](../Assets/Scripts/Trade/PlayerTrade.cs) mở phiên, tạm dừng NPC, phát tương tác và VendorChanged. [TradeService](../Assets/Scripts/Trade/TradeService.cs) dùng hai strategy mua/bán. Giao dịch kiểm tra lại giá, số lượng, số dư, con trỏ, sức chứa và quyền bán trước khi chuyển nguyên lô. Bán ưu tiên từ cuối túi để hạn chế xáo trộn thanh nhanh.
 - [PlayerWallet](../Assets/Scripts/Trade/PlayerWallet.cs) là nguồn số dư duy nhất. Dùng CanAfford, TrySpend, TryCredit; không ghi lại WalletConfig. [InventoryModel](../Assets/Scripts/Inventory/InventoryModel.cs) và ví phát Changed khi số liệu đã nhất quán.
-- [PlayerJournal](../Assets/Scripts/Journal/PlayerJournal.cs) nhận [JournalEvents](../Assets/Scripts/Journal/JournalEvents.cs) của từng người chơi. Các handler trong [InteractionControllers](../Assets/Scripts/InteractionControllers/) phát sự kiện tại thời điểm công cụ thực sự tác động. Mỗi asset nhiệm vụ chỉ chứa dữ liệu và phương thức Matches, không chứa tiến độ.
+- [PlayerJournal](../Assets/Scripts/Journal/PlayerJournal.cs) nhận [JournalEvents](../Assets/Scripts/Journal/JournalEvents.cs) của từng người chơi. Các handler trong [Farming](../Assets/Scripts/Farming/) phát sự kiện tại thời điểm công cụ thực sự tác động. Mỗi asset nhiệm vụ chỉ chứa dữ liệu và phương thức Matches, không chứa tiến độ.
 - [PlayerMenus](../Assets/Scripts/UI/PlayerMenus.cs) điều phối input và ba presenter trong [UI](../Assets/Scripts/UI/). Đóng menu không chuyển cú nhấp xuống thế giới trong cùng frame.
 - Ngoài Play Mode, chạy **Tools → Living Farm → Validate Save** để kiểm tra giao diện, lưu/tải và phục hồi khi tệp hỏng trong thư mục tạm. Chạy thêm **Validate Trade**, **Validate Journal**, **Validate Inventory**, **Validate Farming** và **Validate Phase 0** để kiểm tra hồi quy.
 - Kiểm tra tay: bán gỗ ở Bếp làng, mua hạt và phân, cuốc → gieo → tưới → bón. Mở sổ xem tiến độ. Trong Play Mode, dùng menu **Sang ngày mới (Play Mode)** trên Time Manager và tưới giữa các ngày để thử thu hoạch. Mở sổ trước lúc công cụ chạm đất để kiểm tra hành động bị hủy không tăng tiến độ.

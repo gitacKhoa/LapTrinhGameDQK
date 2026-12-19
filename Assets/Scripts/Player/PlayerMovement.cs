@@ -22,7 +22,7 @@ public sealed class PlayerMovement : MonoBehaviour
     private void FixedUpdate()
     {
         body.linearVelocity = input.isActiveAndEnabled && input.IsMoving
-            ? input.MoveInput * config.Speed(input.IsSprinting)
+            ? input.MoveInput * (input.IsExhausted ? config.ExhaustedSpeed : config.Speed(input.IsSprinting))
             : Vector2.zero;
     }
 

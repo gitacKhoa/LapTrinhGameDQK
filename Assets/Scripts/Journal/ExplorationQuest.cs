@@ -3,6 +3,7 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Living Farm/Journal/Exploration Quest")]
 public sealed class ExplorationQuest : JournalQuest
 {
+    public override JournalLine Line => JournalLine.Exploration;
     public JournalTarget target;
 
     public override bool Matches(in JournalEvent signal) =>

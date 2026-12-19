@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d1e9227369d42f1aaaf0d935eef14f2, type: 3}
+  m_Name: CaptureAnimal
+  m_EditorClassIdentifier: Assembly-CSharp::HusbandryQuest
+  saveId: capture_animal
+  category: "Chăn nuôi"
+  title: "Đón bạn về chuồng"
+  description: "Cháu mang theo lúa mì, đến gần một con vật rồi nhấn chuột phải. Mỗi con cần từ 1 đến 3 lúa mì. Tiệm chăn nuôi cũng có bán nếu vườn chưa kịp chín."
+  objective: "Bắt một con vật đưa về chuồng đã sửa."
+  requiredCount: 1
+  action: 1

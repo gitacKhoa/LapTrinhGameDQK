@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
+using UnityEngine.Video;
 
 // UIDocument được gán trong prefab. UXML sở hữu toàn bộ cây giao diện, kể cả các ô lặp lại.
 [DisallowMultipleComponent, DefaultExecutionOrder(-60)]
@@ -15,21 +16,30 @@ public sealed class PlayerMenus : MonoBehaviour
     [SerializeField] private PlayerAnimationController animations;
     [SerializeField] private MenuText copy;
     [SerializeField] private Key journalKey;
+    [SerializeField] private Key backKey = Key.Escape;
+    [SerializeField] private Key previousPageKey = Key.LeftArrow;
+    [SerializeField] private Key nextPageKey = Key.RightArrow;
     [SerializeField] private GameSession session;
+    [SerializeField] private VideoClip openingCredits;
+    [SerializeField, Min(0.1f)] private float firstFrameTimeoutSeconds = 10f;
     [SerializeField] private PlayerHome home;
 
     private VisualElement hud, alert, screen;
     private Label coins;
     private Button openBook, pause;
     private TradeView shop;
+    private PlayerHusbandry husbandry;
+    private HusbandryView penView;
     private JournalView book;
     private SessionView sessionView;
+    private PlayerData vitals;
+    private VitalsView vitalsView;
     private int closedFrame = -1;
 
     // Giữ cả frame đóng UI: cú nhấp / Enter / Escape này không được gửi xuống thế giới.
     public bool BlocksGameplay => isActiveAndEnabled &&
         (home.IsOpen || trade.IsOpen || book?.IsOpen == true || sessionView?.IsOpen == true ||
-         closedFrame == Time.frameCount);
+         penView?.IsOpen == true || closedFrame == Time.frameCount);
 
     public bool BlocksPointer(Vector2 position)
     {
@@ -48,11 +58,25 @@ public sealed class PlayerMenus : MonoBehaviour
         alert = hud.Q("journal-alert");
         openBook = hud.Q<Button>("journal-open");
         pause = hud.Q<Button>("pause-open");
+        pause.tooltip = $"Tạm dừng ({backKey})";
+        hud.Q<Label>("fatigue-message").text = $"Sắp kiệt sức! Ăn/uống ({inventory.FoodKeyLabel}) hoặc về nhà ngủ.";
         hud.Q<Label>("book-key").text = journalKey.ToString();
         hud.Q<Label>("book-name").text = journal.Definition.title;
         shop = new TradeView(root.Q("trade-screen"), trade, inventory.Model, wallet, copy);
-        book = new JournalView(root.Q("journal-screen"), journal, copy, CloseBook);
-        sessionView = new SessionView(root.Q("session-screen"), session, Resume);
+        husbandry = GetComponent<PlayerHusbandry>();
+        penView = new HusbandryView(root.Q("husbandry-screen"), husbandry);
+        husbandry.Changed += HusbandryChanged;
+        penView.Refresh();
+        TryGetComponent<PlayerAudio>(out var sounds);
+        book = new JournalView(root.Q("journal-screen"), journal, copy, CloseBook,
+            sounds != null ? sounds.TurnPage : null);
+        sessionView = new SessionView(root.Q("session-screen"), session, openingCredits, firstFrameTimeoutSeconds, Resume);
+        vitals = GetComponent<PlayerData>();
+        vitalsView = new VitalsView(screen);
+        vitals.HealthChanged += vitalsView.ShowHealth;
+        vitals.StaminaChanged += StaminaChanged;
+        vitalsView.ShowHealth(vitals.CurrentHealth, vitals.MaxHealth);
+        StaminaChanged(vitals.CurrentStamina, vitals.MaxStamina);
         if (!session.Started) sessionView.Open();
         session.Notice += inventory.Notify;
         pause.clicked += Pause;
@@ -73,37 +97,52 @@ public sealed class PlayerMenus : MonoBehaviour
         inventory.Model.Changed -= shop.Refresh;
         inventory.VisibilityChanged -= RefreshOverlays;
         home.VisibilityChanged -= HomeChanged;
+        husbandry.Changed -= HusbandryChanged;
+        husbandry.Close();
+        penView.Dispose();
         wallet.Changed -= BalanceChanged;
         journal.Changed -= JournalChanged;
         trade.VendorChanged -= VendorChanged;
         openBook.clicked -= ToggleBook;
         pause.clicked -= Pause;
         session.Notice -= inventory.Notify;
+        vitals.HealthChanged -= vitalsView.ShowHealth;
+        vitals.StaminaChanged -= StaminaChanged;
         trade.Close();
         shop.Dispose();
         book.Dispose();
         sessionView.Dispose();
         RefreshOverlays();
         shop = null;
+        penView = null;
         book = null;
         sessionView = null;
+        vitalsView = null;
     }
 
     private void Update()
     {
         var keys = Keyboard.current;
         if (keys == null || inventory.IsOpen) return;
+        bool back = backKey != Key.None && keys[backKey].wasPressedThisFrame;
+        if (penView.IsOpen)
+        {
+            if (back) husbandry.Close();
+            return;
+        }
         if (home.IsOpen)
         {
-            if (keys.escapeKey.wasPressedThisFrame) home.Back();
+            if (back) home.Back();
             return;
         }
         if (sessionView.IsOpen)
         {
-            if (keys.escapeKey.wasPressedThisFrame) sessionView.Back();
+            if (back) sessionView.Back();
             return;
         }
-        if (keys.escapeKey.wasPressedThisFrame)
+        // Không mở sổ hay trình đơn tạm dừng cho tới khi nhân vật ngủ lại.
+        if (vitals.IsExhausted) return;
+        if (back)
         {
             if (trade.IsOpen) trade.Close();
             else if (book.IsOpen) CloseBook();
@@ -112,14 +151,14 @@ public sealed class PlayerMenus : MonoBehaviour
         else if (journalKey != Key.None && keys[journalKey].wasPressedThisFrame) ToggleBook();
         else if (book.IsOpen)
         {
-            if (keys.leftArrowKey.wasPressedThisFrame) book.Turn(-1);
-            if (keys.rightArrowKey.wasPressedThisFrame) book.Turn(1);
+            if (previousPageKey != Key.None && keys[previousPageKey].wasPressedThisFrame) book.Turn(-1);
+            if (nextPageKey != Key.None && keys[nextPageKey].wasPressedThisFrame) book.Turn(1);
         }
     }
 
     private void Pause()
     {
-        if (inventory.IsOpen || BlocksGameplay) return;
+        if (inventory.IsOpen || vitals.IsExhausted || BlocksGameplay) return;
         animations.CancelPendingImpact();
         sessionView.Open();
         RefreshOverlays();
@@ -143,7 +182,7 @@ public sealed class PlayerMenus : MonoBehaviour
     private void ToggleBook()
     {
         if (book.IsOpen) { CloseBook(); return; }
-        if (inventory.IsOpen || BlocksGameplay) return;
+        if (vitals.IsExhausted || inventory.IsOpen || BlocksGameplay) return;
         animations.CancelPendingImpact();
         alert.AddToClassList("is-hidden");
         book.Open();
@@ -163,11 +202,25 @@ public sealed class PlayerMenus : MonoBehaviour
         RefreshOverlays();
     }
 
+    private void HusbandryChanged()
+    {
+        if (!husbandry.IsOpen) closedFrame = Time.frameCount;
+        penView.Refresh();
+        RefreshOverlays();
+    }
+
     private void RefreshOverlays()
     {
-        bool modal = home.IsOpen || book.IsOpen || shop.IsOpen || sessionView.IsOpen;
+        bool modal = home.IsOpen || book.IsOpen || shop.IsOpen || penView.IsOpen || sessionView.IsOpen;
         screen.EnableInClassList("has-modal", modal);
         hud.EnableInClassList("is-hidden", modal || inventory.IsOpen);
+    }
+
+    private void StaminaChanged(float current, float max)
+    {
+        vitalsView.ShowStamina(vitals);
+        openBook.SetEnabled(!vitals.IsExhausted);
+        screen.EnableInClassList("exhausted", vitals.IsExhausted);
     }
 
     private void BalanceChanged()

@@ -23,6 +23,7 @@
                     <ui:VisualElement class="row tabs">
                         <ui:Button name="buy" text="Mua" class="farm-button tab" />
                         <ui:Button name="sell" text="Bán" class="farm-button tab" />
+                        <ui:Button name="repair-tab" text="Tân trang chuồng" class="farm-button tab is-hidden" />
                     </ui:VisualElement>
                     <ui:VisualElement name="offers" class="offers">
                         <ui:Instance template="Offer" name="offer-a" />
@@ -35,8 +36,13 @@
                         <ui:Label name="item-page" class="page-count" />
                         <ui:Button name="items-next" class="farm-button square next" />
                     </ui:VisualElement>
+                    <ui:VisualElement name="repair-guide" class="is-hidden" style="flex-grow: 1; justify-content: center; align-items: center;">
+                        <ui:VisualElement style="width: 168px; height: 168px; background-image: url('../Art/Buildings/bld_cowbarn.png');" />
+                        <ui:Label text="Chuồng của ông" class="product-name" />
+                        <ui:Label text="Sửa lại hàng rào cạnh nhà để đón vật nuôi về. Mang theo thức ăn phù hợp với từng loài." class="wrap quiet description" style="margin-top: 14px;" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="order">
+                <ui:VisualElement name="item-order" class="order">
                     <ui:VisualElement class="product-frame">
                         <ui:VisualElement name="item-icon" class="product-art" />
                     </ui:VisualElement>
@@ -63,6 +69,19 @@
                     </ui:VisualElement>
                     <ui:Button name="confirm" class="farm-button green confirm" />
                     <ui:Label name="status" class="status" />
+                </ui:VisualElement>
+                <ui:VisualElement name="repair-order" class="order is-hidden">
+                    <ui:Label text="Tân trang chuồng" class="product-name" />
+                    <ui:Label text="Chỉ trả tiền một lần. Sau đó, đến gần chuồng và chọn từng loài để thu sản phẩm khi đến kỳ." class="wrap quiet description" />
+                    <ui:VisualElement class="row spread">
+                        <ui:Label text="Chi phí" />
+                        <ui:VisualElement class="row">
+                            <ui:Label name="repair-price" class="strong" />
+                            <ui:VisualElement class="coin" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Button name="repair-confirm" text="Xác nhận tân trang" class="farm-button green confirm" />
+                    <ui:Label name="repair-status" class="status" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

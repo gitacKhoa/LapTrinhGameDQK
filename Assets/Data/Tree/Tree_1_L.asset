@@ -13,6 +13,12 @@ MonoBehaviour:
   m_Name: Tree_1_L
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
   treeName: Large Oak Tree
-  maxHealth: 5
-  footprintSize: {x: 3, y: 3}
-  growthSprites: []
+  maxHealth: 10
+  growthSprites:
+  - {fileID: -3706060085211094670, guid: f07d99b9a9265da4ab2e69f3996ad5c8, type: 3}
+  dropItem: {fileID: 11400000, guid: 075a5906033d75e40ab4a6ab306e0d4e, type: 2}
+  dropCount: 15
+  hitDuration: 0.22
+  hitAngle: 3
+  fallDuration: 0.38
+  fallAngle: -85

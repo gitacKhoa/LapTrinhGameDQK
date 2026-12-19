@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d07beee7ae114be19a03bfa46b808b78, type: 3}
+  m_Name: FarmSounds
+  m_EditorClassIdentifier: Assembly-CSharp::FarmSounds
+  till:
+    clip: {fileID: 8300000, guid: 5378b305e80af4844b87c5a1b020f7aa, type: 3}
+    volume: 0.6
+  sow:
+    clip: {fileID: 8300000, guid: 7d186c4941f2dac4fb2a0f1e1d4632f3, type: 3}
+    volume: 0.68
+  water:
+    clip: {fileID: 8300000, guid: bce425110a7507f46a192df6a73030ad, type: 3}
+    volume: 0.63
+  fertilize:
+    clip: {fileID: 8300000, guid: cfdce79fd1377c248883aa9352c6747e, type: 3}
+    volume: 0.67
+  harvest:
+    clip: {fileID: 8300000, guid: e99d90261cc0d24459c472649e8a16f3, type: 3}
+    volume: 0.68
+  swing:
+    clip: {fileID: 8300000, guid: 60e732471a109b140bed258b2a692862, type: 3}
+    volume: 0.32
+  chop:
+    clip: {fileID: 8300000, guid: ff8c76b1e671ec441bcf949802c583c6, type: 3}
+    volume: 0.65
+  treeFall:
+    clip: {fileID: 8300000, guid: 4aa0cf9cc7914e048a9cab3846d3b265, type: 3}
+    volume: 0.78
+  mine:
+    clip: {fileID: 8300000, guid: 24f3f76f4a3e82b4fa7009c5348e16f3, type: 3}
+    volume: 0.76
+  rockBreak:
+    clip: {fileID: 8300000, guid: fb014433b95bd3f4386a8bd2531028f7, type: 3}
+    volume: 0.72
+  hammer:
+    clip: {fileID: 8300000, guid: cfd4fa8b33b99194a8d291d2151071fd, type: 3}
+    volume: 0.62
+  bushBreak:
+    clip: {fileID: 8300000, guid: bba09d6b31d140440900931e164336d4, type: 3}
+    volume: 0.63
+  pickup:
+    clip: {fileID: 8300000, guid: 4a4320e6a8b8dbf429c901af4783ec41, type: 3}
+    volume: 0.48
+  barnRestored:
+    clip: {fileID: 8300000, guid: db0d21751d3eac34ba2362bb84a0c86c, type: 3}
+    volume: 0.54
+  craft:
+    clip: {fileID: 8300000, guid: 7facd8003227d5c448e6d7ec15ab72f1, type: 3}
+    volume: 0.62
+  eat:
+    clip: {fileID: 8300000, guid: 505ea9913eb56a046a953ae3d3b42309, type: 3}
+    volume: 0.62
+  sleep:
+    clip: {fileID: 8300000, guid: 5b9a5ed42a34fb942a06e663d4d6ff05, type: 3}
+    volume: 0.65
+  inventoryOpen:
+    clip: {fileID: 8300000, guid: 492070d8ec5d44e4ca9247550fd04330, type: 3}
+    volume: 0.5
+  journalTurn:
+    clip: {fileID: 8300000, guid: 358a3165d10ef674fbf85b15217937ca, type: 3}
+    volume: 0.75

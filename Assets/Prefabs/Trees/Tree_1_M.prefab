@@ -195,6 +195,7 @@ GameObject:
   - component: {fileID: -1679169291905000816}
   - component: {fileID: 5478250817717272272}
   - component: {fileID: 9090445588858455758}
+  - component: {fileID: 5472921031018543759}
   m_Layer: 3
   m_Name: Tree_1_M
   m_TagString: Untagged
@@ -257,8 +258,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f341760677ca9ee42b814edf45773eee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TreeController
-  data: {fileID: 0}
-  currentHealth: 0
+  data: {fileID: 11400000, guid: 614d1d1075a4475caf172024e2009b59, type: 2}
   growthStage: 0
 --- !u!114 &9090445588858455758
 MonoBehaviour:
@@ -271,7 +271,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4385e87ab9ec8634aa375bc29a1b402c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TreePlacementData
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectPlacementData
   width: 2
   height: 2
   visualOffset: {x: 0, y: 0, z: 0}
@@ -415,3 +415,16 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.5625, y: 0.76155806}
   m_EdgeRadius: 0
+--- !u!114 &5472921031018543759
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2998542347071177177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f634d903ae07b74e8c6fc0dc67a7ec6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::TreeVisual
+  trunk: {fileID: 2711879558293403960}

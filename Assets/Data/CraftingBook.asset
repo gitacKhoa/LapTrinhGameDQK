@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: CraftingBook
   m_EditorClassIdentifier: Assembly-CSharp::CraftingBook
   recipes:
-  - ingredients:
+  - staminaCost: 2
+    ingredients:
     - item: {fileID: 11400000, guid: 075a5906033d75e40ab4a6ab306e0d4e, type: 2}
       count: 2
     output:
       item: {fileID: 11400000, guid: 24d60cafd6907954488b671a7b93a4e8, type: 2}
       count: 1
-  - ingredients:
+  - staminaCost: 2
+    ingredients:
     - item: {fileID: 11400000, guid: 6a9177ae560425645bd7f15b69025423, type: 2}
       count: 3
     output:
       item: {fileID: 11400000, guid: b9186c2721c9e8d4ea3df9f27c3a3ec3, type: 2}
       count: 1
-  - ingredients:
+  - staminaCost: 2
+    ingredients:
     - item: {fileID: 11400000, guid: 1138bbfa589c7514dbcb77e638b30593, type: 2}
       count: 2
     output:

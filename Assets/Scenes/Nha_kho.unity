@@ -55202,7 +55202,8 @@ MonoBehaviour:
   grid: {fileID: 1490403174}
   groundTilemap: {fileID: 667832442}
   tilledTile: {fileID: 11400000, guid: 4fcc328e27e986044a49b96e4e8975de, type: 2}
-  dryDaysUntilRemoval: 2
+  dryDaysUntilWilt: 2
+  dryDaysUntilRemoval: 3
   blockingLayers:
     serializedVersion: 2
     m_Bits: 9

@@ -32,6 +32,8 @@
 .workbench:hover { -unity-background-image-tint-color: #ffdc94; }
 .home-page { width: 488px; height: 560px; margin-left: 16px; padding: 24px 34px 30px 34px; }
 .home-header { margin-bottom: 10px; -unity-font-style: bold; font-size: 23px; }
+#home-stamina { -unity-text-align: middle-center; margin-top: 5px; font-size: 19px; }
+#home-stamina.tired { color: #a33d20; }
 .home-calendar, .home-clock, .moon-icon { width: 36px; height: 36px; margin-right: 9px; }
 .home-calendar { background-image: url("../Art/UI/Icons/icon_calendar.png"); }
 .home-clock { background-image: url("../Art/UI/Icons/icon_clock.png"); }

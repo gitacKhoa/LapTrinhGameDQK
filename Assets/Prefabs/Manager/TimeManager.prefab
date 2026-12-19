@@ -45,6 +45,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Core.TimeManager
   realSecondsPerGameMinute: 10
+  wakeHour: 6
+  dayEndHour: 0
   startDay: 1
   startHour: 6
   startMinute: 0

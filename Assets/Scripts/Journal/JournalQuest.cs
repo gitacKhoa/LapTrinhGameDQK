@@ -1,5 +1,7 @@
 using UnityEngine;
 
+public enum JournalLine { Farming, Interaction, Exploration, Husbandry }
+
 // Mỗi trang là một Strategy chỉ đọc. Không lưu tiến độ hay đăng ký sự kiện trong ScriptableObject.
 public abstract class JournalQuest : ScriptableObject
 {
@@ -11,5 +13,7 @@ public abstract class JournalQuest : ScriptableObject
     public string objective;
     [Min(1)] public int requiredCount;
 
+    // Nhãn category có thể đổi trong Inspector mà không đổi tuyến hoặc điều kiện mở.
+    public abstract JournalLine Line { get; }
     public abstract bool Matches(in JournalEvent signal);
 }

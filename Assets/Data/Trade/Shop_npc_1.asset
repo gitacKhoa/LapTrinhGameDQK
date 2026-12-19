@@ -24,6 +24,9 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 77d8a9f169adc8a4e96ca9e424ef1d5c, type: 2}
     direction: 0
     priceOverride: 180
+  - item: {fileID: 11400000, guid: e977764b90948164ca86c61869fa8534, type: 2}
+    direction: 0
+    priceOverride: 60
   - item: {fileID: 11400000, guid: 6a9177ae560425645bd7f15b69025423, type: 2}
     direction: 1
     priceOverride: 0

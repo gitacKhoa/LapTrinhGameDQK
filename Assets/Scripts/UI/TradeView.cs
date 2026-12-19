@@ -11,6 +11,10 @@ internal sealed class TradeView : MenuView
     private readonly MenuText copy;
     private readonly Button buy, sell, back, next, minus, plus, confirm;
     private readonly Label balance, owned, quantity, total, feedback, pageNumber;
+    private readonly Button repairTab, repairConfirm;
+    private readonly Label repairPrice, repairStatus;
+    private readonly VisualElement offerList, pager, itemOrder, repairGuide, repairOrder;
+    private bool showingRepair;
     private readonly List<Button> rows = new();
     private readonly List<TradeOffer> offers = new();
     private int selected, count;
@@ -30,6 +34,15 @@ internal sealed class TradeView : MenuView
         total = root.Q<Label>("total");
         feedback = root.Q<Label>("status");
         pageNumber = root.Q<Label>("item-page");
+        offerList = root.Q("offers");
+        pager = root.Q("offer-pages");
+        itemOrder = root.Q("item-order");
+        repairGuide = root.Q("repair-guide");
+        repairOrder = root.Q("repair-order");
+        repairPrice = root.Q<Label>("repair-price");
+        repairStatus = root.Q<Label>("repair-status");
+        repairTab = Listen("repair-tab", ShowRepair);
+        repairConfirm = Listen("repair-confirm", ConfirmRepair);
         buy = Listen("buy", () => ChooseTab(TradeDirection.Buy));
         sell = Listen("sell", () => ChooseTab(TradeDirection.Sell));
         back = Listen("items-back", () => Choose(Start - rows.Count));
@@ -38,7 +51,7 @@ internal sealed class TradeView : MenuView
         plus = Listen("more", () => { if (count < int.MaxValue) count++; Refresh(); });
         confirm = Listen("confirm", Commit);
         Listen("shop-close", trade.Close);
-        foreach (var entry in root.Q("offers").Children())
+        foreach (var entry in offerList.Children())
         {
             int offset = rows.Count;
             rows.Add(Listen(entry.Q<Button>(), () => Choose(Start + offset)));
@@ -62,14 +75,62 @@ internal sealed class TradeView : MenuView
         }
         buy.SetEnabled(canBuy);
         sell.SetEnabled(canSell);
+        repairTab.EnableInClassList("is-hidden", trade.RepairService == null);
         ChooseTab(canBuy ? TradeDirection.Buy : TradeDirection.Sell);
+    }
+
+    private void SetRepairMode(bool show)
+    {
+        showingRepair = show;
+        repairTab.EnableInClassList("current", show);
+        buy.EnableInClassList("current", !show && direction == TradeDirection.Buy);
+        sell.EnableInClassList("current", !show && direction == TradeDirection.Sell);
+        itemOrder.EnableInClassList("is-hidden", show);
+        offerList.EnableInClassList("is-hidden", show);
+        repairGuide.EnableInClassList("is-hidden", !show);
+        repairOrder.EnableInClassList("is-hidden", !show);
+    }
+
+    private void ShowRepair()
+    {
+        if (!IsOpen || trade.RepairService == null) return;
+        SetRepairMode(true);
+        pager.AddToClassList("is-hidden");
+        Refresh();
+    }
+
+    private void ConfirmRepair()
+    {
+        if (!IsOpen || !showingRepair) return;
+        bool success = trade.TryRepairPen();
+        Refresh();
+        if (!success && repairConfirm.enabledSelf) repairStatus.text = "Không thể tân trang lúc này.";
+    }
+
+    private void RefreshRepair()
+    {
+        var service = trade.RepairService;
+        if (service == null)
+        {
+            repairConfirm.SetEnabled(false);
+            repairStatus.text = "Không tìm thấy chuồng.";
+            return;
+        }
+        int price = service.RepairPrice;
+        bool repaired = service.IsRepaired;
+        repairPrice.text = price.ToString();
+        repairConfirm.SetEnabled(!repaired && wallet.CanAfford(price));
+        repairConfirm.text = repaired ? "Đã tân trang" : "Xác nhận tân trang";
+        repairStatus.EnableInClassList("success", repaired);
+        repairStatus.text = repaired ? "Chuồng đã sẵn sàng đón vật nuôi!" :
+            wallet.CanAfford(price) ? $"Sau khi trả còn {wallet.Balance - price} vàng." :
+            $"Còn thiếu {price - wallet.Balance} vàng.";
     }
 
     private void ChooseTab(TradeDirection tab)
     {
         direction = tab;
-        buy.EnableInClassList("current", tab == TradeDirection.Buy);
-        sell.EnableInClassList("current", tab == TradeDirection.Sell);
+        SetRepairMode(false);
         offers.Clear();
         foreach (var offer in trade.Vendor.Shop.offers)
             if (offer?.item != null && offer.direction == tab) offers.Add(offer);
@@ -94,7 +155,7 @@ internal sealed class TradeView : MenuView
         }
 
         int pages = (offers.Count + rows.Count - 1) / rows.Count;
-        Root.Q("offer-pages").EnableInClassList("is-hidden", pages <= 1);
+        pager.EnableInClassList("is-hidden", pages <= 1);
         pageNumber.text = $"{Start / rows.Count + 1} / {pages}";
         back.SetEnabled(Start > 0);
         next.SetEnabled(Start + rows.Count < offers.Count);
@@ -109,9 +170,10 @@ internal sealed class TradeView : MenuView
     public void Refresh()
     {
         if (!IsOpen || !trade.IsOpen) return;
+        balance.text = wallet.Balance.ToString();
+        if (showingRepair) { RefreshRepair(); return; }
         var offer = offers.Count == 0 ? null : offers[selected];
         var result = trade.Evaluate(offer, count);
-        balance.text = wallet.Balance.ToString();
         owned.text = offer == null ? "" : inventory.CountOf(offer.item).ToString();
         quantity.text = count.ToString();
         total.text = offer == null ? "" : ((long)offer.UnitPrice * count).ToString();
@@ -124,7 +186,7 @@ internal sealed class TradeView : MenuView
 
     private void Commit()
     {
-        if (!IsOpen || offers.Count == 0) return;
+        if (!IsOpen || showingRepair || offers.Count == 0) return;
         var result = trade.Execute(offers[selected], count);
         Refresh();
         feedback.EnableInClassList("success", result == TradeResult.Success);

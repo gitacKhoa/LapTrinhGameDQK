@@ -21,5 +21,7 @@ public sealed class ShopDefinition : ScriptableObject
 {
     public string displayName;
     [TextArea] public string greeting;
+    [SerializeField] private bool offersPenRepair;
+    public bool OffersPenRepair => offersPenRepair;
     public TradeOffer[] offers = Array.Empty<TradeOffer>();
 }

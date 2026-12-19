@@ -6,7 +6,7 @@
 }
 .farm-root .is-hidden { display: none; }
 .has-modal #inventory-root { display: none; }
-.row, .account-hud, .balance, .book { flex-direction: row; align-items: center; }
+.row, .balance, .book { flex-direction: row; align-items: center; }
 .spread { justify-content: space-between; min-height: 43px; }
 .wrap { white-space: normal; }
 .quiet { color: #785339; font-size: 19px; }
@@ -52,7 +52,28 @@
 .farm-button.square.plus { background-image: url("../Art/UI/Icons/icon_plus.png"); }
 .coin { width: 30px; height: 30px; background-image: url("../Art/UI/Icons/icon_coin.png"); margin: 0 3px; }
 .scroll-icon { width: 38px; height: 38px; background-image: url("../Art/UI/Icons/icon_quest.png"); }
-.account-hud { position: absolute; top: 20px; left: 20px; }
+.account-hud { position: absolute; top: 20px; left: 20px; align-items: flex-start; }
+.vitals-plate, .fatigue-warning {
+    margin-top: 5px; padding: 0 16px 2px 12px; height: 52px;
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_hud_plate.png?fileID=21300000&guid=5894ecbf866768b44946c032e15bb635&type=3#ui_hud_plate");
+    color: #fff1cc; font-size: 18px; -unity-font-style: bold;
+}
+.vital-icon { width: 32px; height: 32px; margin-right: 3px; }
+.heart-icon { background-image: url("../Art/UI/Icons/icon_heart.png"); }
+.energy-icon { background-image: url("../Art/UI/Icons/icon_energy.png"); margin-left: 12px; }
+.vital-track {
+    width: 112px; height: 20px; padding: 4px;
+    background-image: url("project://database/Assets/Art/UI/Sprites/ui_bar_frame.png?fileID=21300000&guid=d4f7ec06c2265074a8024f76d8ae33fb&type=3#ui_bar_frame");
+}
+.vital-fill { height: 100%; }
+.health-fill { background-image: url("../Art/UI/Sprites/ui_bar_fill_red.png"); }
+.stamina-fill { background-image: url("../Art/UI/Sprites/ui_bar_fill_green.png"); }
+.stamina-fill.tired { background-image: url("../Art/UI/Sprites/ui_bar_fill_orange.png"); }
+.vital-value { min-width: 72px; margin-left: 6px; -unity-text-align: middle-center; }
+.fatigue-warning { color: #ffcc78; height: 46px; }
+.warning-icon { background-image: url("../Art/UI/Icons/icon_alert.png"); }
+#exhausted-message, .exhausted #fatigue-message, .exhausted #inventory-root { display: none; }
+.exhausted #exhausted-message { display: flex; color: #ffad93; }
 .balance {
     height: 58px; min-width: 152px; padding: 0 21px 2px 16px;
     justify-content: space-between;

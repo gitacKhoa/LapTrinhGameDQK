@@ -11,6 +11,32 @@ public sealed class InventoryCatalog : ScriptableObject
     public Sprite dropShadow;
 
     [System.Serializable]
+    internal sealed class WorldItemSettings
+    {
+        [Header("Nhặt vật phẩm")]
+        [SerializeField, Min(0.1f)] internal float pickupRadius = 1.2f;
+        [SerializeField, Min(0f)] internal float pickupDelay;
+        [SerializeField, Min(0f)] internal float checkInterval = 0.12f;
+
+        [Header("Chuyển động")]
+        [SerializeField, Min(0f)] internal float hoverHeight = 0.48f;
+        [SerializeField, Min(0f)] internal float hoverAmplitude = 0.07f;
+        [SerializeField, Min(0f), Tooltip("Tốc độ góc (radian/giây).")] internal float hoverSpeed = 3.5f;
+        [SerializeField, Min(0f)] internal float bounceDuration = 0.35f;
+        [SerializeField, Min(0f)] internal float bounceHeight = 0.4f;
+
+        [Header("Hiển thị")]
+        [SerializeField] internal string sortingLayer = "Entities";
+        [SerializeField] internal int shadowOrder = 2;
+        [SerializeField] internal int iconOrder = 3;
+        [SerializeField, Min(0.01f)] internal float shadowScale = 1f;
+        [SerializeField, Min(0.01f)] internal float iconScale = 1f;
+    }
+
+    [SerializeField] private WorldItemSettings worldItems = new();
+    internal WorldItemSettings WorldItems => worldItems;
+
+    [System.Serializable]
     private struct ToolBinding
     {
         public ItemData item;

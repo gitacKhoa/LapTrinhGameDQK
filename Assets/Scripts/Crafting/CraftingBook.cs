@@ -11,6 +11,8 @@ public struct CraftingAmount
 [Serializable]
 public sealed class CraftingRecipe
 {
+    [SerializeField, Min(0)] private int staminaCost = 2;
+    internal int StaminaCost => staminaCost;
     public CraftingAmount[] ingredients = Array.Empty<CraftingAmount>();
     public CraftingAmount output;
 }

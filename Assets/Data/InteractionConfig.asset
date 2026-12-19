@@ -17,3 +17,8 @@ MonoBehaviour:
   axeDamage: 1
   pickaxeDamage: 1
   hammerDamage: 1
+  hoeBushDamage: 1
+  wateringCanBushDamage: 1
+  cropStaminaCost: 1
+  hoeWaterStaminaCost: 2
+  chopMineStaminaCost: 3

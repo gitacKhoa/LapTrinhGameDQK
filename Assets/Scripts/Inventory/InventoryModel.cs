@@ -17,25 +17,72 @@ public readonly struct ItemStack
 
 public sealed class InventoryModel
 {
+    // Kích thước cố định của Inventory.uxml và định dạng PlayerSnapshot.
     public const int HotbarSize = 9;
     public const int Capacity = HotbarSize * 4;
+    public const int BackpackSize = Capacity - HotbarSize;
 
     private readonly ItemStack[] slots = new ItemStack[Capacity];
+    private readonly int configuredHotbar, configuredBackpack;
     private ItemStack cursor;
     private int origin;
+
+    public InventoryModel() : this(HotbarSize, BackpackSize) { }
+
+    public InventoryModel(int hotbarCount, int backpackCount)
+    {
+        HotbarCount = configuredHotbar = Math.Clamp(hotbarCount, 1, HotbarSize);
+        BackpackCount = configuredBackpack = Math.Clamp(backpackCount, 0, BackpackSize);
+    }
+
+    public int HotbarCount { get; private set; }
+    public int BackpackCount { get; private set; }
+    public int UsableCapacity => HotbarCount + BackpackCount;
+    private int BackpackEnd => HotbarSize + BackpackCount;
+    internal bool IsUsable(int index) =>
+        (uint)index < HotbarCount || (index >= HotbarSize && index < BackpackEnd);
 
     public event Action Changed;
     public ItemStack this[int index] => slots[index];
     public ItemStack Cursor => cursor;
 
-    // Nạp trực tiếp các ô đã kiểm tra, không gộp chồng hay lấp khoảng trống như Add.
-    internal void RestoreSlots(ItemStack[] restored)
+    // Không dồn ô trong bản lưu cũ: mở đủ chỗ cho cả vật phẩm và ô đang chọn.
+    internal void RestoreSlots(ItemStack[] restored, int selected)
     {
+        HotbarCount = Math.Max(configuredHotbar, selected + 1);
+        BackpackCount = configuredBackpack;
+        for (int i = 0; i < restored.Length; i++)
+        {
+            if (restored[i].IsEmpty) continue;
+            if (i < HotbarSize) HotbarCount = Math.Max(HotbarCount, i + 1);
+            else BackpackCount = Math.Max(BackpackCount, i - HotbarSize + 1);
+        }
         restored.CopyTo(slots, 0);
         Changed?.Invoke();
     }
 
-    internal void CopySlotsFrom(InventoryModel source) => RestoreSlots(source.slots);
+    // Bản xem trước chế tạo phải có cùng giới hạn với túi thật, kể cả sau khi nạp game.
+    internal void CopySlotsFrom(InventoryModel source)
+    {
+        HotbarCount = source.HotbarCount;
+        BackpackCount = source.BackpackCount;
+        source.slots.CopyTo(slots, 0);
+        Changed?.Invoke();
+    }
+
+    internal int AddStartingStack(ItemData item, int count, bool backpackOnly)
+    {
+        int left = Add(item, count, backpackOnly);
+        if (left > 0 && backpackOnly) left = Add(item, left);
+        if (left == 0 || item == null) return left;
+
+        // Chỉ đồ khởi đầu được mở thêm ô, không tăng sức chứa khi nhặt hoặc mua.
+        int needed = 1 + (left - 1) / StackLimit(item);
+        int extra = Math.Min(needed, BackpackSize - BackpackCount);
+        BackpackCount += extra;
+        HotbarCount += Math.Min(needed - extra, HotbarSize - HotbarCount);
+        return Add(item, left);
+    }
 
     // Không tính chồng đang kéo: các giao dịch chỉ thao tác với ô thật trong túi.
     public long CountOf(ItemData item)
@@ -51,8 +98,10 @@ public sealed class InventoryModel
     {
         if (item == null || count <= 0 || !cursor.IsEmpty) return false;
         int limit = StackLimit(item);
-        foreach (var slot in slots)
+        for (int i = 0; i < BackpackEnd; i++)
         {
+            if (!IsUsable(i)) continue;
+            var slot = slots[i];
             if (!slot.IsEmpty && slot.Item != item) continue;
             count -= Math.Max(0, limit - slot.Count);
             if (count <= 0) return true;
@@ -84,7 +133,7 @@ public sealed class InventoryModel
     {
         if (item == null || count <= 0) return Math.Max(0, count);
         var incoming = new ItemStack(item, count);
-        Insert(ref incoming, backpackOnly ? HotbarSize : 0, Capacity);
+        Insert(ref incoming, backpackOnly ? HotbarSize : 0, BackpackEnd);
         if (incoming.Count != count) Changed?.Invoke();
         return incoming.Count;
     }
@@ -94,7 +143,7 @@ public sealed class InventoryModel
 
     private void Click(int index, bool split)
     {
-        if ((uint)index >= Capacity) return;
+        if (!IsUsable(index)) return;
         ref ItemStack slot = ref slots[index];
         if (cursor.IsEmpty)
         {
@@ -119,17 +168,17 @@ public sealed class InventoryModel
         if (cursor.IsEmpty) return true;
         int before = cursor.Count;
         Place(ref cursor, ref slots[origin], cursor.Count);
-        Insert(ref cursor, 0, Capacity);
+        Insert(ref cursor, 0, BackpackEnd);
         if (cursor.Count != before) Changed?.Invoke();
         return cursor.IsEmpty;
     }
 
     public void QuickMove(int index)
     {
-        if ((uint)index >= Capacity || !cursor.IsEmpty || slots[index].IsEmpty) return;
+        if (!IsUsable(index) || !cursor.IsEmpty || slots[index].IsEmpty) return;
         int before = slots[index].Count;
-        if (index < HotbarSize) Insert(ref slots[index], HotbarSize, Capacity);
-        else Insert(ref slots[index], 0, HotbarSize);
+        if (index < HotbarSize) Insert(ref slots[index], HotbarSize, BackpackEnd);
+        else Insert(ref slots[index], 0, HotbarCount);
         if (slots[index].Count != before) Changed?.Invoke();
     }
 
@@ -137,9 +186,9 @@ public sealed class InventoryModel
     {
         if (!cursor.IsEmpty) return;
         // Fold each stack into the already compacted prefix; the hotbar is pinned.
-        for (int i = HotbarSize + 1; i < Capacity; i++)
+        for (int i = HotbarSize + 1; i < BackpackEnd; i++)
             Insert(ref slots[i], HotbarSize, i);
-        Array.Sort(slots, HotbarSize, Capacity - HotbarSize, BackpackOrder);
+        Array.Sort(slots, HotbarSize, BackpackCount, BackpackOrder);
         Changed?.Invoke();
     }
 
@@ -155,7 +204,7 @@ public sealed class InventoryModel
     });
 
     public ItemStack Take(int index, int count) =>
-        (uint)index < Capacity ? TakeFrom(ref slots[index], count) : default;
+        IsUsable(index) ? TakeFrom(ref slots[index], count) : default;
 
     public ItemStack TakeCursor(int count) => TakeFrom(ref cursor, count);
 
@@ -178,13 +227,12 @@ public sealed class InventoryModel
     private void Insert(ref ItemStack source, int start, int end)
     {
         for (int i = start; i < end && !source.IsEmpty; i++)
-            if (!slots[i].IsEmpty) Place(ref source, ref slots[i], source.Count);
+            if (IsUsable(i) && !slots[i].IsEmpty) Place(ref source, ref slots[i], source.Count);
         for (int i = start; i < end && !source.IsEmpty; i++)
-            if (slots[i].IsEmpty) Place(ref source, ref slots[i], source.Count);
+            if (IsUsable(i) && slots[i].IsEmpty) Place(ref source, ref slots[i], source.Count);
     }
 
-    internal static int StackLimit(ItemData item) =>
-        item.category == ItemCategory.Tool ? 1 : Math.Max(1, item.maxStack);
+    internal static int StackLimit(ItemData item) => Math.Max(1, item.maxStack);
 
     private static bool Place(ref ItemStack source, ref ItemStack target, int count)
     {

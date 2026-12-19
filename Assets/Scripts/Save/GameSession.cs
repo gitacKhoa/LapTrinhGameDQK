@@ -7,6 +7,13 @@ using UnityEngine;
 [DisallowMultipleComponent, DefaultExecutionOrder(-70)]
 public sealed class GameSession : MonoBehaviour
 {
+    [SerializeField, Range(1, GameSnapshot.NameLimit)] private int profileNameLimit = GameSnapshot.NameLimit;
+    [SerializeField, Range(0f, 1f)] private float defaultVolume = 1f;
+    [SerializeField] private bool defaultAutoSave = true;
+
+    internal int ProfileNameLimit => profileNameLimit;
+    internal bool CanUseName(string value) => GameSnapshot.ValidName(value) && value.Length <= profileNameLimit;
+
     private PlayerInventory inventory;
     private PlayerWallet wallet;
     private PlayerJournal journal;
@@ -33,7 +40,7 @@ public sealed class GameSession : MonoBehaviour
         body = GetComponent<Rigidbody2D>();
         store = new GameSaveStore(Path.Combine(Application.persistentDataPath, "Saves",
             gameObject.scene.name + ".json"));
-        GameOptions.Apply();
+        GameOptions.Initialize(defaultVolume, defaultAutoSave);
     }
 
     private void Start()
@@ -63,7 +70,7 @@ public sealed class GameSession : MonoBehaviour
 
     public bool StartNew(string player, string farm)
     {
-        if (Started || !GameSnapshot.ValidName(player) || !GameSnapshot.ValidName(farm)) return false;
+        if (Started || !CanUseName(player) || !CanUseName(farm)) return false;
         PlayerName = player.Trim();
         FarmName = farm.Trim();
         if (Save()) return true;
@@ -75,7 +82,16 @@ public sealed class GameSession : MonoBehaviour
     {
         var catalog = InventoryCatalog.Instance;
         return data.ValidHeader(gameObject.scene.name, vitals.MaxHealth, vitals.MaxStamina) &&
-            data.player.IsValid(catalog, journal) && data.farm.IsValid(gameObject.scene, catalog);
+            data.player.IsValid(catalog, journal) && data.farm.IsValid(gameObject.scene, catalog, data.day);
+    }
+
+    // Chỉ điều chỉnh bản đọc trong bộ nhớ nếu Inspector đã giảm giới hạn kể từ lần lưu trước.
+    private bool ValidForLoad(GameSnapshot data)
+    {
+        if (!float.IsFinite(data.health) || !float.IsFinite(data.stamina)) return false;
+        data.health = Mathf.Min(data.health, vitals.MaxHealth);
+        data.stamina = Mathf.Min(data.stamina, vitals.MaxStamina);
+        return Valid(data);
     }
 
     public bool Save()
@@ -111,7 +127,7 @@ public sealed class GameSession : MonoBehaviour
     {
         fromBackup = false;
         if (Started || clock == null || !inventory.Model.Cursor.IsEmpty) return false;
-        var data = store.Read(Valid, out fromBackup);
+        var data = store.Read(ValidForLoad, out fromBackup);
         if (data == null) return false;
 
         var catalog = InventoryCatalog.Instance;

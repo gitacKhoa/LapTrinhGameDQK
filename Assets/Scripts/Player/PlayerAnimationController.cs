@@ -1,4 +1,4 @@
-﻿
+
 using System.Collections;
 using UnityEngine;
 
@@ -49,6 +49,10 @@ public class PlayerAnimationController : MonoBehaviour
 
     [SerializeField] private string animParameter = "Anim";
     [SerializeField] private string dirParameter = "Dir";
+    [SerializeField, Min(0f)] private float facingDeadZoneSquared = 0.001f;
+    [SerializeField, Range(0.1f, 1f)] private float exhaustedWalkPlayback = 0.45f;
+    private PlayerData vitals;
+    private float normalPlayback;
 
     private int animHash;
     private int dirHash;
@@ -58,7 +62,7 @@ public class PlayerAnimationController : MonoBehaviour
     // 4. RUNTIME DATA
     // ==========================================
 
-    private Dir facingDirection = Dir.Down;
+    [SerializeField] private Dir facingDirection = Dir.Down;
 
     private Vector2 currentMoveInput;
     private bool isCarrying;
@@ -110,6 +114,8 @@ public class PlayerAnimationController : MonoBehaviour
             return;
         }
 
+        vitals = GetComponentInParent<PlayerData>();
+        normalPlayback = animator.speed;
         animHash = Animator.StringToHash(animParameter);
         dirHash = Animator.StringToHash(dirParameter);
 
@@ -154,7 +160,7 @@ public class PlayerAnimationController : MonoBehaviour
 
     private Anim GetMovementAnimation()
     {
-        bool isMoving = currentMoveInput.sqrMagnitude > 0.001f;
+        bool isMoving = currentMoveInput != Vector2.zero;
 
         if (isCarrying)
         {
@@ -167,33 +173,6 @@ public class PlayerAnimationController : MonoBehaviour
             ? Anim.Walk
             : Anim.Idle;
     }
-
-
-    //// ==========================================
-    //// 8. FACING DIRECTION (LOẠI)
-    //// ==========================================
-
-    //private void UpdateFacingDirection(Vector2 move)
-    //{
-    //    if (move.sqrMagnitude <= 0.001f)
-    //        return;
-
-    //    // Choose the dominant movement axis.
-    //    // When diagonal values are equal, prioritize vertical.
-
-    //    if (Mathf.Abs(move.x) > Mathf.Abs(move.y))
-    //    {
-    //        facingDirection = move.x < 0
-    //            ? Dir.Left
-    //            : Dir.Right;
-    //    }
-    //    else
-    //    {
-    //        facingDirection = move.y < 0
-    //            ? Dir.Down
-    //            : Dir.Up;
-    //    }
-    //}
 
 
     // ==========================================
@@ -278,6 +257,10 @@ public class PlayerAnimationController : MonoBehaviour
         if (animator == null)
             return;
 
+        bool walking = animation == Anim.Walk || animation == Anim.CarryWalk;
+        float playback = walking && vitals != null && vitals.IsExhausted
+            ? normalPlayback * exhaustedWalkPlayback : normalPlayback;
+        if (animator.speed != playback) animator.speed = playback;
         animator.SetInteger(animHash, (int)animation);
         animator.SetFloat(dirHash, (float)facingDirection);
     }
@@ -285,7 +268,7 @@ public class PlayerAnimationController : MonoBehaviour
 
     public void SetFacingDirection(Vector2 direction)
     {
-        if (direction.sqrMagnitude <= 0.001f)
+        if (direction.sqrMagnitude <= facingDeadZoneSquared)
             return;
 
         if (Mathf.Abs(direction.x) > Mathf.Abs(direction.y))

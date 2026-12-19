@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32e00f10dae3f634891715e90babe997, type: 3}
+  m_Name: Animal_cow
+  m_EditorClassIdentifier: Assembly-CSharp::AnimalData
+  id: cow
+  displayName: "B\xF2"
+  product: {fileID: 11400000, guid: e977764b90948164ca86c61869fa8534, type: 2}
+  productIntervalDays: 1
+  feedItem: {fileID: 11400000, guid: 6a9177ae560425645bd7f15b69025423, type: 2}
+  wheatToCapture: 3
+  buyPrice: 0
+  portrait: {fileID: 1140788370, guid: aa86ea012819601409b1a3fad87e95e0, type: 3}
+  animator: {fileID: 9100000, guid: 97f87931c049966459c6f257458a4488, type: 2}

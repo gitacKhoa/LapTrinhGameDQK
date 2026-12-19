@@ -7,14 +7,16 @@ internal sealed class InventoryView
 {
     private readonly PlayerInventory owner;
     private readonly VisualElement root, hud, grid, hotbar, bag, close, sort, detailIcon, coin;
-    private readonly Label usage, title, description, price, capacity, notice;
-    private readonly string emptyTitle, emptyDescription;
+    private readonly Label usage, title, description, price, capacity, notice, help;
+    private readonly string emptyTitle, emptyDescription, helpTemplate, defaultHelp;
+    private string selectedCaption;
     private readonly SlotBinding[] slots = new SlotBinding[InventoryModel.Capacity];
     private readonly SlotBinding cursor;
     private float noticeUntil;
 
     public bool IsAttached => root.panel != null;
     public int HoveredSlot { get; private set; } = -1;
+    public int FocusedSlot => owner.IsOpen && HoveredSlot >= 0 ? HoveredSlot : owner.SelectedSlot;
     public bool OverToggle { get; private set; }
     public bool OverSort { get; private set; }
 
@@ -30,6 +32,14 @@ internal sealed class InventoryView
         sort = root.Q("inv-sort");
         usage = root.Q<Label>("inv-usage");
         notice = root.Q<Label>("inv-notice");
+        help = root.Q<Label>("inv-help");
+        var bagKey = bag.Q<Label>("inv-open-key");
+        bagKey.text = owner.ToggleKeyLabel;
+        bag.tooltip = $"{root.Q<Label>("inv-title").text}  [{owner.ToggleKeyLabel}]";
+        helpTemplate = help.text;
+        defaultHelp = helpTemplate.Replace("{move}", owner.QuickMoveLabel)
+            .Replace("{eat}", owner.FoodKeyLabel).Replace("{drop}", owner.DropKeyLabel)
+            .Replace("{stack}", owner.DropStackLabel).Replace("{close}", owner.CloseKeyLabel);
         detailIcon = root.Q("inv-detail-icon");
         title = root.Q<Label>("inv-item-name");
         description = root.Q<Label>("inv-description");
@@ -43,7 +53,7 @@ internal sealed class InventoryView
         {
             var slot = root.Q($"inv-slot-{i}");
             slots[i] = new SlotBinding(slot);
-            if (i < InventoryModel.HotbarSize) slot.Q<Label>("slot-number").text = (i + 1).ToString();
+            if (i < InventoryModel.HotbarSize) slot.Q<Label>("slot-number").text = owner.HotbarLabel(i);
         }
         cursor = new SlotBinding(root.Q("inv-cursor"));
         root.style.display = DisplayStyle.Flex;
@@ -55,6 +65,7 @@ internal sealed class InventoryView
         // The same document may be rebound after disabling only the inventory component.
         title.text = emptyTitle;
         description.text = emptyDescription;
+        help.text = helpTemplate;
         root.style.display = DisplayStyle.None;
     }
 
@@ -66,6 +77,7 @@ internal sealed class InventoryView
         bag.RemoveFromClassList("inv-hover");
         close.RemoveFromClassList("inv-hover");
         sort.RemoveFromClassList("inv-hover");
+        help.text = defaultHelp;
         Notify(null);
         Refresh();
     }
@@ -73,30 +85,40 @@ internal sealed class InventoryView
     public void Refresh()
     {
         int used = 0;
+        if (!owner.Model.IsUsable(HoveredSlot)) HoveredSlot = -1;
         for (int i = 0; i < slots.Length; i++)
         {
+            bool usable = owner.Model.IsUsable(i);
+            slots[i].Root.style.display = usable ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!usable) continue;
             var stack = owner.Model[i];
             if (!stack.IsEmpty) used++;
             slots[i].Draw(stack);
             slots[i].Root.EnableInClassList("inv-selected", i == owner.SelectedSlot);
             slots[i].Root.EnableInClassList("inv-hover", i == HoveredSlot);
         }
-        usage.text = $"{used} / {slots.Length} ô";
+        usage.text = $"{used} / {owner.Model.UsableCapacity} ô";
+        selectedCaption = ItemCaption(owner.SelectedStack.Item);
         cursor.Draw(owner.Model.Cursor);
         cursor.Root.EnableInClassList("inv-held", owner.IsOpen && !owner.Model.Cursor.IsEmpty);
         sort.EnableInClassList("inv-disabled", !owner.Model.Cursor.IsEmpty);
         UpdateDetails();
     }
 
+    private string ItemCaption(ItemData item) =>
+        item != null && item.edible && item.energyRestore > 0
+            ? $"{item.displayName}   [{owner.FoodKeyLabel}] Ăn/uống  +{item.energyRestore} thể lực"
+            : item?.displayName;
+
     private void UpdateDetails()
     {
         if (!owner.IsOpen) return;
         var focus = owner.Model.Cursor;
-        if (focus.IsEmpty) focus = HoveredSlot >= 0 ? owner.Model[HoveredSlot] : owner.SelectedStack;
+        if (focus.IsEmpty) focus = owner.Model[FocusedSlot];
         var item = focus.Item;
         detailIcon.style.backgroundImage = item == null
             ? new StyleBackground(StyleKeyword.Null) : new StyleBackground(item.icon);
-        title.text = item != null ? item.displayName : emptyTitle;
+        title.text = item != null ? ItemCaption(item) : emptyTitle;
         description.text = item != null ? item.description : emptyDescription;
         capacity.text = item != null ? $"{focus.Count} / {item.maxStack}" : "";
         bool sellable = item != null && item.sellPrice > 0;
@@ -133,10 +155,10 @@ internal sealed class InventoryView
         int next = -1;
         if (hotbar.worldBound.Contains(point) || (open && grid.worldBound.Contains(point)))
         {
-            int limit = open ? slots.Length : InventoryModel.HotbarSize;
+            int limit = open ? slots.Length : owner.Model.HotbarCount;
             for (int i = 0; i < limit; i++)
             {
-                if (!slots[i].Root.worldBound.Contains(point)) continue;
+                if (!owner.Model.IsUsable(i) || !slots[i].Root.worldBound.Contains(point)) continue;
                 next = i;
                 break;
             }
@@ -148,17 +170,26 @@ internal sealed class InventoryView
         UpdateDetails();
     }
 
+    public void NotifySelection() => Notify(selectedCaption);
+
+    public void NotifyFood(string message)
+    {
+        Notify(message);
+        if (owner.IsOpen) help.text = message;
+    }
+
     public void Notify(string message)
     {
         notice.text = message;
-        noticeUntil = Time.unscaledTime + 1.6f;
+        noticeUntil = Time.unscaledTime + owner.NoticeDuration;
     }
 
     public void UpdateNotice()
     {
-        if (!owner.IsOpen && Time.unscaledTime >= noticeUntil)
-            notice.text = OverToggle ? bag.tooltip : HoveredSlot >= 0
-                ? owner.Model[HoveredSlot].Item?.displayName : "";
+        if (Time.unscaledTime < noticeUntil) return;
+        if (owner.IsOpen) help.text = defaultHelp;
+        else notice.text = OverToggle ? bag.tooltip : HoveredSlot == owner.SelectedSlot
+            ? selectedCaption : HoveredSlot >= 0 ? owner.Model[HoveredSlot].Item?.displayName : "";
     }
 
     private readonly struct SlotBinding

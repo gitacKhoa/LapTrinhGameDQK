@@ -15,6 +15,8 @@ public class PlayerController : MonoBehaviour
 
     [SerializeField] private InputActionReference moveAction;
     [SerializeField] private InputActionReference sprintAction;
+    [SerializeField, Range(0f, 1f), Tooltip("Ngưỡng bình phương độ lớn đầu vào, dùng chung cho di chuyển và animation.")]
+    private float moveDeadZoneSquared = 0.001f;
 
     [Space(5)]
 
@@ -34,6 +36,7 @@ public class PlayerController : MonoBehaviour
 
     private Vector2 moveInput;
     private PlayerInventory inventory;
+    private PlayerData vitals;
 
     private bool isCarrying;
 
@@ -51,7 +54,8 @@ public class PlayerController : MonoBehaviour
     // ==========================================
 
     public Vector2 MoveInput => moveInput;
-    public bool IsSprinting => sprintAction != null && sprintAction.action?.IsPressed() == true;
+    internal bool IsExhausted => vitals != null && vitals.IsExhausted;
+    public bool IsSprinting => !IsExhausted && sprintAction != null && sprintAction.action?.IsPressed() == true;
 
     public InputActionMap ActionMap => moveAction != null ? moveAction.action?.actionMap : null;
 
@@ -60,11 +64,13 @@ public class PlayerController : MonoBehaviour
             ? animationController.FacingDirection
             : Vector2.down;
 
-    public bool IsBusy => (inventory != null && inventory.BlocksGameplay) ||
+    // Khi kiệt sức chỉ được đi bộ và sử dụng cửa nhà, không bỏ qua menu hay animation.
+    internal bool NavigationBlocked => (inventory != null && inventory.BlocksNavigation) ||
         (animationController != null && animationController.IsBusy);
+    public bool IsBusy => NavigationBlocked;
 
     public bool IsMoving =>
-        !IsBusy && moveInput.sqrMagnitude > 0.001f;
+        !NavigationBlocked && moveInput != Vector2.zero;
 
     public bool IsCarrying => isCarrying;
 
@@ -88,6 +94,7 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         inventory = GetComponent<PlayerInventory>();
+        vitals = GetComponent<PlayerData>();
 
         if (animationController == null)
         {
@@ -168,7 +175,7 @@ public class PlayerController : MonoBehaviour
 
     private void ReadMovementInput()
     {
-        if ((inventory != null && inventory.BlocksGameplay) || moveAction == null || moveAction.action == null)
+        if ((inventory != null && inventory.BlocksNavigation) || moveAction == null || moveAction.action == null)
         {
             moveInput = Vector2.zero;
             return;
@@ -178,6 +185,7 @@ public class PlayerController : MonoBehaviour
 
         // Prevent faster diagonal movement.
         moveInput = Vector2.ClampMagnitude(moveInput, 1f);
+        if (moveInput.sqrMagnitude <= moveDeadZoneSquared) moveInput = Vector2.zero;
     }
 
 
@@ -199,9 +207,9 @@ public class PlayerController : MonoBehaviour
     // Resolve world actions afterwards so the bag always gets the first use of this frame.
     private void ReadWorldActions()
     {
-        if (IsBusy || Mouse.current == null) return;
+        if (NavigationBlocked || Mouse.current == null) return;
         bool interact = interactAction != null && interactAction.action?.WasPerformedThisFrame() == true;
-        bool attack = attackAction != null && attackAction.action?.WasPerformedThisFrame() == true;
+        bool attack = !IsExhausted && attackAction != null && attackAction.action?.WasPerformedThisFrame() == true;
         if (!interact && !attack) return;
 
         Vector3 mousePosition = Mouse.current.position.ReadValue();

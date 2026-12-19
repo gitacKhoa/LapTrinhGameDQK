@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MovementConfig
   moveSpeed: 4
   sprintMultiplier: 1.5
+  exhaustedSpeedMultiplier: 0.2

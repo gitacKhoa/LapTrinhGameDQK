@@ -20,5 +20,5 @@ MonoBehaviour:
   maxStack: 99
   buyPrice: 0
   sellPrice: 35
-  edible: 0
-  energyRestore: 0
+  edible: 1
+  energyRestore: 10

@@ -8,7 +8,6 @@ public sealed class PlayerJournal : MonoBehaviour
     [SerializeField] private JournalDefinition definition;
 
     private readonly Dictionary<JournalQuest, int> progress = new();
-    private readonly List<JournalQuest> tracked = new();
 
     public JournalDefinition Definition => definition;
     public JournalEvents Events { get; } = new();
@@ -17,10 +16,8 @@ public sealed class PlayerJournal : MonoBehaviour
     private void OnEnable()
     {
         if (definition == null || definition.quests == null) return;
-        // Theo dõi mọi trang từ đầu: công việc làm trước khi mở sổ không bị bỏ qua.
         foreach (var quest in definition.quests)
-            if (quest != null && quest.requiredCount > 0 && progress.TryAdd(quest, 0))
-                tracked.Add(quest);
+            if (quest != null && quest.requiredCount > 0) progress.TryAdd(quest, 0);
 
         Events.Recorded += Record;
     }
@@ -30,16 +27,31 @@ public sealed class PlayerJournal : MonoBehaviour
     public int Progress(JournalQuest quest) =>
         quest != null && progress.TryGetValue(quest, out var value) ? value : 0;
 
+    // Save cũ có thể đã hoàn thành một trang ở giữa tuyến. Giữ nguyên số đếm đó
+    // nhưng chỉ công nhận trang khi tất cả các việc trước nó đã xong.
+    internal JournalQuest BlockingQuest(JournalQuest quest)
+    {
+        foreach (var earlier in definition.quests)
+        {
+            if (earlier == quest) break;
+            if (earlier != null && earlier.Line == quest.Line && Progress(earlier) < earlier.requiredCount)
+                return earlier;
+        }
+        return null;
+    }
+
+    public bool IsUnlocked(JournalQuest quest) =>
+        quest != null && progress.ContainsKey(quest) && BlockingQuest(quest) == null;
+
     public bool IsComplete(JournalQuest quest) =>
-        quest != null && quest.requiredCount > 0 && Progress(quest) >= quest.requiredCount;
+        IsUnlocked(quest) && Progress(quest) >= quest.requiredCount;
 
     internal void RestoreProgress(IReadOnlyDictionary<JournalQuest, int> restored)
     {
         bool changed = false;
         foreach (var entry in restored)
         {
-            // Có thể nạp trước OnEnable khi khởi tạo người chơi từ bản lưu.
-            if (!progress.TryGetValue(entry.Key, out int previous)) tracked.Add(entry.Key);
+            progress.TryGetValue(entry.Key, out int previous);
             changed |= previous != entry.Value;
             progress[entry.Key] = entry.Value;
         }
@@ -48,15 +60,14 @@ public sealed class PlayerJournal : MonoBehaviour
 
     private void Record(JournalEvent signal)
     {
-        bool changed = false;
-        foreach (var quest in tracked)
+        foreach (var quest in definition.quests)
         {
-            if (quest == null || IsComplete(quest) || !quest.Matches(signal)) continue;
+            if (quest == null || !quest.Matches(signal) || !IsUnlocked(quest) ||
+                Progress(quest) >= quest.requiredCount) continue;
             progress[quest]++;
-            changed = true;
+            Changed?.Invoke();
+            // Một thao tác không thể tiếp tục tính cho trang vừa mở.
+            return;
         }
-
-        // Chỉ làm mới UI một lần sau khi tất cả các trang đã nhận sự kiện.
-        if (changed) Changed?.Invoke();
     }
 }

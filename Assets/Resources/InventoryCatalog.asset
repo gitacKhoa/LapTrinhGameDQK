@@ -12,6 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26189a53a3bf4e2c8ca768b1196f1733, type: 3}
   m_Name: InventoryCatalog
   m_EditorClassIdentifier: Assembly-CSharp::InventoryCatalog
+  worldItems:
+    pickupRadius: 1.2
+    pickupDelay: 0
+    checkInterval: 0.12
+    hoverHeight: 0.48
+    hoverAmplitude: 0.07
+    hoverSpeed: 3.5
+    bounceDuration: 0.35
+    bounceHeight: 0.4
+    sortingLayer: Entities
+    shadowOrder: 2
+    iconOrder: 3
+    shadowScale: 1
+    iconScale: 1
   tools:
   - item: {fileID: 11400000, guid: 7312241fd51b0eb42b57c6ccd6807fe0, type: 2}
     action: 1
@@ -28,6 +42,7 @@ MonoBehaviour:
   shops:
   - {fileID: 11400000, guid: 67cf4127ac754a7aba0a669e9720b1bf, type: 2}
   - {fileID: 11400000, guid: 3a41eb8b0e3f4e8bac1ff27b36484646, type: 2}
+  - {fileID: 11400000, guid: 8fe6c5eea1364c95a60fe8b94d6d8669, type: 2}
   - {fileID: 11400000, guid: 4b5c42c77f6d4294a8dfa6373625012d, type: 2}
   items:
   - {fileID: 11400000, guid: 367c57aef3d9eed40a20f97a7db306d6, type: 2}

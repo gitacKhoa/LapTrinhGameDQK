@@ -1,0 +1,31 @@
+.pen-panel { width: 760px; padding: 30px 40px; }
+.pen-header { margin-bottom: 12px; }
+#pen-portrait {
+    width: 90px; height: 90px;
+    background-image: url("../Art/Buildings/bld_cowbarn.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+.pen-intro { flex-grow: 1; flex-basis: 0; margin: 0 16px; }
+#pen-locked, #pen-capture { align-items: center; margin-top: 20px; }
+#pen-repair { margin-top: 10px; }
+.pen-cost { margin-bottom: 18px; }
+.pen-wheat { width: 46px; height: 46px; margin-right: 8px; background-image: url("../Art/Items/item_wheat.png"); }
+#capture-confirm { width: 300px; height: 62px; font-size: 24px; }
+#herd-rows { margin: 10px 0; }
+.farm-button.herd-row {
+    height: 82px; margin: 4px 0; padding: 0 16px;
+    background-image: none; background-color: #f4d49c;
+    border-width: 2px; border-color: #c59963; border-radius: 6px;
+}
+.farm-button.herd-row:hover, .farm-button.herd-row:focus {
+    background-image: none; background-color: #ffebb8; border-color: #9d603a;
+}
+.farm-button.herd-row:disabled { opacity: 1; background-color: #efd9b4; color: #715237; }
+.herd-portrait { width: 72px; height: 72px; -unity-background-scale-mode: scale-to-fit; }
+.herd-count { width: 145px; margin-left: 16px; font-size: 24px; -unity-text-align: middle-left; }
+.herd-icon { width: 42px; height: 42px; -unity-background-scale-mode: scale-to-fit; }
+.herd-product { flex-grow: 1; margin-left: 9px; -unity-text-align: middle-left; }
+.herd-action { width: 166px; height: 42px; font-size: 19px; -unity-text-align: middle-center; }
+.herd-row:enabled .herd-action { background-color: #517330; border-radius: 5px; color: #fff4cf; }
+.pen-help { -unity-text-align: middle-center; }
+#pen-status { margin-top: 6px; font-size: 19px; }

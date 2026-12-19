@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <ui:Template name="Trade" src="Trade.uxml" />
+    <ui:Template name="Husbandry" src="Husbandry.uxml" />
     <ui:Template name="Journal" src="Journal.uxml" />
     <ui:Template name="Inventory" src="Inventory.uxml" />
     <ui:Template name="Session" src="Session.uxml" />
@@ -7,22 +8,42 @@
     <Style src="Session.uss" />
     <ui:VisualElement name="farm-screen" class="full farm-root" picking-mode="Ignore">
         <ui:VisualElement name="account-hud" class="account-hud">
-            <ui:VisualElement class="balance">
-                <ui:VisualElement class="coin" />
-                <ui:Label name="balance" class="balance-value" />
+            <ui:VisualElement class="row">
+                <ui:VisualElement class="balance">
+                    <ui:VisualElement class="coin" />
+                    <ui:Label name="balance" class="balance-value" />
+                </ui:VisualElement>
+                <ui:Button name="journal-open" class="farm-button journal-open">
+                    <ui:VisualElement class="scroll-icon" picking-mode="Ignore" />
+                    <ui:Label name="book-name" picking-mode="Ignore" />
+                    <ui:Label name="book-key" class="key" picking-mode="Ignore" />
+                    <ui:VisualElement name="journal-alert" class="alert is-hidden" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="pause-open" class="farm-button pause-open" tooltip="Tạm dừng (Esc)">
+                    <ui:VisualElement class="pause-icon" picking-mode="Ignore" />
+                </ui:Button>
             </ui:VisualElement>
-            <ui:Button name="journal-open" class="farm-button journal-open">
-                <ui:VisualElement class="scroll-icon" picking-mode="Ignore" />
-                <ui:Label name="book-name" picking-mode="Ignore" />
-                <ui:Label name="book-key" class="key" picking-mode="Ignore" />
-                <ui:VisualElement name="journal-alert" class="alert is-hidden" picking-mode="Ignore" />
-            </ui:Button>
-            <ui:Button name="pause-open" class="farm-button pause-open" tooltip="Tạm dừng (Esc)">
-                <ui:VisualElement class="pause-icon" picking-mode="Ignore" />
-            </ui:Button>
+            <ui:VisualElement class="row vitals-plate">
+                <ui:VisualElement class="vital-icon heart-icon" tooltip="Máu" />
+                <ui:VisualElement class="vital-track">
+                    <ui:VisualElement name="health-fill" class="vital-fill health-fill" />
+                </ui:VisualElement>
+                <ui:Label name="health-value" class="vital-value" />
+                <ui:VisualElement class="vital-icon energy-icon" tooltip="Thể lực" />
+                <ui:VisualElement class="vital-track">
+                    <ui:VisualElement name="stamina-fill" class="vital-fill stamina-fill" />
+                </ui:VisualElement>
+                <ui:Label name="stamina-value" class="vital-value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="stamina-warning" class="row fatigue-warning is-hidden">
+                <ui:VisualElement class="vital-icon warning-icon" />
+                <ui:Label name="fatigue-message" text="Sắp kiệt sức! Ăn/uống hoặc về nhà ngủ." />
+                <ui:Label name="exhausted-message" text="Kiệt sức! Hãy đi về cửa nhà để ngủ." />
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:Instance template="Inventory" name="inventory-root" class="full" picking-mode="Ignore" />
         <ui:Instance template="Trade" name="trade-screen" class="full is-hidden" />
+        <ui:Instance template="Husbandry" name="husbandry-screen" class="full is-hidden" />
         <ui:Instance template="Journal" name="journal-screen" class="full is-hidden" />
         <ui:Instance template="Session" name="session-screen" class="full is-hidden" />
     </ui:VisualElement>

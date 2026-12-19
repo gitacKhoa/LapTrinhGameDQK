@@ -8,9 +8,11 @@ public sealed class WorldItem : MonoBehaviour
 {
     [SerializeField] private ItemData item;
     [SerializeField, Min(1)] private int count = 1;
-    [SerializeField, Min(0.1f)] private float pickupRadius = 1.2f;
+    [SerializeField, Min(0f), Tooltip("0: dùng bán kính trong InventoryCatalog.")]
+    private float pickupRadius;
 
     private readonly List<Collider2D> nearby = new(4);
+    private InventoryCatalog.WorldItemSettings settings;
     private Transform icon;
     private float availableAt;
     private float nextCheck;
@@ -20,8 +22,10 @@ public sealed class WorldItem : MonoBehaviour
     public int Count => count;
     internal float PickupDelayRemaining => Mathf.Max(0f, availableAt - Time.time);
 
-    public static WorldItem Spawn(ItemData item, int count, Vector3 position, Scene scene,
-        float pickupDelay = 0f)
+    public static WorldItem Spawn(ItemData item, int count, Vector3 position, Scene scene) =>
+        Spawn(item, count, position, scene, InventoryCatalog.Instance?.WorldItems.pickupDelay ?? 0f);
+
+    public static WorldItem Spawn(ItemData item, int count, Vector3 position, Scene scene, float pickupDelay)
     {
         if (item == null || count <= 0 || !scene.IsValid() || !scene.isLoaded) return null;
 
@@ -46,18 +50,22 @@ public sealed class WorldItem : MonoBehaviour
 
         spawnTime = Time.time;
         var catalog = InventoryCatalog.Instance;
+        if (catalog == null)
+            Debug.LogError("WorldItem: thiếu InventoryCatalog trong Resources. Dùng cấu hình mặc định.", this);
+        settings = catalog != null ? catalog.WorldItems : new InventoryCatalog.WorldItemSettings();
         if (catalog != null && catalog.dropShadow != null)
-            CreateSprite("Shadow", catalog.dropShadow, 2);
-        icon = CreateSprite("Icon", item.icon, 3);
+            CreateSprite("Shadow", catalog.dropShadow, settings.shadowOrder, settings.shadowScale);
+        icon = CreateSprite("Icon", item.icon, settings.iconOrder, settings.iconScale);
     }
 
-    private Transform CreateSprite(string label, Sprite sprite, int order)
+    private Transform CreateSprite(string label, Sprite sprite, int order, float scale)
     {
         var child = new GameObject(label);
         child.transform.SetParent(transform, false);
+        child.transform.localScale = Vector3.one * scale;
         var renderer = child.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
-        renderer.sortingLayerName = "Entities";
+        renderer.sortingLayerName = settings.sortingLayer;
         renderer.sortingOrder = order;
         return child.transform;
     }
@@ -65,24 +73,26 @@ public sealed class WorldItem : MonoBehaviour
     private void Update()
     {
         float age = Time.time - spawnTime;
-        float bounce = Mathf.Max(0f, 1f - age / 0.35f);
-        float height = 0.48f + 0.07f * Mathf.Sin(age * 3.5f) + bounce * (1f - bounce) * 1.6f;
+        float bounce = settings.bounceDuration > 0f ? Mathf.Clamp01(age / settings.bounceDuration) : 1f;
+        float height = settings.hoverHeight + settings.hoverAmplitude * Mathf.Sin(age * settings.hoverSpeed)
+            + 4f * bounce * (1f - bounce) * settings.bounceHeight;
         icon.localPosition = Vector3.up * height;
 
         if (Time.timeScale == 0f || Time.time < availableAt || Time.time < nextCheck) return;
-        nextCheck = Time.time + 0.12f;
+        nextCheck = Time.time + settings.checkInterval;
 
         // Retry even when a stationary player frees space or the drop delay expires.
         // No solid collider or extra trigger competes with world interactions.
         var scene = gameObject.scene;
-        scene.GetPhysicsScene2D().OverlapCircle(transform.position, pickupRadius,
+        float radius = pickupRadius > 0f ? pickupRadius : settings.pickupRadius;
+        scene.GetPhysicsScene2D().OverlapCircle(transform.position, radius,
             ContactFilter2D.noFilter, nearby);
         foreach (var hit in nearby)
         {
             if (!hit.TryGetComponent<PlayerInventory>(out var player)) continue;
             // The player collider extends upwards; measure from the feet, not the head.
             Vector2 offset = player.transform.position - transform.position;
-            if (offset.sqrMagnitude > pickupRadius * pickupRadius) continue;
+            if (offset.sqrMagnitude > radius * radius) continue;
             TryCollect(player);
             if (count == 0) break;
         }
@@ -96,7 +106,7 @@ public sealed class WorldItem : MonoBehaviour
             return 0;
 
         int before = count;
-        count = player.Add(item, count);
+        count = player.CollectFrom(item, count, transform.position);
         if (count == 0)
         {
             gameObject.SetActive(false);

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d1e9227369d42f1aaaf0d935eef14f2, type: 3}
+  m_Name: RepairPen
+  m_EditorClassIdentifier: Assembly-CSharp::HusbandryQuest
+  saveId: repair_pen
+  category: "Chăn nuôi"
+  title: "Chuồng cũ bên nhà"
+  description: "Từ hiên nhà, cháu đi xuống và chếch trái để tìm chuồng cũ. Người bán ở Tiệm chăn nuôi ngay cạnh đó có thể sửa lại hàng rào cho cháu."
+  objective: "Tân trang chuồng tại Tiệm chăn nuôi."
+  requiredCount: 1
+  action: 0

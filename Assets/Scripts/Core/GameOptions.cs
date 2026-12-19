@@ -4,9 +4,19 @@ using UnityEngine;
 public static class GameOptions
 {
     private const string VolumeKey = "Farm.Volume", FullscreenKey = "Farm.Fullscreen", AutoKey = "Farm.AutoSave";
-    public static float Volume => Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, 1f));
+    private static float defaultVolume;
+    private static bool defaultAutoSave;
+
+    internal static void Initialize(float volume, bool autoSave)
+    {
+        defaultVolume = volume;
+        defaultAutoSave = autoSave;
+        Apply();
+    }
+
+    public static float Volume => Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, defaultVolume));
     public static bool Fullscreen => PlayerPrefs.GetInt(FullscreenKey, Screen.fullScreen ? 1 : 0) != 0;
-    public static bool AutoSave => PlayerPrefs.GetInt(AutoKey, 1) != 0;
+    public static bool AutoSave => PlayerPrefs.GetInt(AutoKey, defaultAutoSave ? 1 : 0) != 0;
 
     public static void Save(float volume, bool fullscreen, bool autoSave)
     {

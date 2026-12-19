@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79bf083400d70d248b895c2b4ca82859, type: 3}
+  m_Name: Tree_3_M
+  m_EditorClassIdentifier: Assembly-CSharp::TreeData
+  treeName: Tree 3 M
+  maxHealth: 6
+  growthSprites:
+  - {fileID: -4479878590366202920, guid: f07d99b9a9265da4ab2e69f3996ad5c8, type: 3}
+  dropItem: {fileID: 11400000, guid: 075a5906033d75e40ab4a6ab306e0d4e, type: 2}
+  dropCount: 10
+  hitDuration: 0.22
+  hitAngle: 3
+  fallDuration: 0.38
+  fallAngle: -85

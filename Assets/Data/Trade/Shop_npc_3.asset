@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7a93da2eaad4f62aac2e289697e1b18, type: 3}
+  m_Name: Shop_npc_3
+  m_EditorClassIdentifier: Assembly-CSharp::ShopDefinition
+  displayName: "Tiệm chăn nuôi"
+  greeting: "Tôi bán lúa mì để bắt vật nuôi và thu mua trứng, sữa, len."
+  offersPenRepair: 1
+  offers:
+  - item: {fileID: 11400000, guid: 6a9177ae560425645bd7f15b69025423, type: 2}
+    direction: 0
+    priceOverride: 35
+  - item: {fileID: 11400000, guid: 117adf48d8d053b4cb68fbc7a0373a93, type: 2}
+    direction: 1
+    priceOverride: 0
+  - item: {fileID: 11400000, guid: e977764b90948164ca86c61869fa8534, type: 2}
+    direction: 1
+    priceOverride: 0
+  - item: {fileID: 11400000, guid: df4425772e239bd489fc266e28849b52, type: 2}
+    direction: 1
+    priceOverride: 0

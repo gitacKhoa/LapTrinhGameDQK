@@ -1,0 +1,62 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Farm.uss" />
+    <Style src="Husbandry.uss" />
+    <ui:VisualElement class="full farm-root shade">
+        <ui:VisualElement class="parchment pen-panel">
+            <ui:VisualElement class="row pen-header">
+                <ui:VisualElement name="pen-portrait" />
+                <ui:VisualElement class="pen-intro">
+                    <ui:Label name="pen-title" text="Chuồng của ông" class="heading" />
+                    <ui:Label name="pen-summary" class="quiet wrap" />
+                </ui:VisualElement>
+                <ui:Button name="husbandry-close" class="farm-button square close" tooltip="Đóng" />
+            </ui:VisualElement>
+            <ui:VisualElement class="rule" />
+            <ui:VisualElement name="pen-locked" class="is-hidden">
+                <ui:Label text="Đến Tiệm chăn nuôi và chọn “Tân trang chuồng” để đón vật nuôi về." class="wrap" />
+                <ui:Label name="pen-repair" class="strong" />
+            </ui:VisualElement>
+            <ui:VisualElement name="pen-capture" class="is-hidden">
+                <ui:VisualElement class="row pen-cost">
+                    <ui:VisualElement class="pen-wheat" />
+                    <ui:Label name="capture-wheat" class="strong" />
+                </ui:VisualElement>
+                <ui:Button name="capture-confirm" text="Bắt về chuồng" class="farm-button green" />
+            </ui:VisualElement>
+            <ui:VisualElement name="pen-herd">
+                <ui:VisualElement name="herd-rows">
+                    <ui:Button name="herd-0" class="farm-button herd-row">
+                        <ui:VisualElement class="herd-portrait" picking-mode="Ignore" />
+                        <ui:Label class="herd-count" picking-mode="Ignore" />
+                        <ui:VisualElement class="herd-icon" picking-mode="Ignore" />
+                        <ui:Label class="herd-product" picking-mode="Ignore" />
+                        <ui:Label class="herd-action" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="herd-1" class="farm-button herd-row">
+                        <ui:VisualElement class="herd-portrait" picking-mode="Ignore" />
+                        <ui:Label class="herd-count" picking-mode="Ignore" />
+                        <ui:VisualElement class="herd-icon" picking-mode="Ignore" />
+                        <ui:Label class="herd-product" picking-mode="Ignore" />
+                        <ui:Label class="herd-action" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="herd-2" class="farm-button herd-row">
+                        <ui:VisualElement class="herd-portrait" picking-mode="Ignore" />
+                        <ui:Label class="herd-count" picking-mode="Ignore" />
+                        <ui:VisualElement class="herd-icon" picking-mode="Ignore" />
+                        <ui:Label class="herd-product" picking-mode="Ignore" />
+                        <ui:Label class="herd-action" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="herd-3" class="farm-button herd-row">
+                        <ui:VisualElement class="herd-portrait" picking-mode="Ignore" />
+                        <ui:Label class="herd-count" picking-mode="Ignore" />
+                        <ui:VisualElement class="herd-icon" picking-mode="Ignore" />
+                        <ui:Label class="herd-product" picking-mode="Ignore" />
+                        <ui:Label class="herd-action" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:Label text="Mỗi con cho sản phẩm theo chu kỳ riêng. Nếu túi đầy, phần dư sẽ rơi xuống đất." class="quiet wrap pen-help" />
+            </ui:VisualElement>
+            <ui:Label name="pen-status" class="status" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

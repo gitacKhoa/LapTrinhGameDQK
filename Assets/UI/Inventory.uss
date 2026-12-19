@@ -79,6 +79,8 @@
     background-image: url("project://database/Assets/Art/UI/Sprites/ui_keycap.png?fileID=21300000&guid=dc4908407dcd7334490d2ab9383aa049&type=3#ui_keycap");
 }
 
+#inv-open-key { left: auto; right: 0; width: auto; min-width: 26px; }
+
 #inv-modal {
     display: none;
     background-color: rgba(18, 13, 25, 0.62);
@@ -196,4 +198,4 @@
     background-image: url("project://database/Assets/Art/UI/Icons/icon_coin.png?fileID=21300000&guid=aa01b74dbcdbad54488fcfd16f020e4b&type=3#icon_coin");
 }
 
-#inv-help { left: -86px; top: 588px; width: 920px; height: 36px; font-size: 18px; }
+#inv-main #inv-help { left: -86px; top: 578px; width: 920px; height: 56px; font-size: 18px; white-space: normal; }

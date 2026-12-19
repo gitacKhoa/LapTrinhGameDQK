@@ -78,7 +78,7 @@ public sealed class PlayerSnapshot
         if (balance < 0 || (uint)selectedSlot >= InventoryModel.HotbarSize ||
             slots == null || slots.Length != InventoryModel.Capacity ||
             catalog == null || catalog.items == null || journal == null || journal.Definition == null ||
-            quests == null || quests.Length != journal.Definition.quests?.Length) return false;
+            quests == null || journal.Definition.quests == null) return false;
 
         stacks = new ItemStack[slots.Length];
         for (int i = 0; i < slots.Length; i++)
@@ -101,6 +101,13 @@ public sealed class PlayerSnapshot
             if (saved.id == null || !pages.TryGetValue(saved.id, out var page) ||
                 saved.progress < 0 || saved.progress > page.requiredCount ||
                 !progress.TryAdd(page, saved.progress)) return false;
-        return true;
+        // Bản lưu trước khi có chuồng không có cả tuyến chăn nuôi. Không chấp nhận
+        // thiếu riêng lẻ một trang, trùng mã hoặc mất dữ liệu của ba tuyến cũ.
+        if (quests.Length != pages.Count)
+        {
+            foreach (var page in pages.Values)
+                if (page.Line == JournalLine.Husbandry && !progress.TryAdd(page, 0)) return false;
+        }
+        return progress.Count == pages.Count;
     }
 }

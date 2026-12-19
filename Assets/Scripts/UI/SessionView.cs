@@ -2,13 +2,20 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
+using UnityEngine.Video;
 
 // Session.uxml sở hữu các màn hình. Presenter chỉ liên kết, chuyển trang và phản hồi thao tác.
 internal sealed class SessionView : MenuView
 {
     private readonly GameSession session;
     private readonly Action<string> resume;
-    private readonly VisualElement title, create, replace, pause, options, village;
+    private readonly VisualElement title, team, create, replace, pause, options, village;
+    private readonly Image credits;
+    private readonly VideoClip openingCredits;
+    private readonly long firstFrameTimeoutMs;
+    private static bool creditsShown;
+    private VideoPlayer video;
+    private IVisualElementScheduledItem firstFrameTimeout;
     private readonly Label message, profile, percent;
     private readonly TextField playerName, farmName;
     private readonly SliderInt volume;
@@ -18,12 +25,21 @@ internal sealed class SessionView : MenuView
     private float previousScale;
     private const string SaveError = "Không thể lưu trò chơi. Hãy kiểm tra dung lượng và quyền ghi.";
 
-    public SessionView(VisualElement root, GameSession session, Action<string> resume) : base(root)
+    // Mỗi lần chạy game, kể cả khi Editor tắt Domain Reload; không đặt lại khi nạp lại bản đồ.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetCredits() => creditsShown = false;
+
+    public SessionView(VisualElement root, GameSession session, VideoClip openingCredits,
+        float firstFrameTimeoutSeconds, Action<string> resume) : base(root)
     {
         this.session = session;
+        this.openingCredits = openingCredits;
+        firstFrameTimeoutMs = (long)TimeSpan.FromSeconds(firstFrameTimeoutSeconds).TotalMilliseconds;
         this.resume = resume;
         village = root.Q("village");
+        credits = root.Q<Image>("credits-page");
         title = root.Q("title-page");
+        team = root.Q("team-page");
         create = root.Q("create-page");
         replace = root.Q("replace-page");
         pause = root.Q("pause-page");
@@ -32,6 +48,7 @@ internal sealed class SessionView : MenuView
         profile = root.Q<Label>("current-farm");
         playerName = root.Q<TextField>("player-name");
         farmName = root.Q<TextField>("farm-name");
+        playerName.maxLength = farmName.maxLength = session.ProfileNameLimit;
         volume = root.Q<SliderInt>("volume");
         percent = root.Q<Label>("percent");
         volume.RegisterValueChangedCallback(VolumeChanged);
@@ -39,6 +56,8 @@ internal sealed class SessionView : MenuView
         Listen("new-farm", () => Show(create));
         load = Listen("continue-farm", Continue);
         Listen("title-options", Options);
+        Listen("title-credit", () => Show(team));
+        Listen("back-credit", Back);
         Listen("quit", Quit);
         Listen("cancel-create", Back);
         Listen("begin", Begin);
@@ -64,11 +83,80 @@ internal sealed class SessionView : MenuView
         if (session.Started)
             profile.text = $"{session.FarmName}\n{session.PlayerName}";
         else load.SetEnabled(session.HasSave);
+        if (!session.Started && !creditsShown)
+        {
+            creditsShown = true;
+            PlayCredits();
+            return;
+        }
         Show(session.Started ? pause : title);
+    }
+
+    private void PlayCredits()
+    {
+        Show(credits);
+        if (openingCredits == null)
+        {
+            VideoError(null, "Chưa gán video mở đầu.");
+            return;
+        }
+
+        video = session.gameObject.AddComponent<VideoPlayer>();
+        video.playOnAwake = false;
+        video.isLooping = false;
+        video.clip = openingCredits;
+        video.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime;
+        video.renderMode = VideoRenderMode.APIOnly;
+        video.audioOutputMode = VideoAudioOutputMode.Direct;
+        if (openingCredits.audioTrackCount > 0)
+            video.SetDirectAudioVolume(0, GameOptions.Volume);
+
+        video.errorReceived += VideoError;
+        video.loopPointReached += FinishCredits;
+        video.frameReady += FirstFrame;
+        video.sendFrameReadyEvents = true;
+        // Chỉ giới hạn thời gian chờ bộ giải mã, không giới hạn độ dài video.
+        firstFrameTimeout = credits.schedule.Execute(() => VideoError(video, "Không nhận được khung hình đầu tiên."))
+            .StartingIn(firstFrameTimeoutMs);
+        video.Play();
+    }
+
+    private void FirstFrame(VideoPlayer source, long frame)
+    {
+        if (source != video || source.texture == null) return;
+        firstFrameTimeout.Pause();
+        source.sendFrameReadyEvents = false;
+        credits.image = source.texture;
+    }
+
+    private void VideoError(VideoPlayer source, string reason)
+    {
+        Debug.LogWarning($"Không thể phát credit: {reason}", session);
+        FinishCredits(source);
+    }
+
+    private void FinishCredits(VideoPlayer source)
+    {
+        if (source == video && IsOpen && current == credits) Show(title);
+    }
+
+    private void StopCredits()
+    {
+        firstFrameTimeout?.Pause();
+        firstFrameTimeout = null;
+        credits.image = null;
+        if (video == null) return;
+        video.errorReceived -= VideoError;
+        video.loopPointReached -= FinishCredits;
+        video.frameReady -= FirstFrame;
+        video.Stop();
+        UnityEngine.Object.Destroy(video);
+        video = null;
     }
 
     private void Show(VisualElement page)
     {
+        if (current == credits) StopCredits();
         (current ?? title).AddToClassList("is-hidden");
         current = page;
         current.RemoveFromClassList("is-hidden");
@@ -85,6 +173,7 @@ internal sealed class SessionView : MenuView
     public void Close()
     {
         if (!IsOpen) return;
+        if (current == credits) Show(title);
         Time.timeScale = previousScale;
         Hide();
     }
@@ -99,7 +188,7 @@ internal sealed class SessionView : MenuView
 
     private void Begin()
     {
-        if (!GameSnapshot.ValidName(playerName.value) || !GameSnapshot.ValidName(farmName.value))
+        if (!session.CanUseName(playerName.value) || !session.CanUseName(farmName.value))
         {
             Message("Hãy nhập cả hai tên, không dùng ký tự < hoặc >.");
             return;

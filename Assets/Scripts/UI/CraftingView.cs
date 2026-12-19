@@ -8,16 +8,19 @@ internal sealed class CraftingView : MenuView
 {
     private readonly InventoryModel inventory;
     private readonly CraftingService service;
+    private readonly Action<CraftingRecipe> crafted;
     private readonly CraftingRecipe[] recipes;
     private readonly Button previous, next, make;
     private readonly Label status, names, counts, title, owned;
     private readonly VisualElement icon;
     private readonly ScrollView scroll;
     private int index;
+    private bool interactionEnabled = true;
     private CraftingRecipe Current => recipes.Length == 0 ? null : recipes[index];
 
-    public CraftingView(VisualElement root, CraftingBook book, InventoryModel inventory, Action back) : base(root)
+    public CraftingView(VisualElement root, CraftingBook book, InventoryModel inventory, Action<CraftingRecipe> crafted, Action back) : base(root)
     {
+        this.crafted = crafted;
         this.inventory = inventory;
         service = new CraftingService(inventory, book);
         recipes = book.recipes ?? Array.Empty<CraftingRecipe>();
@@ -37,8 +40,16 @@ internal sealed class CraftingView : MenuView
 
     public void Open()
     {
+        if (!interactionEnabled) return;
         SetOpen(true);
         Select(index);
+    }
+
+    public void SetInteractionEnabled(bool enabled)
+    {
+        interactionEnabled = enabled;
+        if (!enabled) make.SetEnabled(false);
+        else Refresh();
     }
 
     private void Select(int value)
@@ -52,7 +63,7 @@ internal sealed class CraftingView : MenuView
 
     private void Refresh()
     {
-        if (!IsOpen) return;
+        if (!IsOpen || !interactionEnabled) return;
         var recipe = Current;
         var result = service.Evaluate(recipe);
         make.SetEnabled(result == CraftingResult.Success);
@@ -90,11 +101,12 @@ internal sealed class CraftingView : MenuView
 
     private void Craft()
     {
-        if (!IsOpen) return;
+        if (!IsOpen || !interactionEnabled) return;
         if (service.Execute(Current) != CraftingResult.Success) { Refresh(); return; }
         var output = Current.output;
         status.AddToClassList("success");
         status.text = $"Đã làm {output.count} × {output.item.displayName}.";
+        crafted(Current);
     }
 
     public override void Dispose()

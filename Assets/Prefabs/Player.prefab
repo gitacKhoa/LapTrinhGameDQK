@@ -228,6 +228,10 @@ GameObject:
   - component: {fileID: 7137009006160000006}
   - component: {fileID: 7137009006160000007}
   - component: {fileID: 7137009006160000008}
+  - component: {fileID: 7137009006160000009}
+  - component: {fileID: 7137009006160000010}
+  - component: {fileID: 7137009006160000011}
+  - component: {fileID: 7137009006160000012}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -394,6 +398,8 @@ MonoBehaviour:
   animator: {fileID: 0}
   animParameter: Anim
   dirParameter: Dir
+  facingDeadZoneSquared: 0.001
+  facingDirection: 0
 --- !u!50 &4553912874822564740
 Rigidbody2D:
   serializedVersion: 5
@@ -435,6 +441,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   moveAction: {fileID: -1680190386980627800, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   sprintAction: {fileID: -7471211009204490832, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  moveDeadZoneSquared: 0.001
   interactAction: {fileID: 1781555164194001046, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   attackAction: {fileID: 1120369429361536294, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   animationController: {fileID: 2817362859395144199}
@@ -473,8 +480,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerData
   maxHealth: 100
   currentHealth: 100
-  maxStamina: 100
-  currentStamina: 100
+  maxStamina: 1000
+  currentStamina: 1000
+  tiredThreshold: 0.2
 --- !u!114 &7212979051228054800
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -487,6 +495,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 963cff3c874d0454fb654cf8a426c79c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerToolController
+  nextActionName: Next
+  previousActionName: Previous
 --- !u!114 &4961106305192615225
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -497,10 +507,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6c4832197f0f416780a79920200f5876, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
   document: {fileID: 7137009006160000004}
   menus: {fileID: 7137009006160000005}
+  hotbarSlotCount: 9
+  backpackSlotCount: 27
   startingItems:
   - item: {fileID: 11400000, guid: 7312241fd51b0eb42b57c6ccd6807fe0, type: 2}
     count: 1
@@ -538,6 +550,22 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 7d20bea325b01a94597598282f729685, type: 2}
     count: 2
     inBackpack: 1
+  toggleKey: 19
+  closeKey: 60
+  foodKey: 20
+  dropKey: 31
+  quickMoveModifier: 0
+  dropStackModifier: 1
+  hotbarKeys: 290000002a0000002b0000002c0000002d0000002e0000002f0000003000000031000000
+  useNumpad: 1
+  useScrollWheel: 1
+  invertScroll: 0
+  dropAmount: 1
+  dropDistance: 1.6
+  obstacleClearance: 0.2
+  dropPickupDelay: 1
+  noticeDuration: 1.6
+  fullBagNoticeInterval: 2
 --- !u!114 &7137009006160000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -548,7 +576,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 62e4af84b2c14d96942078958940fa3a, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerWallet
   config: {fileID: 11400000, guid: befd0b56bc0a49258017dd7294b1bf7e, type: 2}
 --- !u!114 &7137009006160000002
@@ -561,7 +589,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fcc6173808eeb11dadd04c1ebe23196c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerJournal
   definition: {fileID: 11400000, guid: f9da553fbe3c3c9bfa41a2a23b1ee4c8, type: 2}
 --- !u!114 &7137009006160000003
@@ -574,7 +602,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d860d4c0de7a4b5280be3486bd880050, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerTrade
   wallet: {fileID: 7137009006160000001}
   inventory: {fileID: 4961106305192615225}
@@ -589,12 +617,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_PanelSettings: {fileID: 11400000, guid: 22b2b901801a470e9cd5407ee3ed1121, type: 2}
   m_ParentUI: {fileID: 0}
   sourceAsset: {fileID: 9197481963319205126, guid: 51c7add6d1054834912b838dd6a07f40, type: 3}
   m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
 --- !u!114 &7137009006160000005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -605,7 +640,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 08cae54937014a19a0549e358f0b8c5a, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMenus
   document: {fileID: 7137009006160000004}
   wallet: {fileID: 7137009006160000001}
@@ -615,7 +650,12 @@ MonoBehaviour:
   animations: {fileID: 2817362859395144199}
   copy: {fileID: 11400000, guid: be7ebb5fc0de4713bdedd6318590c067, type: 2}
   journalKey: 24
+  backKey: 60
+  previousPageKey: 61
+  nextPageKey: 62
   session: {fileID: 7137009006160000006}
+  openingCredits: {fileID: 32900000, guid: c858dcd742a47fe438d7db5ca0b14cb9, type: 3}
+  firstFrameTimeoutSeconds: 10
   home: {fileID: 7137009006160000008}
 --- !u!114 &7137009006160000006
 MonoBehaviour:
@@ -627,8 +667,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 55b19c85557b4f87a81ab27a095f606a, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSession
+  profileNameLimit: 24
+  defaultVolume: 1
+  defaultAutoSave: 1
 --- !u!114 &7137009006160000007
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -639,7 +682,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9598f9c1eec24365b976f51aa0044fd2, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   config: {fileID: 11400000, guid: 954df0c9acaa4059a20ebc6329271c23, type: 2}
 --- !u!114 &7137009006160000008
@@ -652,7 +695,67 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d01aec4876804d5e817435b76d114dd2, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHome
+  interiorPath: Assets/Scenes/HomeInterior.unity
   inventory: {fileID: 4961106305192615225}
   recipes: {fileID: 11400000, guid: 6c48912ef0984b8997d8a4901d404d83, type: 2}
+--- !u!114 &7137009006160000009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9078302270494577382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 038464b9f74c42a6bffbc6b048a168d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHusbandry
+  pen: {fileID: 0}
+--- !u!81 &7137009006160000010
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9078302270494577382}
+  m_Enabled: 1
+--- !u!114 &7137009006160000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9078302270494577382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f75c3746ac54282adf4ccff1901d663, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAudio
+  sounds: {fileID: 11400000, guid: 3fe81edd47bd423da2927ce0ac990acd, type: 2}
+  worldVoiceCount: 8
+  minDistance: 2
+  maxDistance: 16
+  pickupCooldown: 0.1
+--- !u!114 &7137009006160000012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9078302270494577382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0a70cf3a39f43bf82add087b9cfe5b3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerFootsteps
+  dirtStep: {fileID: 8300000, guid: 3434526645230fb4284e59aa1e91af92, type: 3}
+  grassStep: {fileID: 8300000, guid: 8b2c43429374bef43b108f911f9b2a20, type: 3}
+  grassTiles:
+  - {fileID: 11400000, guid: f61e9d8452a57b842b6f1556a3bb1582, type: 2}
+  - {fileID: 11400000, guid: ad90bff086305294bac41ed0df0e6aa6, type: 2}
+  - {fileID: 11400000, guid: 28cebb83d36a2d349961a6bf54966791, type: 2}
+  stepDistance: 1.15
+  teleportDistance: 1
+  volume: 0.55

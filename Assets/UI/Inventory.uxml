@@ -4,9 +4,9 @@
     <ui:VisualElement name="inv-main" class="inv-fill" picking-mode="Ignore">
         <ui:VisualElement name="inv-hud" class="inv-plate" picking-mode="Ignore">
             <ui:Label name="inv-notice" class="inv-outlined" picking-mode="Ignore" />
-            <ui:VisualElement name="inv-open" tooltip="Túi đồ  [E]">
+            <ui:VisualElement name="inv-open">
                 <ui:VisualElement class="inv-backpack-icon" picking-mode="Ignore" />
-                <ui:Label text="E" class="inv-keycap" picking-mode="Ignore" />
+                <ui:Label name="inv-open-key" class="inv-keycap" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="inv-modal" class="inv-fill">
@@ -57,7 +57,7 @@
                     <ui:VisualElement name="inv-coin" />
                     <ui:Label name="inv-price" />
                 </ui:VisualElement>
-                <ui:Label name="inv-help" text="Trái: di chuyển     Phải: tách / đặt 1     Shift + trái: chuyển nhanh     Q: thả     Esc: đóng" class="inv-outlined" />
+                <ui:Label name="inv-help" text="Trái: di chuyển   Phải: tách / đặt 1   {move} + trái: chuyển nhanh   {eat}: ăn/uống   {drop}: thả   {stack} + {drop}: thả hết   {close}: đóng" class="inv-outlined" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="inv-hotbar" class="inv-row" picking-mode="Ignore">

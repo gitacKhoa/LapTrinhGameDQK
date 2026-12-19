@@ -3,12 +3,28 @@
     <Style src="Session.uss" />
     <ui:VisualElement name="session" class="full farm-root shade">
         <ui:VisualElement name="village" class="full village" picking-mode="Ignore" />
+        <ui:Image name="credits-page" class="full is-hidden" scale-mode="ScaleToFit" />
         <ui:VisualElement name="title-page" class="parchment menu-card">
             <ui:Label text="Hoa Mộc Thôn" class="menu-title" />
             <ui:Button name="new-farm" text="Chơi mới" class="menu-button" />
             <ui:Button name="continue-farm" text="Tiếp tục" class="menu-button" />
             <ui:Button name="title-options" text="Tùy chọn" class="menu-button" />
+            <ui:Button name="title-credit" text="Credit" class="menu-button" />
             <ui:Button name="quit" text="Thoát" class="menu-button" />
+        </ui:VisualElement>
+        <ui:VisualElement name="team-page" class="parchment menu-card dialog-card is-hidden">
+            <ui:VisualElement class="row">
+                <ui:VisualElement class="team-star" picking-mode="Ignore" />
+                <ui:Label text="DQK Team" class="menu-title" />
+                <ui:VisualElement class="team-star" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="rule" picking-mode="Ignore" />
+            <ui:Label text="Nguyễn Trung Đức - B23DCPT073" class="team-member" />
+            <ui:Label text="Phạm Đăng Khoa - B23DCPT170" class="team-member" />
+            <ui:Label text="Đặng Minh Quang - B23DCPT266" class="team-member" />
+            <ui:VisualElement class="rule" picking-mode="Ignore" />
+            <ui:Label text="A project for BGP" class="team-project" />
+            <ui:Button name="back-credit" text="Quay lại" class="menu-button" />
         </ui:VisualElement>
         <ui:VisualElement name="create-page" class="parchment menu-card setup-card is-hidden">
             <ui:Label text="Khởi tạo nông trại" class="menu-title" />

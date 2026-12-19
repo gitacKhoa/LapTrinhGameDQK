@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32e00f10dae3f634891715e90babe997, type: 3}
+  m_Name: Animal_duck
+  m_EditorClassIdentifier: Assembly-CSharp::AnimalData
+  id: duck
+  displayName: "V\u1ECBt"
+  product: {fileID: 11400000, guid: 117adf48d8d053b4cb68fbc7a0373a93, type: 2}
+  productIntervalDays: 1
+  feedItem: {fileID: 11400000, guid: 6a9177ae560425645bd7f15b69025423, type: 2}
+  wheatToCapture: 1
+  buyPrice: 0
+  portrait: {fileID: -2027084121, guid: 43069bf35fa81ab48b47c58f2403cd7e, type: 3}
+  animator: {fileID: 9100000, guid: 2de296cfe51c72948ae1ea35d7384694, type: 2}

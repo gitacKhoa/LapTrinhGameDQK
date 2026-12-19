@@ -16,6 +16,15 @@
     -unity-font-style: bold;
     margin-bottom: 14px;
 }
+#credits-page { background-color: black; }
+#team-page .menu-title { margin: 0 16px; }
+#team-page .rule { width: 86%; margin: 18px 0; }
+.team-star {
+    width: 48px; height: 48px;
+    background-image: url("../Art/UI/Icons/icon_star.png");
+}
+.team-member { margin: 7px 0; }
+.team-project { font-size: 28px; color: #785339; margin-bottom: 18px; }
 .menu-button {
     width: 400px;
     height: 82px;
