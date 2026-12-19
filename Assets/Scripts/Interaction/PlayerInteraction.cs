@@ -149,6 +149,13 @@ public class PlayerInteraction : MonoBehaviour
     public void Attack(Vector3 mousePos)
     {
         if (vitals.IsExhausted || !TryGetWorldPosition(mousePos, out var worldPos) || !CanReach(worldPos)) return;
+        if (gridManager != null && playerToolController.CurrentTool == Tool.Pickaxe &&
+            gridManager.TryGetSprinkler(gridManager.WorldToCell(worldPos), out _))
+        {
+            UpdateFacingDirection(worldPos);
+            InteractWithCell(worldPos);
+            return;
+        }
         var destroyable = FindTarget<IDestroyable>(worldPos, out _);
         // The visible top of a rock can be outside its small foot collider.
         if (destroyable == null && gridManager != null &&

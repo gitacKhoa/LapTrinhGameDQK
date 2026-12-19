@@ -13,6 +13,7 @@ public sealed class InventoryCatalog : ScriptableObject
     internal Sprite OpenChest => openChest;
     [SerializeField] private PlacedLantern lanternPrefab;
     internal PlacedLantern LanternPrefab => lanternPrefab;
+    public Sprite sprinklerActiveA, sprinklerActiveB;
 
     [System.Serializable]
     internal sealed class WorldItemSettings

@@ -106,7 +106,7 @@ internal sealed class InventoryView
             if (!usable) continue;
             var stack = owner.Model[i];
             if (!stack.IsEmpty) used++;
-            slots[i].Draw(stack);
+            slots[i].Draw(stack, IsUpgraded(stack));
             slots[i].Root.EnableInClassList("inv-selected", i == owner.SelectedSlot);
             slots[i].Root.EnableInClassList("inv-hover", i == HoveredSlot);
         }
@@ -118,17 +118,20 @@ internal sealed class InventoryView
             {
                 var stack = owner.Chest.Contents[i];
                 if (!stack.IsEmpty) stored++;
-                chestSlots[i].Draw(stack);
+                chestSlots[i].Draw(stack, false);
                 chestSlots[i].Root.EnableInClassList("inv-hover", i == HoveredChestSlot);
             }
             chestUsage.text = $"{stored} / {chestSlots.Length} ô";
         }
         selectedCaption = ItemCaption(owner.SelectedStack.Item);
-        cursor.Draw(owner.Model.Cursor);
+        cursor.Draw(owner.Model.Cursor, IsUpgraded(owner.Model.Cursor));
         cursor.Root.EnableInClassList("inv-held", owner.IsOpen && !owner.Model.Cursor.IsEmpty);
         sort.EnableInClassList("inv-disabled", !owner.Model.Cursor.IsEmpty);
         UpdateDetails();
     }
+
+    private bool IsUpgraded(ItemStack stack) => !stack.IsEmpty && owner.Tools != null &&
+        owner.Tools.IsUpgraded(InventoryCatalog.Instance.GetTool(stack.Item));
 
     private string ItemCaption(ItemData item) =>
         owner.Chest == null && item != null && item.edible && item.energyRestore > 0
@@ -232,18 +235,21 @@ internal sealed class InventoryView
         public VisualElement Root { get; }
         private readonly VisualElement icon;
         private readonly Label count;
+        private readonly VisualElement upgrade;
 
         public SlotBinding(VisualElement root)
         {
             Root = root;
             icon = root.Q("slot-icon");
+            upgrade = root.Q("slot-upgrade");
             count = root.Q<Label>("slot-count");
         }
 
-        public void Draw(ItemStack stack)
+        public void Draw(ItemStack stack, bool upgraded)
         {
             icon.style.backgroundImage = stack.IsEmpty
                 ? new StyleBackground(StyleKeyword.None) : new StyleBackground(stack.Item.icon);
+            if (upgrade != null) upgrade.style.display = upgraded ? DisplayStyle.Flex : DisplayStyle.None;
             count.text = stack.Count > 1 ? stack.Count.ToString() : "";
         }
     }

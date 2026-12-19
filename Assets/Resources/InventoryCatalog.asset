@@ -46,7 +46,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3a41eb8b0e3f4e8bac1ff27b36484646, type: 2}
   - {fileID: 11400000, guid: 8fe6c5eea1364c95a60fe8b94d6d8669, type: 2}
   - {fileID: 11400000, guid: 4b5c42c77f6d4294a8dfa6373625012d, type: 2}
+  sprinklerActiveA: {fileID: 1924844026, guid: a0dd5bcb10a3910418934e028b747203, type: 3}
+  sprinklerActiveB: {fileID: 1957727741, guid: a0dd5bcb10a3910418934e028b747203, type: 3}
   items:
+  - {fileID: 11400000, guid: c48d1386234b44049eee748563a53cf7, type: 2}
   - {fileID: 11400000, guid: 367c57aef3d9eed40a20f97a7db306d6, type: 2}
   - {fileID: 11400000, guid: b9186c2721c9e8d4ea3df9f27c3a3ec3, type: 2}
   - {fileID: 11400000, guid: 3ae585a3e002a2147b7b4f83c534a66c, type: 2}

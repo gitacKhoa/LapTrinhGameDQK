@@ -209,3 +209,14 @@
 }
 
 #inv-main #inv-help { left: -86px; top: 578px; width: 920px; height: 56px; font-size: 18px; white-space: normal; }
+
+.inv-upgrade {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 16px;
+    height: 16px;
+    background-image: url("../Art/UI/Icons/icon_star.png");
+    -unity-background-image-tint-color: rgb(255, 213, 82);
+    display: none;
+}

@@ -36,6 +36,7 @@ public sealed class PlayerMenus : MonoBehaviour
     private MapView map;
     private PlayerInteraction interaction;
     private DialogueView dialogue;
+    private SmithView smith;
     private TradeView shop;
     private PlayerHusbandry husbandry;
     private HusbandryView penView;
@@ -55,7 +56,7 @@ public sealed class PlayerMenus : MonoBehaviour
 
     // Giữ cả frame đóng UI: cú nhấp / Enter / Escape này không được gửi xuống thế giới.
     public bool BlocksGameplay => isActiveAndEnabled &&
-        (InCutscene || home.IsOpen || trade.IsOpen || book?.IsOpen == true || sessionView?.IsOpen == true ||
+        (InCutscene || smith?.IsOpen == true || home.IsOpen || trade.IsOpen || book?.IsOpen == true || sessionView?.IsOpen == true ||
          penView?.IsOpen == true || map?.IsOpen == true || dialogue?.IsOpen == true ||
          closedFrame == Time.frameCount);
 
@@ -88,6 +89,7 @@ public sealed class PlayerMenus : MonoBehaviour
         hud.Q<Label>("book-key").text = journalKey.ToString();
         hud.Q<Label>("book-name").text = journal.Definition.title;
         shop = new TradeView(root.Q("trade-screen"), trade, inventory.Model, wallet, copy);
+        smith = new SmithView(root.Q("smith-screen"), GetComponent<PlayerToolController>(), wallet, CloseSmith);
         dialogue = new DialogueView(root.Q("dialogue-screen"), CloseDialogue);
         interaction = inventory.GetComponent<PlayerInteraction>();
         interaction.DialogueRequested += OpenDialogue;
@@ -125,6 +127,7 @@ public sealed class PlayerMenus : MonoBehaviour
         if (shop == null) return;
         interaction.DialogueRequested -= OpenDialogue;
         dialogue.Dispose();
+        smith.Dispose();
         inventory.Model.Changed -= shop.Refresh;
         inventory.VisibilityChanged -= RefreshOverlays;
         home.VisibilityChanged -= HomeChanged;
@@ -163,6 +166,11 @@ public sealed class PlayerMenus : MonoBehaviour
         var keys = Keyboard.current;
         if (InCutscene || keys == null || inventory.IsOpen) return;
         bool back = backKey != Key.None && keys[backKey].wasPressedThisFrame;
+        if (smith.IsOpen)
+        {
+            if (back) CloseSmith();
+            return;
+        }
         if (dialogue.IsOpen)
         {
             if (back) CloseDialogue();
@@ -204,6 +212,21 @@ public sealed class PlayerMenus : MonoBehaviour
             if (previousPageKey != Key.None && keys[previousPageKey].wasPressedThisFrame) book.Turn(-1);
             if (nextPageKey != Key.None && keys[nextPageKey].wasPressedThisFrame) book.Turn(1);
         }
+    }
+
+    internal void OpenSmith(ToolSmith npc)
+    {
+        if (!isActiveAndEnabled || inventory.BlocksGameplay || !session.Started) return;
+        animations.CancelPendingImpact();
+        smith.Open(npc, inventory.SelectedStack.Item);
+        RefreshOverlays();
+    }
+
+    private void CloseSmith()
+    {
+        smith.Close();
+        closedFrame = Time.frameCount;
+        RefreshOverlays();
     }
 
     private void OpenDialogue(NpcDialogue speaker)
@@ -295,7 +318,7 @@ public sealed class PlayerMenus : MonoBehaviour
     private void RefreshOverlays()
     {
         bool modal = home.IsOpen || book.IsOpen || map.IsOpen || shop.IsOpen ||
-            dialogue.IsOpen || penView.IsOpen || sessionView.IsOpen;
+            smith.IsOpen || dialogue.IsOpen || penView.IsOpen || sessionView.IsOpen;
         screen.EnableInClassList("has-modal", modal);
         hud.EnableInClassList("is-hidden", modal || inventory.IsOpen);
     }
@@ -311,6 +334,7 @@ public sealed class PlayerMenus : MonoBehaviour
     private void BalanceChanged()
     {
         coins.text = wallet.Balance.ToString();
+        smith.Refresh();
         shop.Refresh();
     }
 

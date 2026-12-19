@@ -15,7 +15,7 @@ public sealed class LanternLight : MonoBehaviour
     {
         source = GetComponent<Light2D>();
         intensity = source.intensity;
-        phase = Mathf.Repeat(GetInstanceID() * 0.37f, 256f);
+        phase = Mathf.Repeat(transform.position.x * 0.37f + transform.position.y * 0.61f, 256f);
     }
 
     private void OnEnable() => Update();

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ed6b31ea1a59b14091a7d38a9c0cea6, type: 3}
+  m_Name: Item_sprinkler
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  id: sprinkler
+  displayName: Máy tưới Basic
+  description: Đặt lên đất trống chưa cày. Dùng bình tưới nạp nước cho hai ngày; dùng cúp tháo máy.
+  category: 5
+  icon: {fileID: 1313284950, guid: a0dd5bcb10a3910418934e028b747203, type: 3}
+  maxStack: 999
+  buyPrice: 0
+  sellPrice: 0
+  edible: 0
+  energyRestore: 0

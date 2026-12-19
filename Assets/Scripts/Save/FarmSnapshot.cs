@@ -79,6 +79,14 @@ public sealed class FarmSnapshot
         public int lastCollectedDay;
     }
 
+    [Serializable]
+    private struct SavedSprinkler
+    {
+        public Vector3Int cell;
+        public int days;
+    }
+
+    [SerializeField] private List<SavedSprinkler> sprinklers;
     [SerializeField] private List<Plot> plots;
     [SerializeField] private List<Bridge> bridges;
     [SerializeField] private List<Chest> chests;
@@ -112,6 +120,9 @@ public sealed class FarmSnapshot
                     cell = chest.Cell,
                     slots = PlayerSnapshot.Slot.Capture(chest.Contents, StorageChest.Capacity)
                 });
+            save.sprinklers = new List<SavedSprinkler>();
+            foreach (var machine in world.Grid.Sprinklers)
+                save.sprinklers.Add(new SavedSprinkler { cell = machine.Cell, days = machine.DaysLeft });
             save.bridges = new List<Bridge>(world.Grid.Bridges.Count);
             foreach (var bridge in world.Grid.Bridges)
                 save.bridges.Add(new Bridge { cell = bridge.Key, vertical = bridge.Value });
@@ -178,6 +189,12 @@ public sealed class FarmSnapshot
                     return false;
                 world.SavedChests.Add(chest.cell, stacks);
             }
+        if (sprinklers != null)
+            foreach (var machine in sprinklers)
+                if (world.Grid == null || machine.days < 0 || machine.days > Sprinkler.Capacity ||
+                    machine.cell.z != 0 || !world.Grid.IsTillableGround(machine.cell) ||
+                    (world.Grid.Water != null && world.Grid.Water.HasTile(machine.cell)) ||
+                    !cells.Add(machine.cell)) return false;
         // Bản lưu cũ chưa có danh sách cầu.
         if (bridges != null)
             foreach (var bridge in bridges)
@@ -224,6 +241,10 @@ public sealed class FarmSnapshot
             }
         }
 
+        world.Grid?.ClearSprinklers();
+        if (sprinklers != null)
+            foreach (var machine in sprinklers)
+                world.Grid.CreateSprinkler(machine.cell, machine.days);
         world.Grid?.ClearPlots();
         world.Grid?.ClearBridges();
         if (bridges != null)

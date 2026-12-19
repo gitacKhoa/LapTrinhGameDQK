@@ -22,7 +22,18 @@ public class PlayerToolController : MonoBehaviour
     public ToolType CurrentTool => ToolFor(Inventory.SelectedStack);
 
     internal const int MaxUpgradeMask = 7;
-    internal int UpgradeMask { get; set; }
+    private int upgradeMask;
+    internal event System.Action UpgradesChanged;
+    internal int UpgradeMask
+    {
+        get => upgradeMask;
+        set
+        {
+            if (upgradeMask == value) return;
+            upgradeMask = value;
+            UpgradesChanged?.Invoke();
+        }
+    }
 
     internal static int UpgradeBit(ToolType tool) => tool switch
     {

@@ -50,3 +50,12 @@ MonoBehaviour:
     output:
       item: {fileID: 11400000, guid: 7697ef7b42364068a4f89147224cf169, type: 2}
       count: 1
+  - staminaCost: 2
+    ingredients:
+    - item: {fileID: 11400000, guid: 24d60cafd6907954488b671a7b93a4e8, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: ec74168e55b210d428b461a31baf6971, type: 2}
+      count: 5
+    output:
+      item: {fileID: 11400000, guid: c48d1386234b44049eee748563a53cf7, type: 2}
+      count: 1

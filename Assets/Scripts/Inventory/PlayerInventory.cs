@@ -117,8 +117,12 @@ public sealed class PlayerInventory : MonoBehaviour
         vitals = GetComponent<PlayerData>();
     }
 
+    internal PlayerToolController Tools { get; private set; }
+
     private void OnEnable()
     {
+        Tools = GetComponent<PlayerToolController>();
+        if (Tools != null) Tools.UpgradesChanged += RefreshView;
         Model.Changed += RefreshView;
         BindDocument();
         RefreshLight();
@@ -149,6 +153,7 @@ public sealed class PlayerInventory : MonoBehaviour
     private void OnDisable()
     {
         if (IsOpen) SetOpen(false);
+        if (Tools != null) Tools.UpgradesChanged -= RefreshView;
         Model.Changed -= RefreshView;
         if (carriedLight != null) carriedLight.gameObject.SetActive(false);
         view?.Hide();

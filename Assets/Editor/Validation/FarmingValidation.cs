@@ -111,6 +111,7 @@ public static class FarmingValidation
             Check(farm.IsTilled(cell) && soil.HasTile(cell), "Empty plots survive two dry days");
             farm.AdvanceDay();
             Check(!farm.IsTilled(cell) && !soil.HasTile(cell), "Empty dry plots also expire");
+            ValidateSprinkler(scene, farm, ground, grass, catalog);
             ValidateLateSowing(scene, farm, plants, carrot);
 
             foreach (var id in new[] { "carrot", "wheat", "corn", "tomato", "strawberry", "pumpkin", "potato" })
@@ -156,6 +157,43 @@ public static class FarmingValidation
             UnityEngine.Object.DestroyImmediate(grass);
             Random.state = randomState;
         }
+    }
+
+    private static void ValidateSprinkler(Scene scene, GridManager farm, Tilemap ground, Tile grass,
+        InventoryCatalog catalog)
+    {
+        var original = FarmSnapshot.Capture(scene);
+        var origin = new Vector3Int(12, 12, 0);
+        var plots = new List<Vector3Int>();
+        for (int x = -2; x <= 2; x++)
+            for (int y = -2; y <= 2; y++)
+            {
+                var cell = origin + new Vector3Int(x, y, 0);
+                ground.SetTile(cell, grass);
+                if (cell != origin) plots.Add(cell);
+            }
+        typeof(GridManager).GetMethod("CreateSprinkler", PrivateInstance)
+            .Invoke(farm, new object[] { origin, 0 });
+        var machine = farm.GetComponentInChildren<Sprinkler>();
+        var footprint = machine.GetComponent<ObjectPlacementData>();
+        footprint.SetPlacementCell(origin);
+        Check(footprint.BottomLeftCell == origin && !farm.TillCell(origin), "Machine occupies exactly its origin");
+        Check(farm.TillCell(plots[0]) && !farm.GetTileState(plots[0]).IsWet, "New machine starts empty");
+        typeof(Sprinkler).GetMethod("Refill", PrivateInstance).Invoke(machine, null);
+        Check(farm.GetTileState(plots[0]).IsWet, "Refill irrigates immediately");
+        foreach (var cell in plots.Skip(1)) Check(farm.TillCell(cell), "Till near a running sprinkler");
+        Check(farm.GetTileState(origin + Vector3Int.right).IsWet, "New nearby plot receives water");
+        farm.AdvanceDay();
+        Check(plots.Count(cell => farm.GetTileState(cell).IsWet) == 10 &&
+            !farm.GetTileState(plots[0]).IsWet, "Day two: ten closest, not ten additional dry tiles");
+        var saved = JsonUtility.FromJson<FarmSnapshot>(JsonUtility.ToJson(FarmSnapshot.Capture(scene)));
+        saved.Restore(scene, catalog);
+        Check(farm.GetComponentsInChildren<Sprinkler>().Length == 1, "Load replaces sprinkler instead of cloning it");
+        farm.AdvanceDay();
+        Check(plots.All(cell => !farm.GetTileState(cell).IsWet), "Loading day two does not refill the tank");
+        typeof(GridManager).GetMethod("ClearSprinklers", PrivateInstance).Invoke(farm, null);
+        Check(!farm.IsOccupiedByObject(origin), "Removing sprinkler frees footprint");
+        original.Restore(scene, catalog);
     }
 
     private static void ValidateLateSowing(Scene scene, GridManager farm, Tilemap plants, CropData carrot)

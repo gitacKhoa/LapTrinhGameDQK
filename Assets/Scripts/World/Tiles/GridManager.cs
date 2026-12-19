@@ -41,6 +41,39 @@ public class GridManager : MonoBehaviour
     [SerializeField] private Transform objectsRoot;
 
     private readonly Dictionary<Vector3Int, TileState> tileStates = new();
+    private readonly Dictionary<Vector3Int, Sprinkler> sprinklers = new();
+    internal IEnumerable<Sprinkler> Sprinklers => sprinklers.Values;
+    internal bool TryGetSprinkler(Vector3Int cell, out Sprinkler machine) => sprinklers.TryGetValue(cell, out machine);
+
+    internal bool CanPlaceSprinkler(Vector3Int cell) =>
+        CanTill(cell) && !bridges.ContainsKey(cell) && (waterTilemap == null || !waterTilemap.HasTile(cell));
+
+    internal void CreateSprinkler(Vector3Int cell, int days)
+    {
+        var obj = new GameObject("Máy tưới Basic");
+        obj.SetActive(false);
+        SceneManager.MoveGameObjectToScene(obj, gameObject.scene);
+        obj.transform.SetParent(objectsRoot != null ? objectsRoot : transform, true);
+        obj.transform.position = CellToWorld(cell) - Vector3.up * grid.cellSize.y * 0.5f;
+        var machine = obj.AddComponent<Sprinkler>();
+        machine.Initialize(this, cell, days);
+        sprinklers.Add(cell, machine);
+        obj.SetActive(true);
+    }
+
+    internal void RemoveSprinkler(Sprinkler machine)
+    {
+        sprinklers.Remove(machine.Cell);
+        machine.gameObject.SetActive(false);
+        if (Application.isPlaying) Destroy(machine.gameObject);
+        else DestroyImmediate(machine.gameObject);
+    }
+
+    internal void ClearSprinklers()
+    {
+        foreach (var machine in new List<Sprinkler>(sprinklers.Values)) RemoveSprinkler(machine);
+    }
+
     private readonly HashSet<Vector3Int> authoredSoil = new();
     private readonly PlacedObjectIndex placedObjects = new();
     private readonly List<Vector3Int> activeCells = new();
@@ -135,6 +168,7 @@ public class GridManager : MonoBehaviour
 
     public void AdvanceDay()
     {
+        foreach (var machine in sprinklers.Values) machine.Irrigate();
         // Only visit cultivated plots. SetTileState may remove a plot during this pass.
         activeCells.Clear();
         activeCells.AddRange(tileStates.Keys);
@@ -144,6 +178,7 @@ public class GridManager : MonoBehaviour
             state.AdvanceDay(dryDaysUntilRemoval, growthPerWateredDay, fertilizerGrowthBonus);
             SetTileState(cell, state);
         }
+        foreach (var machine in sprinklers.Values) machine.EndDay();
     }
 
     public void RefreshPlacementObjects()
@@ -319,8 +354,15 @@ public class GridManager : MonoBehaviour
     public void TillNewCell(Vector3Int cell) => TillCell(cell);
     public void WaterCell(Vector3Int cell) => WaterTilledCell(cell);
 
-    public bool TillCell(Vector3Int cell) =>
-        CanTill(cell) && SetTileState(cell, new TileState { IsTilled = true, IsWet = raining });
+    public bool TillCell(Vector3Int cell)
+    {
+        if (!CanTill(cell) || !SetTileState(cell, new TileState { IsTilled = true, IsWet = raining })) return false;
+        for (int y = -2; y <= 2; y++)
+            for (int x = -2; x <= 2; x++)
+                if (sprinklers.TryGetValue(cell + new Vector3Int(x, y, 0), out var machine))
+                    machine.Irrigate();
+        return true;
+    }
 
     public bool WaterTilledCell(Vector3Int cell)
     {

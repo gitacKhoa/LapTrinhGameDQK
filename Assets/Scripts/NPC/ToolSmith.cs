@@ -5,10 +5,13 @@ using Tool = PlayerToolController.ToolType;
 public sealed class ToolSmith : MonoBehaviour, IInteractable
 {
     [SerializeField, Min(1)] private int price = 150;
-    private const float ConfirmationSeconds = 6f;
-    private PlayerController customer;
-    private Tool quotedTool;
-    private float expires;
+    internal int Price => price;
+    internal event System.Action Unavailable;
+
+    internal void SetTalking(bool talking)
+    {
+        if (TryGetComponent<NPCWander>(out var wander)) wander.SetTalking(talking);
+    }
 
     public bool CanInteract(PlayerController player) =>
         isActiveAndEnabled && player != null && !player.NavigationBlocked &&
@@ -19,32 +22,25 @@ public sealed class ToolSmith : MonoBehaviour, IInteractable
         if (!CanInteract(player)) return;
         var tools = player.GetComponent<PlayerToolController>();
         var inventory = player.GetComponent<PlayerInventory>();
-        var wallet = player.GetComponent<PlayerWallet>();
-        var tool = tools.CurrentTool;
+        if (PlayerToolController.UpgradeBit(tools.CurrentTool) == 0)
+        {
+            inventory.Notify("Thợ nâng cấp: hãy cầm bình tưới, cúp hoặc rìu.");
+            return;
+        }
+        player.GetComponent<PlayerMenus>().OpenSmith(this);
+    }
+
+    internal bool TryUpgrade(PlayerToolController tools, PlayerWallet wallet, Tool tool)
+    {
         int bit = PlayerToolController.UpgradeBit(tool);
-        if (bit == 0 || tools.IsUpgraded(tool))
-        {
-            customer = null;
-            inventory.Notify(bit == 0 ? "Thợ nâng cấp: hãy cầm bình tưới, cúp hoặc rìu." : "Công cụ này đã nâng cấp.");
-            return;
-        }
-        if (customer != player || quotedTool != tool || Time.unscaledTime > expires)
-        {
-            customer = player;
-            quotedTool = tool;
-            expires = Time.unscaledTime + ConfirmationSeconds;
-            string effect = tool == Tool.WateringCan ? "tưới 3×3" : "gấp đôi lực đánh";
-            inventory.Notify($"Nâng cấp: {effect}, {price} xu. Nhấp phải lần nữa để đồng ý.");
-            return;
-        }
-        customer = null;
-        bool upgraded = wallet.TryExchange(-price, () =>
+        if (!isActiveAndEnabled || bit == 0 || tools.CurrentTool != tool || tools.IsUpgraded(tool))
+            return false;
+        return wallet.TryExchange(-price, () =>
         {
             tools.UpgradeMask |= bit;
             return true;
         });
-        inventory.Notify(upgraded ? "Đã nâng cấp công cụ!" : "Không đủ xu hoặc ví đang bận.");
     }
 
-    private void OnDisable() => customer = null;
+    private void OnDisable() => Unavailable?.Invoke();
 }
