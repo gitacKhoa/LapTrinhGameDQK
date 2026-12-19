@@ -16,6 +16,10 @@ public class ItemData : ScriptableObject
 
     [Header("Hiển thị")]
     public Sprite icon;                // 16x16, từ items_16.png
+    [SerializeField] private bool isLightSource;
+    [SerializeField] private bool isPlaceable;
+    internal bool IsLightSource => isLightSource;
+    internal bool IsPlaceable => isPlaceable;
 
     [Header("Kinh tế / túi đồ")]
     [Min(1)] public int maxStack = 99;

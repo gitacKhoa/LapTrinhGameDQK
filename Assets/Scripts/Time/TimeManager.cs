@@ -25,6 +25,9 @@ namespace Core
         [SerializeField, Range(0, 23)] private int startHour = DayStartHour;
         [SerializeField, Range(0, 59)] private int startMinute = 0;
 
+        [SerializeField] private WeatherManager weather = new();
+        public WeatherManager Weather => weather;
+
         public int WakeHour => wakeHour;
         public int Day { get; private set; }
         public int Hour { get; private set; }
@@ -66,13 +69,14 @@ namespace Core
         }
 
         // Khôi phục thời điểm, không kết thúc ngày hiện tại hay cho cây lớn thêm.
-        internal void RestoreTime(int day, int hour, int minute, float progress)
+        internal void RestoreTime(int day, int hour, int minute, float progress, WeatherType savedWeather = WeatherType.Sunny)
         {
             Day = day;
             Hour = hour;
             Minute = minute;
             minuteTimer = progress * realSecondsPerGameMinute;
 
+            weather.Apply(savedWeather);
             OnDayStarted?.Invoke(Day);
             OnHourChanged?.Invoke(Hour);
             OnMinuteChanged?.Invoke(Hour, Minute);
@@ -127,6 +131,7 @@ namespace Core
             Minute = 0;
             minuteTimer = 0f;
 
+            weather.RollDay();
             OnDayStarted?.Invoke(Day);
             OnHourChanged?.Invoke(Hour);
             OnMinuteChanged?.Invoke(Hour, Minute);

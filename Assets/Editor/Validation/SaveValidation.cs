@@ -53,6 +53,7 @@ public static class SaveValidation
                 version = GameSnapshot.CurrentVersion, scene = "Test", playerName = "An", farmName = "Vườn Mộc",
                 position = Vector3.left, facing = Vector2.up, health = 75, stamina = 80,
                 day = 2, hour = 13, minute = 47, minuteProgress = 0.25f,
+                weather = Core.WeatherType.Rainy,
                 player = PlayerSnapshot.Capture(inventory, wallet, journal), farm = FarmSnapshot.Capture(scene)
             };
             bool Valid(GameSnapshot s) => s.ValidHeader("Test", 100, 100) &&
@@ -65,6 +66,7 @@ public static class SaveValidation
             store.Write(data);
             var loaded = store.Read(Valid, out bool backup);
             Check(!backup && loaded != null && loaded.day == 3 && loaded.minuteProgress == 0.25f &&
+                  loaded.weather == Core.WeatherType.Rainy &&
                   loaded.farmName == "Vườn Mộc" && loaded.position == Vector3.left, "Round-trip");
             Check(!loaded.ValidHeader("Other", 100, 100), "Wrong map");
             loaded.player.slots[8].itemId = "unknown";
@@ -122,6 +124,9 @@ public static class SaveValidation
         try
         {
             var roots = scene.GetRootGameObjects();
+            var rain = new SerializedObject(roots.SelectMany(r => r.GetComponentsInChildren<RainEffects>()).Single());
+            foreach (var field in new[] { "drop", "particleMaterial", "ambience" })
+                Check(rain.FindProperty(field).objectReferenceValue != null, "Rain reference " + field);
             var player = roots.SelectMany(r => r.GetComponentsInChildren<PlayerController>()).Single();
             var session = roots.SelectMany(r => r.GetComponentsInChildren<GameSession>()).Single();
             var menus = roots.SelectMany(r => r.GetComponentsInChildren<PlayerMenus>()).Single();

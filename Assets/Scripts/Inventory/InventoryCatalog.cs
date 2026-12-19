@@ -9,6 +9,10 @@ public sealed class InventoryCatalog : ScriptableObject
 
     public ItemData[] items;
     public Sprite dropShadow;
+    [SerializeField] private Sprite openChest;
+    internal Sprite OpenChest => openChest;
+    [SerializeField] private PlacedLantern lanternPrefab;
+    internal PlacedLantern LanternPrefab => lanternPrefab;
 
     [System.Serializable]
     internal sealed class WorldItemSettings

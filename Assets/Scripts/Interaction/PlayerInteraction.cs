@@ -113,7 +113,7 @@ public class PlayerInteraction : MonoBehaviour
             !TryGetWorldPosition(screenPosition, out var point)) return false;
         var cell = gridManager.WorldToCell(point);
         center = gridManager.CellToWorld(cell);
-        inRange = CanReach(point) && (cellInteraction?.HoldingPlank != true || gridManager.CanPlaceBridge(cell));
+        inRange = CanReach(point) && (cellInteraction?.CanTarget(cell) ?? true);
         return true;
     }
 

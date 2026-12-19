@@ -13,7 +13,16 @@ public class CellInteraction
     private readonly GridManager grid;
     private readonly PlayerInventory inventory;
 
-    internal bool HoldingPlank => inventory != null && inventory.SelectedStack.Item?.id == "plank";
+    private string SelectedItem => inventory != null ? inventory.SelectedStack.Item?.id : null;
+
+    internal bool CanTarget(Vector3Int cell) => SelectedItem switch
+    {
+        "plank" => grid.CanPlaceBridge(cell),
+        StorageChest.ItemId => grid.CanPlaceGroundObject(cell, inventory.transform.position),
+        PlacedLantern.ItemId => inventory.SelectedStack.Item.IsPlaceable &&
+            grid.CanPlaceGroundObject(cell, inventory.transform.position),
+        _ => true
+    };
 
     public CellInteraction(GridManager gridManager, PlayerInventory inventory, JournalEvents events = null,
         PlayerAudio audio = null)
@@ -31,7 +40,7 @@ public class CellInteraction
         Vector3Int cell,
         PlayerToolController.ToolType tool, PlayToolAction play)
     {
-        if (HoldingPlank) return PlaceBridge(cell, play);
+        if (SelectedItem is "plank" or StorageChest.ItemId or PlacedLantern.ItemId) return PlaceItem(cell, play);
         // A watering can can maintain a ripe plant without picking it.
         if (tool == PlayerToolController.ToolType.WateringCan) return wateringHandler.Execute(cell, play, tools != null && tools.IsUpgraded(tool));
         if (cropHandler.Execute(cell, play)) return true;
@@ -48,17 +57,28 @@ public class CellInteraction
         return false;
     }
 
-    private bool PlaceBridge(Vector3Int cell, PlayToolAction play)
+    private bool PlaceItem(Vector3Int cell, PlayToolAction play)
     {
-        if (inventory.BlocksGameplay || !grid.CanPlaceBridge(cell)) return false;
+        if (inventory.BlocksGameplay || !CanTarget(cell)) return false;
         int slot = inventory.SelectedSlot;
+        var item = inventory.SelectedStack.Item;
         return play(PlayerAnimationController.Anim.Harvest, () =>
         {
             if (inventory == null || grid == null || inventory.BlocksGameplay ||
-                inventory.SelectedSlot != slot || !HoldingPlank ||
-                !grid.TryPlaceBridge(cell, inventory.transform.position)) return false;
+                inventory.SelectedSlot != slot || inventory.SelectedStack.Item != item) return false;
+            if (item.id == "plank")
+            {
+                if (!grid.TryPlaceBridge(cell, inventory.transform.position)) return false;
+            }
+            else
+            {
+                if (!CanTarget(cell)) return false;
+                var catalog = InventoryCatalog.Instance;
+                if (item.id == PlacedLantern.ItemId) catalog.LanternPrefab.Spawn(grid, cell);
+                else StorageChest.Spawn(grid, cell, catalog);
+            }
             inventory.Model.Take(slot, 1);
-            journal?.Farm(FarmAction.BuildBridge);
+            if (item.id == "plank") journal?.Farm(FarmAction.BuildBridge);
             return true;
         });
     }

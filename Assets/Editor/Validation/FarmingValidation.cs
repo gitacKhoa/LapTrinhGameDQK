@@ -2,11 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Core;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.Tilemaps;
+using UnityEngine.UIElements;
 using Random = UnityEngine.Random;
 
 // Edit Mode: run from the menu or with -executeMethod FarmingValidation.Run.
@@ -138,6 +141,8 @@ public static class FarmingValidation
             Check(farm.GetTileState(cell).IsWilted, "Configured crop wilts on the third dry day");
             farm.AdvanceDay();
             Check(!farm.IsTilled(cell), "Configured drought clears the plot on the fourth dry day");
+            ValidateChests(scene, farm, ground, grass);
+            ValidateLanternAndRain(scene, farm, ground, grass, carrot);
             Debug.Log($"FARMING_VALIDATION_OK: {checks} checks passed.");
         }
         finally
@@ -222,6 +227,120 @@ public static class FarmingValidation
             plants.GetSprite(cell) == carrot.GetSprite(1, false), "Restore exact crop state and sprite");
         Check(axeTarget.CanTakeHit && trunk.currentHealth == trunk.InitialHealth - 1 &&
             !rock.gameObject.activeSelf && rock.Health == 0, "Restore partial damage and depletion");
+    }
+
+    private static void ValidateLanternAndRain(Scene scene, GridManager farm, Tilemap ground, Tile grass, CropData crop)
+    {
+        var catalog = InventoryCatalog.Instance;
+        var lantern = catalog.GetItem("lantern");
+        var first = Vector3Int.right * 4;
+        var second = first + Vector3Int.right;
+        ground.SetTile(first, grass);
+        ground.SetTile(second, grass);
+        var obj = NewObject(scene, "Lantern test", typeof(PlayerInventory), typeof(PlayerController));
+        var bag = obj.GetComponent<PlayerInventory>();
+        Invoke(bag, "OnEnable");
+        bag.Add(lantern, 1);
+        var carried = bag.GetComponentInChildren<Light2D>();
+        Check(carried && carried.lightType == Light2D.LightType.Point && carried.pointLightOuterRadius > 1f,
+            "Equip point light");
+        bag.SelectSlot(1);
+        Check(!carried.isActiveAndEnabled, "Unequip lantern");
+        bag.SelectSlot(0);
+        var actions = new CellInteraction(farm, bag);
+        bool Place(Vector3Int cell) => actions.Interact(cell, PlayerToolController.ToolType.None, (_, impact) => impact());
+        Check(!Place(Vector3Int.left) && Place(first) && !carried.isActiveAndEnabled &&
+            bag.Model.CountOf(lantern) == 0 && !farm.CanTill(first), "Place one lantern on clear ground");
+        var snapshot = JsonUtility.FromJson<FarmSnapshot>(JsonUtility.ToJson(FarmSnapshot.Capture(scene)));
+        snapshot.Restore(scene, catalog);
+        var placed = farm.GetComponentsInChildren<PlacedLantern>().Single();
+        Check(placed.transform.position == farm.CellToWorld(first) && placed.GetComponentInChildren<Light2D>() &&
+            placed.GetComponent<SpriteRenderer>().sprite == lantern.icon, "Lantern restored with sprite and light");
+        var player = obj.GetComponent<PlayerController>();
+        bag.Add(catalog.GetItem("hoe"), bag.Model.UsableCapacity);
+        placed.Interact(player);
+        Check(placed && bag.Model.CountOf(lantern) == 0, "Full bag keeps placed lantern");
+        bag.Model.Take(0, 1);
+        placed.Interact(player);
+        Check(!placed && bag.Model.CountOf(lantern) == 1 && carried.isActiveAndEnabled, "Recover lantern once");
+        Invoke(bag, "OnDisable");
+
+        var clock = NewObject(scene, "Rain test", typeof(TimeManager)).GetComponent<TimeManager>();
+        var settings = new SerializedObject(clock);
+        void SetChance(float chance)
+        {
+            settings.FindProperty("weather.rainChance").floatValue = chance;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+        }
+        SetChance(1f);
+        clock.OnDayEnded += _ => farm.AdvanceDay();
+        clock.Weather.OnWeatherChanged += (Action<WeatherType>)typeof(GridManager).GetMethod("ApplyWeather",
+            PrivateInstance).CreateDelegate(typeof(Action<WeatherType>), farm);
+        Check(farm.TillCell(first) && farm.TryPlant(first, crop), "Plant on recovered cell");
+        clock.EndDay();
+        Check(farm.GetTileState(first).IsWet && farm.GetTileState(first).DaysGrown == 0 &&
+            !farm.WaterTilledCell(first) && farm.TillCell(second) && farm.GetTileState(second).IsWet,
+            "Rain waters existing and new plots without premature growth");
+        clock.EndDay();
+        Check(farm.GetTileState(first).IsWet && farm.GetTileState(first).DaysGrown == 2, "Consecutive rainy days");
+        SetChance(0f);
+        clock.EndDay();
+        Check(!farm.GetTileState(first).IsWet && farm.GetTileState(first).DaysGrown == Mathf.Min(4, crop.TotalDaysToReady),
+            "Sunny day follows normal growth");
+    }
+
+    private static void ValidateChests(Scene scene, GridManager farm, Tilemap ground, Tile grass)
+    {
+        var catalog = InventoryCatalog.Instance;
+        var wood = catalog.GetItem("wood");
+        var item = catalog.GetItem("chest");
+        var book = AssetDatabase.LoadAssetAtPath<CraftingBook>("Assets/Data/CraftingBook.asset");
+        var recipe = book.recipes.Single(r => r.output.item == item);
+        var bag = NewObject(scene, "Chest test", typeof(PlayerInventory)).GetComponent<PlayerInventory>();
+        var craft = new CraftingService(bag.Model, book);
+        bag.Add(wood, 20);
+        Check(craft.Execute(recipe) == CraftingResult.Success && craft.Execute(recipe) == CraftingResult.Success &&
+            bag.Model.CountOf(wood) == 0 && bag.Model.CountOf(item) == 2, "Craft two chests");
+        bag.SelectSlot(1);
+        var actions = new CellInteraction(farm, bag);
+        bool Place(Vector3Int cell) => actions.Interact(cell, PlayerToolController.ToolType.None, (_, impact) => impact());
+        var first = Vector3Int.left;
+        var second = Vector3Int.left * 2;
+        ground.SetTile(second, grass);
+        Check(!Place(Vector3Int.right) && Place(first) && !Place(first) && bag.Model.CountOf(item) == 1,
+            "Blocked placement does not spend a chest");
+        Check(Place(second) && bag.Model.CountOf(item) == 0 && !farm.CanTill(second), "Chest occupies one cell");
+
+        InventoryModel Contents(Vector3Int cell)
+        {
+            Check(farm.TryGetPlacedObject(cell, out var placed), "Placed chest in index");
+            return (InventoryModel)typeof(StorageChest).GetProperty("Contents", PrivateInstance)
+                .GetValue(placed.GetComponent<StorageChest>());
+        }
+        var chest = Contents(first);
+        var ui = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Inventory.uxml").CloneTree();
+        for (int i = 0; i < chest.UsableCapacity; i++)
+            Check(ui.Q($"chest-slot-{i}")?.Q("slot-icon") != null, "Chest slot binding");
+        var move = typeof(InventoryModel).GetMethod("TransferTo", PrivateInstance);
+        int Transfer(InventoryModel from, InventoryModel to, int count) =>
+            (int)move.Invoke(from, new object[] { 0, to, count });
+        bag.Add(wood, 7);
+        Check(Transfer(bag.Model, chest, 7) == 7 && Transfer(chest, bag.Model, 1) == 1 &&
+            chest.CountOf(wood) == 6 && bag.Model.CountOf(wood) == 1, "Deposit stack and withdraw one");
+        var other = Contents(second);
+        int full = other.UsableCapacity * wood.maxStack;
+        other.Add(wood, full - 1);
+        Check(Transfer(chest, other, 6) == 1 && Transfer(chest, other, 5) == 0 && chest.CountOf(wood) == 5,
+            "Full destination preserves overflow");
+        string json = JsonUtility.ToJson(FarmSnapshot.Capture(scene));
+        var saved = JsonUtility.FromJson<FarmSnapshot>(json);
+        Check(saved.IsValid(scene, catalog) &&
+            !JsonUtility.FromJson<FarmSnapshot>(json.Replace("\"wood\"", "\"unknown\"")).IsValid(scene, catalog),
+            "Validate stored items");
+        chest.Take(0, 5);
+        saved.Restore(scene, catalog);
+        Check(farm.GetComponentsInChildren<StorageChest>().Length == 2 && Contents(first).CountOf(wood) == 5 &&
+            Contents(second).CountOf(wood) == full, "Restore independent chests without duplicates");
     }
 
     private static void ValidateCrop(GridManager farm, Tilemap plants, Vector3Int cell, CropData crop)

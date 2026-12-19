@@ -48,6 +48,7 @@ public class GridManager : MonoBehaviour
     private readonly List<Tilemap> surfaceTilemaps = new();
     private FarmTileView farmView;
     private TimeManager clock;
+    private bool raining;
 
     private void Awake()
     {
@@ -91,16 +92,42 @@ public class GridManager : MonoBehaviour
     private void BindClock()
     {
         if (!Application.isPlaying || clock == TimeManager.Instance) return;
-        if (clock != null) clock.OnDayEnded -= EndDay;
+        UnbindClock();
         clock = TimeManager.Instance;
-        if (clock != null) clock.OnDayEnded += EndDay;
+        if (clock == null) return;
+        clock.OnDayEnded += EndDay;
+        clock.Weather.OnWeatherChanged += ApplyWeather;
+        ApplyWeather(clock.Weather.Current);
     }
 
     private void OnDisable()
     {
         ObjectPlacementData.PlacementChanged -= UpdatePlacement;
-        if (clock != null) clock.OnDayEnded -= EndDay;
+        UnbindClock();
+    }
+
+    private void UnbindClock()
+    {
+        if (clock == null) return;
+        clock.OnDayEnded -= EndDay;
+        clock.Weather.OnWeatherChanged -= ApplyWeather;
         clock = null;
+        raining = false;
+    }
+
+    private void ApplyWeather(WeatherType weather)
+    {
+        raining = weather == WeatherType.Rainy;
+        if (!raining) return;
+        activeCells.Clear();
+        activeCells.AddRange(tileStates.Keys);
+        foreach (var cell in activeCells)
+        {
+            var state = tileStates[cell];
+            if (state.IsWet) continue;
+            state.IsWet = true;
+            SetTileState(cell, state);
+        }
     }
 
     private void OnDestroy() => farmView?.Release();
@@ -186,6 +213,21 @@ public class GridManager : MonoBehaviour
                 return true;
         return false;
     }
+
+    internal bool CanRestoreGroundObject(Vector3Int cell) =>
+        grid != null && GetGroundTile(cell) != null && (waterTilemap == null || !waterTilemap.HasTile(cell));
+
+    internal bool CanPlaceGroundObject(Vector3Int cell, Vector3 playerPosition)
+    {
+        if (!CanRestoreGroundObject(cell) || IsTilled(cell) || IsBlocked(cell) || WorldToCell(playerPosition) == cell)
+            return false;
+
+        // Kiểm tra cả mép ô để không đặt lên nhân vật hoặc vật nuôi.
+        return gameObject.scene.GetPhysicsScene2D().OverlapBox(CellToWorld(cell),
+            Vector2.one * GroundObjectWidth, 0f, new ContactFilter2D { useTriggers = false }, obstacles) == 0;
+    }
+
+    internal const float GroundObjectWidth = 0.9f;
 
     internal bool CanRestoreBridge(Vector3Int cell) =>
         farmView != null && waterTilemap != null && horizontalBridge != null && verticalBridge != null &&
@@ -278,7 +320,7 @@ public class GridManager : MonoBehaviour
     public void WaterCell(Vector3Int cell) => WaterTilledCell(cell);
 
     public bool TillCell(Vector3Int cell) =>
-        CanTill(cell) && SetTileState(cell, new TileState { IsTilled = true });
+        CanTill(cell) && SetTileState(cell, new TileState { IsTilled = true, IsWet = raining });
 
     public bool WaterTilledCell(Vector3Int cell)
     {

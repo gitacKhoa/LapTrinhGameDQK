@@ -117,6 +117,7 @@ public sealed class GameSession : MonoBehaviour
                 position = player.transform.position, facing = animations.FacingDirection,
                 health = vitals.CurrentHealth, stamina = vitals.CurrentStamina,
                 day = clock.Day, hour = clock.Hour, minute = clock.Minute, minuteProgress = clock.MinuteProgress,
+                weather = clock.Weather.Current,
                 player = PlayerSnapshot.Capture(inventory, wallet, journal),
                 farm = FarmSnapshot.Capture(gameObject.scene)
             };
@@ -149,7 +150,7 @@ public sealed class GameSession : MonoBehaviour
         player.transform.position = data.position;
         body.position = data.position;
         animations.SetFacingDirection(data.facing);
-        clock.RestoreTime(data.day, data.hour, data.minute, data.minuteProgress);
+        clock.RestoreTime(data.day, data.hour, data.minute, data.minuteProgress, data.weather);
         PlayerName = data.playerName;
         FarmName = data.farmName;
         return true;

@@ -10,6 +10,34 @@ public sealed class PlayerSnapshot
     {
         public string itemId;
         public int count;
+
+        internal static Slot[] Capture(InventoryModel model, int capacity)
+        {
+            var result = new Slot[capacity];
+            for (int i = 0; i < capacity; i++)
+            {
+                var stack = model[i];
+                if (!stack.IsEmpty) result[i] = new Slot { itemId = stack.Item.id, count = stack.Count };
+            }
+            return result;
+        }
+
+        internal static bool TryResolve(Slot[] saved, int capacity, InventoryCatalog catalog, out ItemStack[] stacks)
+        {
+            stacks = null;
+            if (saved == null || saved.Length != capacity) return false;
+            stacks = new ItemStack[capacity];
+            for (int i = 0; i < saved.Length; i++)
+            {
+                var slot = saved[i];
+                if (slot.count == 0 && string.IsNullOrEmpty(slot.itemId)) continue;
+                if (slot.count <= 0 || string.IsNullOrWhiteSpace(slot.itemId)) return false;
+                var item = catalog.GetItem(slot.itemId);
+                if (item == null || slot.count > InventoryModel.StackLimit(item)) return false;
+                stacks[i] = new ItemStack(item, slot.count);
+            }
+            return true;
+        }
     }
 
     [Serializable]
@@ -40,15 +68,9 @@ public sealed class PlayerSnapshot
             balance = wallet.Balance,
             hasWatchedGrandpaCutscene = journal.HasWatchedGrandpaCutscene,
             selectedSlot = inventory.SelectedSlot,
-            slots = new Slot[InventoryModel.Capacity],
+            slots = Slot.Capture(inventory.Model, InventoryModel.Capacity),
             quests = new Quest[pages.Length]
         };
-        for (int i = 0; i < snapshot.slots.Length; i++)
-        {
-            var stack = inventory.Model[i];
-            if (!stack.IsEmpty)
-                snapshot.slots[i] = new Slot { itemId = stack.Item.id, count = stack.Count };
-        }
         for (int i = 0; i < pages.Length; i++)
         {
             var page = pages[i];
@@ -82,21 +104,12 @@ public sealed class PlayerSnapshot
     {
         stacks = null;
         progress = null;
-        if (journalRevision < 0 || journalRevision > 1 || toolUpgrades < 0 || toolUpgrades > PlayerToolController.MaxUpgradeMask || balance < 0 || (uint)selectedSlot >= InventoryModel.HotbarSize ||
-            slots == null || slots.Length != InventoryModel.Capacity ||
+        if (journalRevision < 0 || journalRevision > 1 ||
+            toolUpgrades < 0 || toolUpgrades > PlayerToolController.MaxUpgradeMask ||
+            balance < 0 || (uint)selectedSlot >= InventoryModel.HotbarSize ||
             catalog == null || catalog.items == null || journal == null || journal.Definition == null ||
-            quests == null || journal.Definition.quests == null) return false;
-
-        stacks = new ItemStack[slots.Length];
-        for (int i = 0; i < slots.Length; i++)
-        {
-            var slot = slots[i];
-            if (slot.count == 0 && string.IsNullOrEmpty(slot.itemId)) continue;
-            if (slot.count <= 0 || string.IsNullOrWhiteSpace(slot.itemId)) return false;
-            var item = catalog.GetItem(slot.itemId);
-            if (item == null || slot.count > InventoryModel.StackLimit(item)) return false;
-            stacks[i] = new ItemStack(item, slot.count);
-        }
+            quests == null || journal.Definition.quests == null ||
+            !Slot.TryResolve(slots, InventoryModel.Capacity, catalog, out stacks)) return false;
 
         var pages = new Dictionary<string, JournalQuest>();
         foreach (var page in journal.Definition.quests)

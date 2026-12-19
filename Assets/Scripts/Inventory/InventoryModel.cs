@@ -173,6 +173,25 @@ public sealed class InventoryModel
         return cursor.IsEmpty;
     }
 
+    internal int TransferTo(int index, InventoryModel destination, int amount)
+    {
+        if (destination == null || destination == this || amount <= 0 || !IsUsable(index) ||
+            !cursor.IsEmpty || !destination.cursor.IsEmpty || slots[index].IsEmpty) return 0;
+
+        var source = slots[index];
+        int requested = Math.Min(amount, source.Count);
+        var incoming = new ItemStack(source.Item, requested);
+        destination.Insert(ref incoming, 0, destination.BackpackEnd);
+        int moved = requested - incoming.Count;
+        if (moved == 0) return 0;
+
+        // Mọi listener chỉ thấy số lượng sau khi cả hai bên đã cập nhật.
+        Remove(ref slots[index], moved);
+        Changed?.Invoke();
+        destination.Changed?.Invoke();
+        return moved;
+    }
+
     public void QuickMove(int index)
     {
         if (!IsUsable(index) || !cursor.IsEmpty || slots[index].IsEmpty) return;

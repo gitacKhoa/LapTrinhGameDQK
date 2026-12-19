@@ -26,8 +26,13 @@ public class DayNightLight : MonoBehaviour
     [SerializeField, Min(0)] private float noonIntensity = 1.0f;
     [SerializeField, Min(0)] private float eveningIntensity = 0.75f;
     [SerializeField, Min(0)] private float nightIntensity = 0.35f;
+    [SerializeField] private Color rainTint = new(0.78f, 0.87f, 1f);
+    [SerializeField, Range(0f, 1f)] private float rainIntensity = 0.88f;
 
     private Light2D globalLight;
+    private TimeManager clock;
+    private Color tint = Color.white;
+    private float brightness = 1f;
 
     private void OnValidate()
     {
@@ -42,15 +47,38 @@ public class DayNightLight : MonoBehaviour
         globalLight = GetComponent<Light2D>();
     }
 
-    private void Update()
+    private void OnEnable() => BindClock();
+    private void Start() => BindClock();
+
+    private void BindClock()
     {
-        if (TimeManager.Instance == null || globalLight == null) return;
+        if (clock != null || TimeManager.Instance == null) return;
+        clock = TimeManager.Instance;
+        clock.OnMinuteChanged += Refresh;
+        clock.Weather.OnWeatherChanged += ApplyWeather;
+        ApplyWeather(clock.Weather.Current);
+    }
 
-        float t = TimeManager.Instance.TotalHours; // 0.0 -> 24.0
-        EvaluateLighting(t, out Color targetColor, out float targetIntensity);
+    private void OnDisable()
+    {
+        if (clock == null) return;
+        clock.OnMinuteChanged -= Refresh;
+        clock.Weather.OnWeatherChanged -= ApplyWeather;
+        clock = null;
+    }
 
-        globalLight.color = targetColor;
-        globalLight.intensity = targetIntensity;
+    private void ApplyWeather(WeatherType weather)
+    {
+        tint = weather == WeatherType.Rainy ? rainTint : Color.white;
+        brightness = weather == WeatherType.Rainy ? rainIntensity : 1f;
+        Refresh(clock.Hour, clock.Minute);
+    }
+
+    private void Refresh(int hour, int minute)
+    {
+        EvaluateLighting(hour + minute / 60f, out Color targetColor, out float targetIntensity);
+        globalLight.color = targetColor * tint;
+        globalLight.intensity = targetIntensity * brightness;
     }
 
     private void EvaluateLighting(float hour, out Color col, out float intensity)

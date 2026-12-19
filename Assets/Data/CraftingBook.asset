@@ -34,3 +34,19 @@ MonoBehaviour:
     output:
       item: {fileID: 11400000, guid: 99b62e47fc2243c4facf4148886a7435, type: 2}
       count: 1
+  - staminaCost: 2
+    ingredients:
+    - item: {fileID: 11400000, guid: 075a5906033d75e40ab4a6ab306e0d4e, type: 2}
+      count: 10
+    output:
+      item: {fileID: 11400000, guid: 86efb0e009864ac58aef2b886b6a19c0, type: 2}
+      count: 1
+  - staminaCost: 2
+    ingredients:
+    - item: {fileID: 11400000, guid: 075a5906033d75e40ab4a6ab306e0d4e, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: ec74168e55b210d428b461a31baf6971, type: 2}
+      count: 1
+    output:
+      item: {fileID: 11400000, guid: 7697ef7b42364068a4f89147224cf169, type: 2}
+      count: 1

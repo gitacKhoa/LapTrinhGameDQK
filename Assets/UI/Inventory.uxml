@@ -10,6 +10,33 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="inv-modal" class="inv-fill">
+            <ui:VisualElement name="inv-chest">
+                <ui:VisualElement name="chest-icon" />
+                <ui:Label name="chest-title" text="Rương gỗ" />
+                <ui:VisualElement name="chest-grid" class="inv-row">
+                    <ui:Instance template="Slot" name="chest-slot-0" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-1" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-2" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-3" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-4" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-5" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-6" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-7" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-8" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-9" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-10" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-11" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-12" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-13" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-14" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-15" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-16" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-17" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-18" class="inv-slot" />
+                    <ui:Instance template="Slot" name="chest-slot-19" class="inv-slot" />
+                </ui:VisualElement>
+                <ui:Label name="chest-usage" />
+            </ui:VisualElement>
             <ui:VisualElement name="inv-panel">
                 <ui:VisualElement name="inv-header-icon" class="inv-backpack-icon" />
                 <ui:Label name="inv-title" text="Túi đồ" />

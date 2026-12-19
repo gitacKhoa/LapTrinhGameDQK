@@ -1,4 +1,5 @@
 using System;
+using Core;
 using UnityEngine;
 
 // Chỉ chứa dữ liệu của phiên chơi. Tham chiếu asset được phân giải lại từ catalog khi nạp.
@@ -15,6 +16,7 @@ public sealed class GameSnapshot
     public float health, stamina;
     public int day, hour, minute;
     public float minuteProgress;
+    public WeatherType weather;
     public PlayerSnapshot player;
     public FarmSnapshot farm;
 
@@ -31,5 +33,6 @@ public sealed class GameSnapshot
         float.IsFinite(position.sqrMagnitude) && Mathf.Approximately(facing.sqrMagnitude, 1f) &&
         health >= 0 && health <= maxHealth && stamina >= 0 && stamina <= maxStamina &&
         day > 0 && day < int.MaxValue && hour >= 0 && hour < 24 && minute >= 0 && minute < 60 &&
-        minuteProgress >= 0 && minuteProgress < 1 && player != null && farm != null;
+        minuteProgress >= 0 && minuteProgress < 1 && (weather == WeatherType.Sunny || weather == WeatherType.Rainy) &&
+        player != null && farm != null;
 }

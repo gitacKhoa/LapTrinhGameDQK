@@ -59,6 +59,7 @@ public sealed class PlayerInventory : MonoBehaviour
 
     private InventoryModel model;
     private InventoryView view;
+    private LanternLight carriedLight;
     private PlayerController player;
     private PlayerData vitals;
     private int dragSource = -1;
@@ -70,6 +71,7 @@ public sealed class PlayerInventory : MonoBehaviour
     public int SelectedSlot { get; private set; }
     public ItemStack SelectedStack => Model[SelectedSlot];
     public bool IsOpen { get; private set; }
+    internal StorageChest Chest { get; private set; }
     public event Action VisibilityChanged;
     internal event Action FoodConsumed;
     internal event Action<Vector3> ItemCollected;
@@ -119,6 +121,7 @@ public sealed class PlayerInventory : MonoBehaviour
     {
         Model.Changed += RefreshView;
         BindDocument();
+        RefreshLight();
     }
 
     // UIDocument can reload its visual tree when the player prefab is re-enabled.
@@ -129,12 +132,25 @@ public sealed class PlayerInventory : MonoBehaviour
         if (root != null) view = new InventoryView(this, root);
     }
 
-    private void RefreshView() => view?.Refresh();
+    private void RefreshView()
+    {
+        RefreshLight();
+        view?.Refresh();
+    }
+
+    private void RefreshLight()
+    {
+        bool lit = isActiveAndEnabled && SelectedStack.Item?.IsLightSource == true;
+        if (lit && carriedLight == null)
+            carriedLight = InventoryCatalog.Instance.LanternPrefab.CreateCarriedLight(transform);
+        if (carriedLight != null) carriedLight.gameObject.SetActive(lit);
+    }
 
     private void OnDisable()
     {
         if (IsOpen) SetOpen(false);
         Model.Changed -= RefreshView;
+        if (carriedLight != null) carriedLight.gameObject.SetActive(false);
         view?.Hide();
         view = null;
     }
@@ -144,12 +160,25 @@ public sealed class PlayerInventory : MonoBehaviour
             (menus != null && menus.BlocksPointer(position)) ||
             (view != null && view.ContainsHud(position)));
 
+    internal void OpenChest(StorageChest chest)
+    {
+        if (chest == null || IsOpen || InputBlocked || !Model.Cursor.IsEmpty || view?.IsAttached != true) return;
+        Chest = chest;
+        Chest.SetOpen(true);
+        SetOpen(true);
+    }
+
     public void SetOpen(bool open)
     {
         if (open == IsOpen || (open && InputBlocked)) return;
         dragSource = -1;
         // A split followed by a swap can leave 37 independent stacks in 36 slots.
         if (!open && !Model.ReturnCursor() && !Drop(-1, true)) return;
+        if (!open && Chest != null)
+        {
+            Chest.SetOpen(false);
+            Chest = null;
+        }
         IsOpen = open;
         blockPointerFrame = Time.frameCount;
         if (open) GetComponentInChildren<PlayerAnimationController>()?.CancelPendingImpact();
@@ -162,7 +191,7 @@ public sealed class PlayerInventory : MonoBehaviour
         if ((uint)index >= Model.HotbarCount || index == SelectedSlot ||
             (vitals != null && vitals.IsExhausted)) return;
         SelectedSlot = index;
-        view?.Refresh();
+        RefreshView();
         if (!IsOpen) view?.NotifySelection();
     }
 
@@ -244,6 +273,13 @@ public sealed class PlayerInventory : MonoBehaviour
             view.UpdatePointer(mouse.position.ReadValue());
         }
 
+        if (Chest != null)
+        {
+            if (mouse != null) HandleChest(mouse);
+            view.UpdateNotice();
+            return;
+        }
+
         if (Pressed(keys, foodKey))
         {
             blockPointerFrame = Time.frameCount;
@@ -276,14 +312,14 @@ public sealed class PlayerInventory : MonoBehaviour
         var item = (held ? Model.Cursor : Model[index]).Item;
         if (item == null || !item.edible || item.energyRestore <= 0)
         {
-            view?.NotifyFood("Hãy chọn thức ăn hoặc đồ uống.");
+            view?.NotifyAction("Hãy chọn thức ăn hoặc đồ uống.");
             return;
         }
 
         float before = vitals.CurrentStamina;
         if (before >= vitals.MaxStamina)
         {
-            view?.NotifyFood("Thể lực đã đầy.");
+            view?.NotifyAction("Thể lực đã đầy.");
             return;
         }
 
@@ -291,7 +327,23 @@ public sealed class PlayerInventory : MonoBehaviour
         else Model.Take(index, 1);
         vitals.RestoreStamina(item.energyRestore);
         FoodConsumed?.Invoke();
-        view?.NotifyFood($"{item.displayName}: +{vitals.CurrentStamina - before:0.##} thể lực  ({vitals.CurrentStamina:0.##}/{vitals.MaxStamina:0.##})");
+        view?.NotifyAction($"{item.displayName}: +{vitals.CurrentStamina - before:0.##} thể lực  ({vitals.CurrentStamina:0.##}/{vitals.MaxStamina:0.##})");
+    }
+
+    private void HandleChest(Mouse mouse)
+    {
+        bool left = mouse.leftButton.wasPressedThisFrame;
+        if (!left && !mouse.rightButton.wasPressedThisFrame) return;
+        if (left && view.OverToggle) { SetOpen(false); return; }
+        if (left && view.OverSort) { Model.SortBackpack(); return; }
+
+        bool withdraw = view.HoveredChestSlot >= 0;
+        int index = withdraw ? view.HoveredChestSlot : view.HoveredSlot;
+        var source = withdraw ? Chest.Contents : Model;
+        if (index < 0 || source[index].IsEmpty) return;
+        int amount = left ? source[index].Count : 1;
+        if (source.TransferTo(index, withdraw ? Model : Chest.Contents, amount) < amount)
+            view.NotifyAction(withdraw ? "Túi đồ đã đầy." : "Rương đã đầy.");
     }
 
     private void HandleMouse(Mouse mouse, bool quickMove)

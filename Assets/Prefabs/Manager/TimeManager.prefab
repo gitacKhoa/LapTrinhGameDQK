@@ -50,3 +50,5 @@ MonoBehaviour:
   startDay: 1
   startHour: 6
   startMinute: 0
+  weather:
+    rainChance: 0.3

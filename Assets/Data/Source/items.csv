@@ -26,6 +26,8 @@ egg,Trứng,AnimalProduct,99,0,20,item_egg,Từ gà.
 wool,Len,AnimalProduct,99,0,50,item_wool,Từ cừu.
 fertilizer,Phân bón,Fertilizer,99,20,10,item_fertilizer,Giúp cây lớn nhanh hơn.
 plank,Ván gỗ,Material,999,10,5,item_plank,Chế từ gỗ.
+chest,Rương gỗ,Material,99,0,0,obj_chest_closed,Chuột phải để đặt trên đất trống hoặc mở rương.
+lantern,Đèn lồng,Material,99,0,0,item_lantern,Chọn để soi sáng. Chuột phải để đặt hoặc nhặt đèn.
 fiber,Sợi cỏ,Material,999,2,1,item_fiber,Thu từ cỏ dại.
 coal,Than,Material,999,0,8,item_coal,Nhiên liệu cho máy.
 bread,Bánh mì,Processed,99,0,90,item_bread,Nướng từ lúa mì.

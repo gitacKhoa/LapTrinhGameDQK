@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// All controls, including all 36 slot instances, are authored in Inventory.uxml.
+// All controls, including the bag and chest slots, are authored in Inventory.uxml.
 // This binding only caches references and projects the current model onto them.
 internal sealed class InventoryView
 {
@@ -11,11 +11,17 @@ internal sealed class InventoryView
     private readonly string emptyTitle, emptyDescription, helpTemplate, defaultHelp;
     private string selectedCaption;
     private readonly SlotBinding[] slots = new SlotBinding[InventoryModel.Capacity];
+    private readonly SlotBinding[] chestSlots = new SlotBinding[StorageChest.Capacity];
+    private readonly VisualElement chestGrid;
+    private readonly Label chestUsage;
+    private readonly string chestHelp;
+    private string CurrentHelp => owner.Chest != null ? chestHelp : defaultHelp;
     private readonly SlotBinding cursor;
     private float noticeUntil;
 
     public bool IsAttached => root.panel != null;
     public int HoveredSlot { get; private set; } = -1;
+    public int HoveredChestSlot { get; private set; } = -1;
     public int FocusedSlot => owner.IsOpen && HoveredSlot >= 0 ? HoveredSlot : owner.SelectedSlot;
     public bool OverToggle { get; private set; }
     public bool OverSort { get; private set; }
@@ -26,6 +32,12 @@ internal sealed class InventoryView
         root = inventory.Q("inv-main");
         hud = root.Q("inv-hud");
         grid = root.Q("inv-grid");
+        chestGrid = root.Q("chest-grid");
+        chestUsage = root.Q<Label>("chest-usage");
+        chestHelp = $"Nhấp trái để chuyển cả chồng đồ     Nhấp phải để chuyển 1     {owner.CloseKeyLabel} để đóng";
+        root.Q("chest-icon").style.backgroundImage = new StyleBackground(InventoryCatalog.Instance.OpenChest);
+        for (int i = 0; i < chestSlots.Length; i++)
+            chestSlots[i] = new SlotBinding(chestGrid.Q($"chest-slot-{i}"));
         hotbar = root.Q("inv-hotbar");
         bag = root.Q("inv-open");
         close = root.Q("inv-close");
@@ -71,13 +83,14 @@ internal sealed class InventoryView
 
     public void SetOpen(bool open)
     {
-        HoveredSlot = -1;
+        HoveredSlot = HoveredChestSlot = -1;
         OverToggle = OverSort = false;
         root.EnableInClassList("inv-open", open);
+        root.EnableInClassList("inv-chest-mode", owner.Chest != null);
         bag.RemoveFromClassList("inv-hover");
         close.RemoveFromClassList("inv-hover");
         sort.RemoveFromClassList("inv-hover");
-        help.text = defaultHelp;
+        help.text = CurrentHelp;
         Notify(null);
         Refresh();
     }
@@ -98,6 +111,18 @@ internal sealed class InventoryView
             slots[i].Root.EnableInClassList("inv-hover", i == HoveredSlot);
         }
         usage.text = $"{used} / {owner.Model.UsableCapacity} ô";
+        if (owner.Chest != null)
+        {
+            int stored = 0;
+            for (int i = 0; i < chestSlots.Length; i++)
+            {
+                var stack = owner.Chest.Contents[i];
+                if (!stack.IsEmpty) stored++;
+                chestSlots[i].Draw(stack);
+                chestSlots[i].Root.EnableInClassList("inv-hover", i == HoveredChestSlot);
+            }
+            chestUsage.text = $"{stored} / {chestSlots.Length} ô";
+        }
         selectedCaption = ItemCaption(owner.SelectedStack.Item);
         cursor.Draw(owner.Model.Cursor);
         cursor.Root.EnableInClassList("inv-held", owner.IsOpen && !owner.Model.Cursor.IsEmpty);
@@ -106,7 +131,7 @@ internal sealed class InventoryView
     }
 
     private string ItemCaption(ItemData item) =>
-        item != null && item.edible && item.energyRestore > 0
+        owner.Chest == null && item != null && item.edible && item.energyRestore > 0
             ? $"{item.displayName}   [{owner.FoodKeyLabel}] Ăn/uống  +{item.energyRestore} thể lực"
             : item?.displayName;
 
@@ -114,7 +139,8 @@ internal sealed class InventoryView
     {
         if (!owner.IsOpen) return;
         var focus = owner.Model.Cursor;
-        if (focus.IsEmpty) focus = owner.Model[FocusedSlot];
+        if (focus.IsEmpty) focus = HoveredChestSlot >= 0
+            ? owner.Chest.Contents[HoveredChestSlot] : owner.Model[FocusedSlot];
         var item = focus.Item;
         detailIcon.style.backgroundImage = item == null
             ? new StyleBackground(StyleKeyword.Null) : new StyleBackground(item.icon);
@@ -163,7 +189,16 @@ internal sealed class InventoryView
                 break;
             }
         }
-        if (next == HoveredSlot) return;
+        int nextChest = -1;
+        if (owner.Chest != null && chestGrid.worldBound.Contains(point))
+        {
+            for (int i = 0; i < chestSlots.Length; i++)
+                if (chestSlots[i].Root.worldBound.Contains(point)) { nextChest = i; break; }
+        }
+        if (next == HoveredSlot && nextChest == HoveredChestSlot) return;
+        if (HoveredChestSlot >= 0) chestSlots[HoveredChestSlot].Root.RemoveFromClassList("inv-hover");
+        HoveredChestSlot = nextChest;
+        if (nextChest >= 0) chestSlots[nextChest].Root.AddToClassList("inv-hover");
         if (HoveredSlot >= 0) slots[HoveredSlot].Root.RemoveFromClassList("inv-hover");
         HoveredSlot = next;
         if (next >= 0) slots[next].Root.AddToClassList("inv-hover");
@@ -172,7 +207,7 @@ internal sealed class InventoryView
 
     public void NotifySelection() => Notify(selectedCaption);
 
-    public void NotifyFood(string message)
+    public void NotifyAction(string message)
     {
         Notify(message);
         if (owner.IsOpen) help.text = message;
@@ -187,7 +222,7 @@ internal sealed class InventoryView
     public void UpdateNotice()
     {
         if (Time.unscaledTime < noticeUntil) return;
-        if (owner.IsOpen) help.text = defaultHelp;
+        if (owner.IsOpen) help.text = CurrentHelp;
         else notice.text = OverToggle ? bag.tooltip : HoveredSlot == owner.SelectedSlot
             ? selectedCaption : HoveredSlot >= 0 ? owner.Model[HoveredSlot].Item?.displayName : "";
     }

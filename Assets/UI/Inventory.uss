@@ -89,7 +89,7 @@
 .inv-open #inv-hud { display: none; }
 .inv-open #inv-modal { display: flex; }
 
-#inv-panel {
+#inv-panel, #inv-chest {
     position: absolute;
     left: 50%;
     top: 50%;
@@ -99,6 +99,16 @@
     height: 576px;
     background-image: url("project://database/Assets/Art/UI/Sprites/ui_panel_parchment.png?fileID=21300000&guid=5c2e1b64f78a7744bb73a86f589860a3&type=3#ui_panel_parchment");
 }
+
+#inv-chest { display: none; width: 368px; margin-left: -564px; }
+.inv-chest-mode #inv-chest { display: flex; }
+.inv-chest-mode #inv-panel { margin-left: -184px; }
+.inv-chest-mode #inv-hotbar { margin-left: -152px; }
+#inv-main.inv-chest-mode #inv-help { left: -276px; }
+#chest-icon { position: absolute; left: 78px; top: 45px; width: 52px; height: 52px; }
+#chest-title { left: 142px; top: 47px; height: 50px; font-size: 32px; }
+#chest-grid { width: 304px; margin-left: -152px; top: 108px; height: 380px; flex-wrap: wrap; }
+#chest-usage { left: 0; right: 0; top: 496px; height: 36px; font-size: 21px; color: rgb(130, 86, 56); }
 
 #inv-header-icon { left: 33px; top: 44px; width: 56px; height: 56px; }
 #inv-title { left: 106px; top: 47px; height: 50px; font-size: 34px; }

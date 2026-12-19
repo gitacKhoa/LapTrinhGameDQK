@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 1057648387746616753}
   - component: {fileID: 3356761579574101220}
   - component: {fileID: 5211321645977787019}
+  - component: {fileID: 6191385523154497912}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -191,3 +192,20 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
   CustomBlends: {fileID: 0}
+--- !u!114 &6191385523154497912
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3791924691398447852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 602fde803d9548369432459c5066ac37, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::RainEffects
+  drop: {fileID: 483626956, guid: 349bdb166e61c034389ea03ec9ee2e18, type: 3}
+  particleMaterial: {fileID: 2100000, guid: e823cd5b5d27c0f4b8256e7c12ee3e6d, type: 2}
+  dropsPerSecond: 220
+  ambience: {fileID: 8300000, guid: b35c85fc6627482f804ee8e09f07088f, type: 3}
+  volume: 0.16

@@ -33,6 +33,13 @@ public sealed class FarmSnapshot
     }
 
     [Serializable]
+    private struct Chest
+    {
+        public Vector3Int cell;
+        public PlayerSnapshot.Slot[] slots;
+    }
+
+    [Serializable]
     private struct Damage
     {
         public string key;
@@ -74,6 +81,8 @@ public sealed class FarmSnapshot
 
     [SerializeField] private List<Plot> plots;
     [SerializeField] private List<Bridge> bridges;
+    [SerializeField] private List<Chest> chests;
+    [SerializeField] private List<Vector3Int> lanterns;
     [SerializeField] private List<Damage> damage;
     [SerializeField] private List<Drop> drops;
     [SerializeField] private bool penRepaired;
@@ -93,6 +102,16 @@ public sealed class FarmSnapshot
         }
         if (world.Grid != null)
         {
+            save.chests = new List<Chest>();
+            save.lanterns = new List<Vector3Int>();
+            foreach (var lantern in world.Grid.GetComponentsInChildren<PlacedLantern>())
+                save.lanterns.Add(lantern.Cell);
+            foreach (var chest in world.Grid.GetComponentsInChildren<StorageChest>())
+                save.chests.Add(new Chest
+                {
+                    cell = chest.Cell,
+                    slots = PlayerSnapshot.Slot.Capture(chest.Contents, StorageChest.Capacity)
+                });
             save.bridges = new List<Bridge>(world.Grid.Bridges.Count);
             foreach (var bridge in world.Grid.Bridges)
                 save.bridges.Add(new Bridge { cell = bridge.Key, vertical = bridge.Value });
@@ -146,6 +165,19 @@ public sealed class FarmSnapshot
             }
         }
         var cells = new HashSet<Vector3Int>();
+        if (lanterns != null)
+            foreach (var cell in lanterns)
+                if (world.Grid == null || !world.Grid.CanRestoreGroundObject(cell) || !cells.Add(cell) ||
+                    catalog.LanternPrefab == null || catalog.GetItem(PlacedLantern.ItemId) == null) return false;
+        if (chests != null)
+            foreach (var chest in chests)
+            {
+                if (world.Grid == null || !world.Grid.CanRestoreGroundObject(chest.cell) || !cells.Add(chest.cell) ||
+                    catalog.GetItem(StorageChest.ItemId)?.icon == null || catalog.OpenChest == null ||
+                    !PlayerSnapshot.Slot.TryResolve(chest.slots, StorageChest.Capacity, catalog, out var stacks))
+                    return false;
+                world.SavedChests.Add(chest.cell, stacks);
+            }
         // Bản lưu cũ chưa có danh sách cầu.
         if (bridges != null)
             foreach (var bridge in bridges)
@@ -212,14 +244,26 @@ public sealed class FarmSnapshot
             else if (node.Health != node.InitialHealth) node.RestoreHealth(node.InitialHealth);
         }
 
-        foreach (var old in world.Drops)
+        if (world.Grid != null)
         {
-            old.gameObject.SetActive(false);
-            if (Application.isPlaying) UnityEngine.Object.Destroy(old.gameObject);
-            else UnityEngine.Object.DestroyImmediate(old.gameObject);
+            foreach (var old in world.Grid.GetComponentsInChildren<PlacedLantern>()) Remove(old.gameObject);
+            foreach (var old in world.Grid.GetComponentsInChildren<StorageChest>()) Remove(old.gameObject);
         }
+        if (lanterns != null)
+            foreach (var cell in lanterns) catalog.LanternPrefab.Spawn(world.Grid, cell);
+        foreach (var pair in world.SavedChests)
+            StorageChest.Spawn(world.Grid, pair.Key, catalog).Contents.RestoreSlots(pair.Value, 0);
+
+        foreach (var old in world.Drops) Remove(old.gameObject);
         foreach (var drop in drops)
             WorldItem.Spawn(catalog.GetItem(drop.item), drop.count, drop.position, scene, drop.delay);
+    }
+
+    private static void Remove(GameObject obj)
+    {
+        obj.SetActive(false);
+        if (Application.isPlaying) UnityEngine.Object.Destroy(obj);
+        else UnityEngine.Object.DestroyImmediate(obj);
     }
 
     // Các bản đồ chơi có một lưới. Chỉ quét scene đang lưu, kể cả tài nguyên đã bị tắt.
@@ -232,6 +276,7 @@ public sealed class FarmSnapshot
         public readonly List<WorldItem> Drops = new();
         public readonly Dictionary<string, ISavedResource> Nodes = new();
         public readonly Dictionary<ISavedResource, int> SavedHealth = new();
+        public readonly Dictionary<Vector3Int, ItemStack[]> SavedChests = new();
 
         public World(Scene scene)
         {

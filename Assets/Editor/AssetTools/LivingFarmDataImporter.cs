@@ -35,6 +35,9 @@ public static class LivingFarmDataImporter
     {
         Ensure("Assets/Data"); Ensure(ItemOut); Ensure(CropOut);
         var itemSprites = Sprites(ItemSheet); var cropSprites = Sprites(CropSheet);
+        itemSprites["item_lantern"] = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Items/item_lantern.png");
+        foreach (var sprite in Sprites("Assets/Art/Machines/chest_sheet.png"))
+            itemSprites.Add(sprite.Key, sprite.Value);
         var items = new Dictionary<string, ItemData>();
 
         foreach (var row in Rows(ItemsCsv))
@@ -43,6 +46,13 @@ public static class LivingFarmDataImporter
             var it = AssetDatabase.LoadAssetAtPath<ItemData>(p);
             if (it == null) { it = ScriptableObject.CreateInstance<ItemData>(); AssetDatabase.CreateAsset(it, p); }
             it.id = row["id"]; it.displayName = row["displayName"]; it.description = row["description"];
+            if (it.id == "lantern")
+            {
+                var lantern = new SerializedObject(it);
+                lantern.FindProperty("isLightSource").boolValue = true;
+                lantern.FindProperty("isPlaceable").boolValue = true;
+                lantern.ApplyModifiedPropertiesWithoutUndo();
+            }
             it.category = System.Enum.Parse<ItemCategory>(row["category"]);
             it.maxStack = int.Parse(row["maxStack"]); it.buyPrice = int.Parse(row["buyPrice"]); it.sellPrice = int.Parse(row["sellPrice"]);
             itemSprites.TryGetValue(row["sprite"], out it.icon);
