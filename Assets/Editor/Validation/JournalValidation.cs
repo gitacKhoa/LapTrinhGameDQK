@@ -71,7 +71,9 @@ public static class JournalValidation
             Check(changes == 0 && journal.Progress(visitor) == 0, "Disabled journal ignores events");
             Invoke(journal, "OnEnable");
 
-            foreach (var locked in lines.SelectMany(line => line.Skip(1)))
+            Check(pages.Length >= 30 && pages.Where(q => q.Line == JournalLine.Exploration).All(journal.IsUnlocked),
+                "All exploration destinations must be available from the start");
+            foreach (var locked in lines.Where(line => line.Key != JournalLine.Exploration).SelectMany(line => line.Skip(1)))
             {
                 Perform(journal.Events, locked);
                 Check(changes == 0 && !journal.IsUnlocked(locked) && journal.Progress(locked) == 0,
@@ -80,7 +82,7 @@ public static class JournalValidation
 
             // Đảo thứ tự tuyến nhưng giữ thứ tự nhiệm vụ trong từng tuyến.
             Check(wallet.Balance == expectedGold, "Locked or invalid actions must not pay");
-            foreach (var page in lines.Reverse().SelectMany(line => line))
+            foreach (var page in lines.Reverse().SelectMany(line => line.Key == JournalLine.Exploration ? line.Reverse() : line.AsEnumerable()))
             {
                 Check(page.GoldReward > 0, "Missing gold reward: " + page.name);
                 var original = EditorJsonUtility.ToJson(page);
@@ -119,7 +121,8 @@ public static class JournalValidation
 
             saved.quests = saved.quests.Take(saved.quests.Length - 1).ToArray();
             Check(!saved.IsValid(catalog, other), "A partially missing line is not a legacy save");
-            var oldPages = pages.Where(q => q.Line != JournalLine.Husbandry).Reverse();
+            saved.journalRevision = 0;
+            var oldPages = pages.Where(q => !q.addedInExpansion && q.Line != JournalLine.Husbandry).Reverse();
             var first = pages.OfType<FarmQuest>().First();
             var second = pages.OfType<FarmQuest>().Skip(1).First();
             saved.quests = oldPages.Select(q => new PlayerSnapshot.Quest

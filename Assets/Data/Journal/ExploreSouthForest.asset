@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19006f24a6bbc9fe7683e39e069a94ce, type: 3}
+  m_Name: ExploreSouthForest
+  m_EditorClassIdentifier: Assembly-CSharp::ExplorationQuest
+  saveId: ExploreSouthForest
+  category: "Khám phá"
+  title: "Rừng phía Nam"
+  description: "Đến Rừng phía Nam trên bản đồ (-110, -50)."
+  objective: "Đến Rừng phía Nam trên bản đồ (-110, -50)."
+  requiredCount: 1
+  target: {fileID: 11400000, guid: fc87019dd4d8400e9c8c84a5917a6e96, type: 2}
+  addedInExpansion: 1

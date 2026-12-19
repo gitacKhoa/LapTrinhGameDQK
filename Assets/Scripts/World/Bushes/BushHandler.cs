@@ -8,7 +8,7 @@ public static class BushHandler
         if (bush == null || !bush.CanTakeHit || tools == null) return false;
         var tool = tools.CurrentTool;
         if (config == null) return false;
-        int damage = config.BushDamage(tool);
+        int damage = config.BushDamage(tool) * tools.DamageMultiplier(tool);
         if (damage <= 0) return false;
         var motion = tool switch
         {

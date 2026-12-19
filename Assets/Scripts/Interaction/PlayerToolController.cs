@@ -21,6 +21,22 @@ public class PlayerToolController : MonoBehaviour
     // The selected slot is the sole source of truth, even after moving or dropping a tool.
     public ToolType CurrentTool => ToolFor(Inventory.SelectedStack);
 
+    internal const int MaxUpgradeMask = 7;
+    internal int UpgradeMask { get; set; }
+
+    internal static int UpgradeBit(ToolType tool) => tool switch
+    {
+        ToolType.WateringCan => 1,
+        ToolType.Axe => 2,
+        ToolType.Pickaxe => 4,
+        _ => 0
+    };
+
+    internal bool IsUpgraded(ToolType tool) => (UpgradeMask & UpgradeBit(tool)) != 0;
+
+    internal int DamageMultiplier(ToolType tool) =>
+        (tool == ToolType.Axe || tool == ToolType.Pickaxe) && IsUpgraded(tool) ? 2 : 1;
+
     private static ToolType ToolFor(ItemStack stack) => InventoryCatalog.Instance.GetTool(stack.Item);
 
     private void OnEnable()

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c53fe98fea5ef352eaf57f6ae02dc184, type: 3}
+  m_Name: HarvestTomato
+  m_EditorClassIdentifier: Assembly-CSharp::FarmQuest
+  saveId: HarvestTomato
+  category: "Trang trại"
+  title: "Thu hoạch cà chua"
+  description: "Thu hoạch cà chua thành công trên 2 lượt. Hạt giống bán ở Tiệm hạt giống."
+  objective: "Thu hoạch cà chua thành công trên 2 lượt. Hạt giống bán ở Tiệm hạt giống."
+  requiredCount: 2
+  action: 4
+  item: {fileID: 11400000, guid: 03ddde2babb293a4eb2010ba8ec3ba75, type: 2}
+  addedInExpansion: 1

@@ -91,8 +91,10 @@ public static class SaveValidation
             var completed = PlayerSnapshot.Capture(inventory, wallet, journal);
             completed.quests = journal.Definition.quests.Select(q =>
                 new PlayerSnapshot.Quest { id = q.saveId, progress = q.requiredCount }).ToArray();
+            completed.toolUpgrades = 7;
             completed.hasWatchedGrandpaCutscene = true;
             completed.Restore(catalog, inventory, wallet, journal);
+            Check(PlayerSnapshot.Capture(inventory, wallet, journal).toolUpgrades == completed.toolUpgrades, "Restore all tool upgrades");
             Check(journal.HasWatchedGrandpaCutscene &&
                 PlayerSnapshot.Capture(inventory, wallet, journal).hasWatchedGrandpaCutscene, "Village gift round-trip");
             loaded.player.Restore(catalog, inventory, wallet, journal);

@@ -1,6 +1,6 @@
 using System;
 
-public enum FarmAction { Till, Sow, Water, Fertilize, Harvest }
+public enum FarmAction { Till, Sow, Water, Fertilize, Harvest, BuildBridge }
 public enum HusbandryAction { Repair, Capture, Collect }
 
 // Mỗi kênh chỉ thuộc một người chơi, không giữ tham chiếu static sang scene cũ.

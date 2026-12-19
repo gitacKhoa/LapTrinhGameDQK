@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c53fe98fea5ef352eaf57f6ae02dc184, type: 3}
+  m_Name: WaterWheat
+  m_EditorClassIdentifier: Assembly-CSharp::FarmQuest
+  saveId: WaterWheat
+  category: "Trang trại"
+  title: "Tưới lúa mì"
+  description: "Tưới lúa mì thành công trên 2 lượt. Hạt giống bán ở Tiệm hạt giống."
+  objective: "Tưới lúa mì thành công trên 2 lượt. Hạt giống bán ở Tiệm hạt giống."
+  requiredCount: 2
+  action: 2
+  item: {fileID: 11400000, guid: c6800b58242b70b40b7338651564ed77, type: 2}
+  addedInExpansion: 1

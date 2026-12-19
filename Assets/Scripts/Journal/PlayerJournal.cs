@@ -45,6 +45,7 @@ public sealed class PlayerJournal : MonoBehaviour
     // nhưng chỉ công nhận trang khi tất cả các việc trước nó đã xong.
     internal JournalQuest BlockingQuest(JournalQuest quest)
     {
+        if (quest.Line == JournalLine.Exploration) return null;
         foreach (var earlier in definition.quests)
         {
             if (earlier == quest) break;

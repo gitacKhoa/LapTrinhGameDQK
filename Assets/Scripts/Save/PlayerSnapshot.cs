@@ -19,6 +19,8 @@ public sealed class PlayerSnapshot
         public int progress;
     }
 
+    public int toolUpgrades;
+    public int journalRevision;
     public long balance;
     public int selectedSlot;
     public Slot[] slots;
@@ -33,6 +35,8 @@ public sealed class PlayerSnapshot
         var pages = journal.Definition.quests;
         var snapshot = new PlayerSnapshot
         {
+            journalRevision = 1,
+            toolUpgrades = inventory.GetComponent<PlayerToolController>().UpgradeMask,
             balance = wallet.Balance,
             hasWatchedGrandpaCutscene = journal.HasWatchedGrandpaCutscene,
             selectedSlot = inventory.SelectedSlot,
@@ -64,6 +68,7 @@ public sealed class PlayerSnapshot
 
         if (!wallet.TrySetBalance(balance, () =>
         {
+            inventory.GetComponent<PlayerToolController>().UpgradeMask = toolUpgrades;
             inventory.RestoreSlots(stacks, selectedSlot);
             return true;
         }))
@@ -77,7 +82,7 @@ public sealed class PlayerSnapshot
     {
         stacks = null;
         progress = null;
-        if (balance < 0 || (uint)selectedSlot >= InventoryModel.HotbarSize ||
+        if (journalRevision < 0 || journalRevision > 1 || toolUpgrades < 0 || toolUpgrades > PlayerToolController.MaxUpgradeMask || balance < 0 || (uint)selectedSlot >= InventoryModel.HotbarSize ||
             slots == null || slots.Length != InventoryModel.Capacity ||
             catalog == null || catalog.items == null || journal == null || journal.Definition == null ||
             quests == null || journal.Definition.quests == null) return false;
@@ -105,7 +110,12 @@ public sealed class PlayerSnapshot
                 !progress.TryAdd(page, saved.progress)) return false;
         // Bản lưu trước khi có chuồng không có cả tuyến chăn nuôi. Không chấp nhận
         // thiếu riêng lẻ một trang, trùng mã hoặc mất dữ liệu của ba tuyến cũ.
-        if (quests.Length != pages.Count)
+        if (journalRevision == 0)
+        {
+            foreach (var page in pages.Values)
+                if (page.addedInExpansion && !progress.TryAdd(page, 0)) return false;
+        }
+        if (journalRevision == 0 && progress.Count != pages.Count)
         {
             foreach (var page in pages.Values)
                 if (page.Line == JournalLine.Husbandry && !progress.TryAdd(page, 0)) return false;

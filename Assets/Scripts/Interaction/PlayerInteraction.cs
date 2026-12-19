@@ -164,7 +164,7 @@ public class PlayerInteraction : MonoBehaviour
         var tool = playerToolController.CurrentTool;
         if (!PickaxeHandler.CanHit(destroyable, tool)) return;
         UpdateFacingDirection(worldPos);
-        PickaxeHandler.Execute(destroyable, tool, config.Damage(tool), ActionAt(worldPos, destroyable, tool));
+        PickaxeHandler.Execute(destroyable, tool, config.Damage(tool) * playerToolController.DamageMultiplier(tool), ActionAt(worldPos, destroyable, tool));
     }
 
     public void InteractWithCell(Vector3 worldPos)

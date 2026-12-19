@@ -7,6 +7,7 @@ public abstract class JournalQuest : ScriptableObject
 {
     [Tooltip("Mã duy nhất trong sổ. Không đổi mã khi đổi tên hoặc sắp xếp lại trang.")]
     public string saveId;
+    public bool addedInExpansion;
     public string category;
     public string title;
     [TextArea(2, 6)] public string description;
