@@ -2,19 +2,22 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-[DisallowMultipleComponent]
+[DisallowMultipleComponent, RequireComponent(typeof(PlayerWallet))]
 public sealed class PlayerJournal : MonoBehaviour
 {
     [SerializeField] private JournalDefinition definition;
+    private PlayerWallet wallet;
 
     private readonly Dictionary<JournalQuest, int> progress = new();
 
     public JournalDefinition Definition => definition;
     public JournalEvents Events { get; } = new();
     public event Action Changed;
+    internal event Action<JournalQuest> Rewarded;
 
     private void OnEnable()
     {
+        wallet = GetComponent<PlayerWallet>();
         if (definition == null || definition.quests == null) return;
         foreach (var quest in definition.quests)
             if (quest != null && quest.requiredCount > 0) progress.TryAdd(quest, 0);
@@ -64,7 +67,17 @@ public sealed class PlayerJournal : MonoBehaviour
         {
             if (quest == null || !quest.Matches(signal) || !IsUnlocked(quest) ||
                 Progress(quest) >= quest.requiredCount) continue;
-            progress[quest]++;
+            // Chỉ trả thưởng khi thao tác mới vừa đạt mục tiêu. Tải game khôi phục cả ví và sổ.
+            if (++progress[quest] == quest.requiredCount)
+            {
+                if (!wallet.TryCredit(quest.GoldReward))
+                {
+                    progress[quest]--;
+                    Debug.LogError($"Không thể cộng {quest.GoldReward} vàng cho nhiệm vụ “{quest.title}”.", this);
+                    return;
+                }
+                Rewarded?.Invoke(quest);
+            }
             Changed?.Invoke();
             // Một thao tác không thể tiếp tục tính cho trang vừa mở.
             return;

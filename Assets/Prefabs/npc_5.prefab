@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 1762328881294013695}
   - component: {fileID: 6908162378778797690}
   - component: {fileID: 4902567206489903005}
+  - component: {fileID: 4902567206489903105}
   m_Layer: 0
   m_Name: npc_5
   m_TagString: Untagged
@@ -82,9 +83,9 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: -1617322575
-  m_SortingLayer: 7
-  m_SortingOrder: 0
+  m_SortingLayerID: 1216518945
+  m_SortingLayer: 3
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: -197812180, guid: f04a29a0397518e49ab0066d6fad15d1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -219,3 +220,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 210dbc5b17a542a2bf149124e40f6546, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::NpcSchedule
+--- !u!114 &4902567206489903105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1365934409380398245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25c5656c785045cdbb1ea596048088c3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::NpcDialogue
+  speakerName: "Học giả"
+  portrait: {fileID: 388498626, guid: f04a29a0397518e49ab0066d6fad15d1, type: 3}
+  greeting: "Chào {player}! Tôi vừa tìm thấy một dấu chân gà trong cuốn sổ cũ của ông cháu. Muốn nghe chuyện ấy không?"
+  story: "Hôm ấy ông cháu đang vẽ bản đồ làng thì một con gà giẫm vào nghiên mực, rồi bước thẳng lên trang giấy. Ông khoanh dấu chân lại, ghi hai chữ “Chuồng gà”."

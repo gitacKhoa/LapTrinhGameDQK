@@ -33,6 +33,7 @@
             <ui:VisualElement class="parchment page">
                 <ui:VisualElement class="row spread">
                     <ui:Label name="chapter" class="chapter" />
+                    <ui:Label name="quest-reward" class="strong" />
                     <ui:Button name="journal-close" class="farm-button square close" />
                 </ui:VisualElement>
                 <ui:Label name="page-title" class="heading" />

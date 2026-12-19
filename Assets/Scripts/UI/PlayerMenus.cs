@@ -16,6 +16,8 @@ public sealed class PlayerMenus : MonoBehaviour
     [SerializeField] private PlayerAnimationController animations;
     [SerializeField] private MenuText copy;
     [SerializeField] private Key journalKey;
+    [SerializeField] private Key mapKey = Key.M;
+    [SerializeField] private MapView.Settings mapSettings = new();
     [SerializeField] private Key backKey = Key.Escape;
     [SerializeField] private Key previousPageKey = Key.LeftArrow;
     [SerializeField] private Key nextPageKey = Key.RightArrow;
@@ -26,7 +28,14 @@ public sealed class PlayerMenus : MonoBehaviour
 
     private VisualElement hud, alert, screen;
     private Label coins;
-    private Button openBook, pause;
+    private VisualElement rewardNotice;
+    private Label rewardMessage;
+    private IVisualElementScheduledItem hideReward;
+    private const int RewardNoticeMilliseconds = 2500;
+    private Button openBook, openMap, pause;
+    private MapView map;
+    private PlayerInteraction interaction;
+    private DialogueView dialogue;
     private TradeView shop;
     private PlayerHusbandry husbandry;
     private HusbandryView penView;
@@ -39,7 +48,8 @@ public sealed class PlayerMenus : MonoBehaviour
     // Giữ cả frame đóng UI: cú nhấp / Enter / Escape này không được gửi xuống thế giới.
     public bool BlocksGameplay => isActiveAndEnabled &&
         (home.IsOpen || trade.IsOpen || book?.IsOpen == true || sessionView?.IsOpen == true ||
-         penView?.IsOpen == true || closedFrame == Time.frameCount);
+         penView?.IsOpen == true || map?.IsOpen == true || dialogue?.IsOpen == true ||
+         closedFrame == Time.frameCount);
 
     public bool BlocksPointer(Vector2 position)
     {
@@ -55,14 +65,24 @@ public sealed class PlayerMenus : MonoBehaviour
         screen = root.Q("farm-screen");
         hud = root.Q("account-hud");
         coins = hud.Q<Label>("balance");
+        rewardNotice = root.Q("reward-notice");
+        rewardMessage = rewardNotice.Q<Label>("reward-message");
         alert = hud.Q("journal-alert");
         openBook = hud.Q<Button>("journal-open");
+        openMap = hud.Q<Button>("map-open");
+        openMap.Q<Label>("map-key").text = mapKey.ToString();
+        map = new MapView(root.Q("map-screen"), mapSettings, CloseMap);
+        root.Q<Label>("map-help").text = $"{mapKey} / {backKey} để đóng";
+        openMap.clicked += OpenMap;
         pause = hud.Q<Button>("pause-open");
         pause.tooltip = $"Tạm dừng ({backKey})";
         hud.Q<Label>("fatigue-message").text = $"Sắp kiệt sức! Ăn/uống ({inventory.FoodKeyLabel}) hoặc về nhà ngủ.";
         hud.Q<Label>("book-key").text = journalKey.ToString();
         hud.Q<Label>("book-name").text = journal.Definition.title;
         shop = new TradeView(root.Q("trade-screen"), trade, inventory.Model, wallet, copy);
+        dialogue = new DialogueView(root.Q("dialogue-screen"), CloseDialogue);
+        interaction = inventory.GetComponent<PlayerInteraction>();
+        interaction.DialogueRequested += OpenDialogue;
         husbandry = inventory.GetComponent<PlayerHusbandry>();
         penView = new HusbandryView(root.Q("husbandry-screen"), husbandry);
         husbandry.Changed += HusbandryChanged;
@@ -83,6 +103,7 @@ public sealed class PlayerMenus : MonoBehaviour
         openBook.clicked += ToggleBook;
         trade.VendorChanged += VendorChanged;
         journal.Changed += JournalChanged;
+        journal.Rewarded += ShowReward;
         wallet.Changed += BalanceChanged;
         inventory.Model.Changed += shop.Refresh;
         inventory.VisibilityChanged += RefreshOverlays;
@@ -94,6 +115,8 @@ public sealed class PlayerMenus : MonoBehaviour
     private void OnDisable()
     {
         if (shop == null) return;
+        interaction.DialogueRequested -= OpenDialogue;
+        dialogue.Dispose();
         inventory.Model.Changed -= shop.Refresh;
         inventory.VisibilityChanged -= RefreshOverlays;
         home.VisibilityChanged -= HomeChanged;
@@ -102,8 +125,13 @@ public sealed class PlayerMenus : MonoBehaviour
         penView.Dispose();
         wallet.Changed -= BalanceChanged;
         journal.Changed -= JournalChanged;
+        journal.Rewarded -= ShowReward;
+        hideReward?.Pause();
+        hideReward = null;
+        rewardNotice.AddToClassList("is-hidden");
         trade.VendorChanged -= VendorChanged;
         openBook.clicked -= ToggleBook;
+        openMap.clicked -= OpenMap;
         pause.clicked -= Pause;
         session.Notice -= inventory.Notify;
         vitals.HealthChanged -= vitalsView.ShowHealth;
@@ -111,11 +139,13 @@ public sealed class PlayerMenus : MonoBehaviour
         trade.Close();
         shop.Dispose();
         book.Dispose();
+        map.Dispose();
         sessionView.Dispose();
         RefreshOverlays();
         shop = null;
         penView = null;
         book = null;
+        map = null;
         sessionView = null;
         vitalsView = null;
     }
@@ -125,6 +155,17 @@ public sealed class PlayerMenus : MonoBehaviour
         var keys = Keyboard.current;
         if (keys == null || inventory.IsOpen) return;
         bool back = backKey != Key.None && keys[backKey].wasPressedThisFrame;
+        if (dialogue.IsOpen)
+        {
+            if (back) CloseDialogue();
+            return;
+        }
+        bool toggleMap = mapKey != Key.None && keys[mapKey].wasPressedThisFrame;
+        if (map.IsOpen)
+        {
+            if (back || toggleMap) CloseMap();
+            return;
+        }
         if (penView.IsOpen)
         {
             if (back) husbandry.Close();
@@ -148,12 +189,46 @@ public sealed class PlayerMenus : MonoBehaviour
             else if (book.IsOpen) CloseBook();
             else Pause();
         }
+        else if (toggleMap) OpenMap();
         else if (journalKey != Key.None && keys[journalKey].wasPressedThisFrame) ToggleBook();
         else if (book.IsOpen)
         {
             if (previousPageKey != Key.None && keys[previousPageKey].wasPressedThisFrame) book.Turn(-1);
             if (nextPageKey != Key.None && keys[nextPageKey].wasPressedThisFrame) book.Turn(1);
         }
+    }
+
+    private void OpenDialogue(NpcDialogue speaker)
+    {
+        if (inventory.BlocksGameplay || !session.Started) return;
+        dialogue.Open(speaker, session.PlayerName);
+        RefreshOverlays();
+    }
+
+    private void CloseDialogue()
+    {
+        dialogue.Close();
+        closedFrame = Time.frameCount;
+        RefreshOverlays();
+    }
+
+    private void OpenMap()
+    {
+        if (inventory.IsOpen || BlocksGameplay || vitals.IsExhausted) return;
+        if (!map.Open(inventory.transform.position))
+        {
+            inventory.Notify("Chưa cấu hình bản đồ khu vực này.");
+            return;
+        }
+        animations.CancelPendingImpact();
+        RefreshOverlays();
+    }
+
+    private void CloseMap()
+    {
+        map.Hide();
+        closedFrame = Time.frameCount;
+        RefreshOverlays();
     }
 
     private void Pause()
@@ -211,7 +286,8 @@ public sealed class PlayerMenus : MonoBehaviour
 
     private void RefreshOverlays()
     {
-        bool modal = home.IsOpen || book.IsOpen || shop.IsOpen || penView.IsOpen || sessionView.IsOpen;
+        bool modal = home.IsOpen || book.IsOpen || map.IsOpen || shop.IsOpen ||
+            dialogue.IsOpen || penView.IsOpen || sessionView.IsOpen;
         screen.EnableInClassList("has-modal", modal);
         hud.EnableInClassList("is-hidden", modal || inventory.IsOpen);
     }
@@ -220,6 +296,7 @@ public sealed class PlayerMenus : MonoBehaviour
     {
         vitalsView.ShowStamina(vitals);
         openBook.SetEnabled(!vitals.IsExhausted);
+        openMap.SetEnabled(!vitals.IsExhausted);
         screen.EnableInClassList("exhausted", vitals.IsExhausted);
     }
 
@@ -227,6 +304,14 @@ public sealed class PlayerMenus : MonoBehaviour
     {
         coins.text = wallet.Balance.ToString();
         shop.Refresh();
+    }
+
+    private void ShowReward(JournalQuest quest)
+    {
+        rewardMessage.text = $"{quest.title}  ·  +{quest.GoldReward} vàng";
+        rewardNotice.RemoveFromClassList("is-hidden");
+        hideReward ??= rewardNotice.schedule.Execute(() => rewardNotice.AddToClassList("is-hidden"));
+        hideReward.ExecuteLater(RewardNoticeMilliseconds);
     }
 
     private void JournalChanged()

@@ -29,6 +29,9 @@ public static class JournalValidation
             var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab");
             var journal = CreateJournal(player, scene);
             var other = CreateJournal(player, scene);
+            var wallet = journal.GetComponent<PlayerWallet>();
+            var otherWallet = other.GetComponent<PlayerWallet>();
+            long expectedGold = wallet.Balance;
             var book = journal.Definition;
             Check(book != null && book == other.Definition && HasText(book.title, book.letterTitle, book.letter),
                 "Player prefab must reference the journal with an opening letter");
@@ -49,6 +52,8 @@ public static class JournalValidation
             foreach (var button in new[] { "line-farming", "line-interaction", "line-exploration", "line-husbandry" })
                 Check(tree.Q<Button>(button)?.Q<Label>(className: "line-count") != null, button);
             Check(tree.Q("lock-mark") != null, "Locked page indicator");
+            Check(tree.Q<Label>("quest-reward") != null && tree.Q<Label>("reward-message") != null,
+                "Gold reward labels");
 
             int changes = 0;
             journal.Changed += () => changes++;
@@ -74,8 +79,10 @@ public static class JournalValidation
             }
 
             // Đảo thứ tự tuyến nhưng giữ thứ tự nhiệm vụ trong từng tuyến.
+            Check(wallet.Balance == expectedGold, "Locked or invalid actions must not pay");
             foreach (var page in lines.Reverse().SelectMany(line => line))
             {
+                Check(page.GoldReward > 0, "Missing gold reward: " + page.name);
                 var original = EditorJsonUtility.ToJson(page);
                 Check(journal.IsUnlocked(page) && journal.Progress(page) == 0 && !journal.IsComplete(page),
                     "Unexpected lock or progress: " + page.name);
@@ -83,12 +90,15 @@ public static class JournalValidation
                 {
                     int before = changes;
                     Perform(journal.Events, page);
+                    if (i + 1 == page.requiredCount) expectedGold += page.GoldReward;
+                    Check(wallet.Balance == expectedGold, "Pay only at completion: " + page.name);
                     Check(changes == before + 1 && journal.Progress(page) == i + 1 &&
                         journal.IsComplete(page) == (i + 1 == page.requiredCount), "Progress: " + page.name);
                 }
 
                 int completed = changes;
                 Perform(journal.Events, page);
+                Check(wallet.Balance == expectedGold, "No duplicate reward: " + page.name);
                 Check(changes == completed && journal.Progress(page) == page.requiredCount,
                     "Repeated completion: " + page.name);
                 Check(other.Progress(page) == 0 && original == EditorJsonUtility.ToJson(page),
@@ -100,11 +110,12 @@ public static class JournalValidation
             Check(pages.All(journal.IsComplete), "Re-enabling the player lost progress");
 
             var inventory = other.GetComponent<PlayerInventory>();
-            var wallet = other.GetComponent<PlayerWallet>();
-            var saved = PlayerSnapshot.Capture(inventory, wallet, journal);
+            var saved = PlayerSnapshot.Capture(journal.GetComponent<PlayerInventory>(), wallet, journal);
             var catalog = InventoryCatalog.Instance;
-            saved.Restore(catalog, inventory, wallet, other);
+            saved.Restore(catalog, inventory, otherWallet, other);
             Check(pages.All(other.IsComplete), "Restore all four lines by ID");
+            foreach (var page in pages) Perform(other.Events, page);
+            Check(otherWallet.Balance == expectedGold, "Restore and replay do not pay again");
 
             saved.quests = saved.quests.Take(saved.quests.Length - 1).ToArray();
             Check(!saved.IsValid(catalog, other), "A partially missing line is not a legacy save");
@@ -113,12 +124,13 @@ public static class JournalValidation
             var second = pages.OfType<FarmQuest>().Skip(1).First();
             saved.quests = oldPages.Select(q => new PlayerSnapshot.Quest
                 { id = q.saveId, progress = q == second ? q.requiredCount : 0 }).ToArray();
-            saved.Restore(catalog, inventory, wallet, other);
+            saved.Restore(catalog, inventory, otherWallet, other);
             Check(pages.OfType<HusbandryQuest>().All(q => other.Progress(q) == 0) &&
                 !other.IsUnlocked(second) && !other.IsComplete(second) && other.Progress(second) == second.requiredCount,
                 "Legacy progress kept behind earlier pages without granting husbandry progress");
             for (int i = 0; i < first.requiredCount; ++i) Perform(other.Events, first);
             Check(other.IsComplete(second), "Legacy credit reappears after completing prerequisites");
+            Check(otherWallet.Balance == expectedGold + first.GoldReward, "Only the new completion pays");
             saved.quests = saved.quests.Skip(1).ToArray();
             Check(!saved.IsValid(catalog, other), "Reject a missing legacy quest");
             Invoke(journal, "OnDisable");
@@ -135,6 +147,8 @@ public static class JournalValidation
         var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
         var result = instance.GetComponent<PlayerJournal>();
         if (result == null) throw new InvalidOperationException("Missing PlayerJournal on the player prefab.");
+        typeof(PlayerWallet).GetMethod("Awake", BindingFlags.NonPublic | BindingFlags.Instance)
+            .Invoke(instance.GetComponent<PlayerWallet>(), null);
         Invoke(result, "OnEnable");
         return result;
     }

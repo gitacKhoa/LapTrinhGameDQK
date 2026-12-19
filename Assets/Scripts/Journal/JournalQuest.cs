@@ -12,6 +12,8 @@ public abstract class JournalQuest : ScriptableObject
     [TextArea(2, 6)] public string description;
     public string objective;
     [Min(1)] public int requiredCount;
+    [SerializeField, Min(1)] private int goldReward = 50;
+    public int GoldReward => goldReward;
 
     // Nhãn category có thể đổi trong Inspector mà không đổi tuyến hoặc điều kiện mở.
     public abstract JournalLine Line { get; }

@@ -53,6 +53,12 @@
 .coin { width: 30px; height: 30px; background-image: url("../Art/UI/Icons/icon_coin.png"); margin: 0 3px; }
 .scroll-icon { width: 38px; height: 38px; background-image: url("../Art/UI/Icons/icon_quest.png"); }
 .account-hud { position: absolute; top: 20px; left: 20px; align-items: flex-start; }
+#reward-notice {
+    position: absolute; top: 200px; left: 20px; height: 42px;
+    background-color: #503522; color: #ffe39a; -unity-font-style: bold;
+    border-width: 2px; border-color: #dfa953; border-radius: 10px; padding: 0 14px;
+}
+.has-modal #reward-notice { top: 3px; left: auto; align-self: center; }
 .vitals-plate, .fatigue-warning {
     margin-top: 5px; padding: 0 16px 2px 12px; height: 52px;
     background-image: url("project://database/Assets/Art/UI/Sprites/ui_hud_plate.png?fileID=21300000&guid=5894ecbf866768b44946c032e15bb635&type=3#ui_hud_plate");
@@ -81,6 +87,27 @@
 }
 .balance-value { font-size: 23px; color: #ffdb83; -unity-font-style: bold; margin-left: 8px; }
 .journal-open { height: 58px; margin-left: 8px; }
+.map-icon { width: 36px; height: 36px; background-image: url("../Art/UI/Icons/icon_map.png"); }
+.map-panel { width: 1040px; padding: 30px 40px; }
+#map-terrain {
+    height: 480px; margin: 12px 0;
+    border-width: 3px; border-color: #785339; border-radius: 6px;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.map-landmark {
+    position: absolute; translate: -50% -100%; margin: -10px 0 0 0;
+    padding: 2px 10px 4px 10px; border-radius: 6px;
+    color: #fff4cf; background-color: rgba(52, 54, 32, 0.9);
+    font-size: 19px; -unity-font-style: bold;
+}
+.map-dot {
+    width: 20px; height: 20px; margin-right: 6px; border-radius: 10px;
+    background-color: #d9392d; border-color: white; border-width: 3px;
+}
+#map-player { position: absolute; translate: -50% -50%; margin: 0; }
+.map-swatch { width: 23px; height: 12px; margin-right: 6px; border-radius: 2px; }
+.map-bridge { background-color: #844320; }
+.map-path { background-color: #fbdc96; border-color: #a57f45; border-width: 1px; }
 .key { width: 33px; height: 33px; margin-left: 7px; font-size: 17px; -unity-text-align: middle-center; background-image: url("project://database/Assets/Art/UI/Sprites/ui_keycap.png?fileID=21300000&guid=dc4908407dcd7334490d2ab9383aa049&type=3#ui_keycap"); }
 .alert { position: absolute; right: -10px; top: -9px; width: 28px; height: 28px; background-image: url("../Art/UI/Icons/icon_alert.png"); }
 .shop { width: 960px; height: 620px; padding: 28px 38px 32px 38px; }
@@ -88,6 +115,14 @@
 .portrait-frame, .product-frame { background-image: url("project://database/Assets/Art/UI/Sprites/ui_slot.png?fileID=21300000&guid=0b76901e6c65ea94e82df250c0108bed&type=3#ui_slot"); align-items: center; justify-content: center; }
 .portrait-frame { height: 84px; width: 84px; overflow: hidden; }
 .portrait { width: 76px; height: 76px; -unity-background-scale-mode: scale-to-fit; }
+#dialogue-screen { align-items: center; justify-content: flex-end; padding-bottom: 36px; }
+.dialogue-panel { width: 880px; max-width: 94%; padding: 25px 38px 28px 38px; }
+.dialogue-panel .portrait-frame { flex-shrink: 0; width: 104px; height: 104px; }
+.dialogue-panel .portrait { width: 92px; height: 92px; }
+.dialogue-text { flex-grow: 1; flex-basis: 0; margin-left: 18px; }
+#dialogue-line { min-height: 58px; margin-top: 5px; font-size: 22px; }
+.dialogue-actions { justify-content: flex-end; margin-top: 10px; }
+.dialogue-actions .farm-button { height: 48px; min-width: 148px; margin-left: 10px; }
 .shop-intro { flex-grow: 1; flex-shrink: 1; margin: 0 13px; }
 .shop-intro .quiet { max-width: 510px; }
 .shop-top .close { margin-left: 14px; }
