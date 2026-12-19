@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   id: plank
   displayName: "V\xE1n g\u1ED7"
-  description: "Ch\u1EBF t\u1EEB g\u1ED7."
+  description: "Nhấn chuột phải lên ô nước để đặt cầu. Mỗi ô cần 1 ván."
   category: 5
   icon: {fileID: -432757377, guid: 8d07532f2067d414caa946f5986ef98e, type: 3}
   maxStack: 999

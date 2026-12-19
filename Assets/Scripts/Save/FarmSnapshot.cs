@@ -26,6 +26,13 @@ public sealed class FarmSnapshot
     }
 
     [Serializable]
+    private struct Bridge
+    {
+        public Vector3Int cell;
+        public bool vertical;
+    }
+
+    [Serializable]
     private struct Damage
     {
         public string key;
@@ -66,6 +73,7 @@ public sealed class FarmSnapshot
     }
 
     [SerializeField] private List<Plot> plots;
+    [SerializeField] private List<Bridge> bridges;
     [SerializeField] private List<Damage> damage;
     [SerializeField] private List<Drop> drops;
     [SerializeField] private bool penRepaired;
@@ -85,6 +93,9 @@ public sealed class FarmSnapshot
         }
         if (world.Grid != null)
         {
+            save.bridges = new List<Bridge>(world.Grid.Bridges.Count);
+            foreach (var bridge in world.Grid.Bridges)
+                save.bridges.Add(new Bridge { cell = bridge.Key, vertical = bridge.Value });
             foreach (var pair in world.Grid.Cultivated)
             {
                 var tile = pair.Value;
@@ -135,6 +146,11 @@ public sealed class FarmSnapshot
             }
         }
         var cells = new HashSet<Vector3Int>();
+        // Bản lưu cũ chưa có danh sách cầu.
+        if (bridges != null)
+            foreach (var bridge in bridges)
+                if (world.Grid == null || !world.Grid.CanRestoreBridge(bridge.cell) || !cells.Add(bridge.cell))
+                    return false;
         foreach (var plot in plots)
         {
             if (world.Grid == null || !world.Grid.CanRestorePlot(plot.cell, plot.dryDays) ||
@@ -177,6 +193,11 @@ public sealed class FarmSnapshot
         }
 
         world.Grid?.ClearPlots();
+        world.Grid?.ClearBridges();
+        if (bridges != null)
+            foreach (var bridge in bridges)
+                world.Grid.RestoreBridge(bridge.cell, bridge.vertical);
+        world.Grid?.SyncBridgeColliders();
         foreach (var plot in plots)
             world.Grid.RestorePlot(plot.cell, new TileState
             {

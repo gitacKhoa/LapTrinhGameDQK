@@ -14,6 +14,15 @@ public class GridManager : MonoBehaviour
     [SerializeField] private List<TileBase> tillableGroundTiles = new();
     [SerializeField] private Tilemap[] blockingTilemaps = {};
 
+    [Header("Cầu gỗ")]
+    [SerializeField] private Tilemap waterTilemap;
+    [SerializeField] private Sprite horizontalBridge;
+    [SerializeField] private Sprite verticalBridge;
+    private readonly Dictionary<Vector3Int, bool> bridges = new();
+    internal IReadOnlyDictionary<Vector3Int, bool> Bridges => bridges;
+    internal Tilemap Ground => groundTilemap;
+    internal Tilemap Water => waterTilemap;
+
     [Header("Canh tác")]
     [FormerlySerializedAs("tilledTile")]
     [SerializeField] private TileBase tilledRuleTile;
@@ -159,20 +168,67 @@ public class GridManager : MonoBehaviour
         return tile != null && tillableGroundTiles.Contains(tile);
     }
 
-    public bool IsBlocked(Vector3Int cell)
+    public bool IsBlocked(Vector3Int cell) => IsBlocked(cell, false);
+
+    private bool IsBlocked(Vector3Int cell, bool ignoreWater)
     {
         if (grid == null || IsOccupiedByObject(cell)) return true;
         foreach (var map in blockingTilemaps)
-            if (map != null && map.HasTile(cell)) return true;
+            if (map != null && (!ignoreWater || map != waterTilemap) && map.HasTile(cell)) return true;
         if (blockingLayers.value == 0) return false;
         // CameraBounds is a map-wide trigger; neither it nor the player blocks tilling.
         var filter = new ContactFilter2D { useTriggers = false };
         filter.SetLayerMask(blockingLayers);
         gameObject.scene.GetPhysicsScene2D().OverlapPoint(CellToWorld(cell), filter, obstacles);
         foreach (var hit in obstacles)
-            if (hit.gameObject.scene == gameObject.scene && hit.GetComponentInParent<PlayerController>() == null)
+            if (hit.gameObject.scene == gameObject.scene && (!ignoreWater || hit.gameObject != waterTilemap.gameObject) &&
+                hit.GetComponentInParent<PlayerController>() == null)
                 return true;
         return false;
+    }
+
+    internal bool CanRestoreBridge(Vector3Int cell) =>
+        farmView != null && waterTilemap != null && horizontalBridge != null && verticalBridge != null &&
+        waterTilemap.HasTile(cell) && groundTilemap != null && groundTilemap.cellBounds.Contains(cell);
+
+    internal bool CanPlaceBridge(Vector3Int cell) =>
+        CanRestoreBridge(cell) && !bridges.ContainsKey(cell) && !IsTilled(cell) && !IsBlocked(cell, true);
+
+    internal bool TryPlaceBridge(Vector3Int cell, Vector3 from)
+    {
+        if (!CanPlaceBridge(cell)) return false;
+        bool alongX = bridges.ContainsKey(cell + Vector3Int.left) || bridges.ContainsKey(cell + Vector3Int.right);
+        bool alongY = bridges.ContainsKey(cell + Vector3Int.up) || bridges.ContainsKey(cell + Vector3Int.down);
+        var delta = CellToWorld(cell) - from;
+        bool vertical = alongX != alongY ? alongY : Mathf.Abs(delta.y) > Mathf.Abs(delta.x);
+        RestoreBridge(cell, vertical);
+        return true;
+    }
+
+    internal void RestoreBridge(Vector3Int cell, bool vertical)
+    {
+        bridges.Add(cell, vertical);
+        // Giữ RuleTile nước để các ô bên cạnh không tự đổi thành bờ.
+        waterTilemap.SetColliderType(cell, Tile.ColliderType.None);
+        farmView.DrawBridge(cell, vertical ? verticalBridge : horizontalBridge);
+    }
+
+    internal void ClearBridges()
+    {
+        foreach (var cell in bridges.Keys)
+        {
+            farmView.DrawBridge(cell, null);
+            waterTilemap.RefreshTile(cell);
+        }
+        bridges.Clear();
+    }
+
+    internal void SyncBridgeColliders()
+    {
+        // Khi tiếp tục giữa cầu, mở lối trước bước vật lý đầu tiên của nhân vật.
+        if (waterTilemap != null && waterTilemap.TryGetComponent<TilemapCollider2D>(out var collider) &&
+            collider.hasTilemapChanges)
+            collider.ProcessTilemapChanges();
     }
 
     public TileState GetTileState(Vector3Int cell) =>

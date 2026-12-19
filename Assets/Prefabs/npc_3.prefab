@@ -83,9 +83,9 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 1216518945
-  m_SortingLayer: 3
-  m_SortingOrder: 1
+  m_SortingLayerID: -1617322575
+  m_SortingLayer: 7
+  m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -1303697442, guid: 4b3285aaa97ecb44faa063a66198283f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -208,14 +208,6 @@ MonoBehaviour:
   wanderRadius: 3
   minIdleTime: 2
   maxIdleTime: 5
-  stopDistance: 0.2
-  maxTravelTime: 5
-  penRadius: 0.14
-  penStopDistance: 0.05
-  penSpeedMultiplier: 0.25
-  animParameter: Anim
-  directionParameter: Dir
-  facing: 0
 --- !u!114 &3176906034500801003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -226,7 +218,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 59af7c7d04c84e9d8bd3ff9616dd4d91, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::NpcVendor
   shop: {fileID: 11400000, guid: 8fe6c5eea1364c95a60fe8b94d6d8669, type: 2}
   target: {fileID: 0}
@@ -242,7 +234,5 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 210dbc5b17a542a2bf149124e40f6546, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::NpcSchedule
-  appearHour: 6
-  leaveHour: 20

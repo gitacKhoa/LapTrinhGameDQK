@@ -19,6 +19,10 @@
                     <ui:Label name="book-key" class="key" picking-mode="Ignore" />
                     <ui:VisualElement name="journal-alert" class="alert is-hidden" picking-mode="Ignore" />
                 </ui:Button>
+                <ui:Button name="map-open" class="farm-button journal-open" tooltip="Bản đồ">
+                    <ui:VisualElement class="map-icon" picking-mode="Ignore" />
+                    <ui:Label name="map-key" class="key" picking-mode="Ignore" />
+                </ui:Button>
                 <ui:Button name="pause-open" class="farm-button pause-open" tooltip="Tạm dừng (Esc)">
                     <ui:VisualElement class="pause-icon" picking-mode="Ignore" />
                 </ui:Button>
@@ -43,8 +47,55 @@
         </ui:VisualElement>
         <ui:Instance template="Inventory" name="inventory-root" class="full" picking-mode="Ignore" />
         <ui:Instance template="Trade" name="trade-screen" class="full is-hidden" />
+        <ui:VisualElement name="dialogue-screen" class="full is-hidden">
+            <ui:VisualElement class="parchment dialogue-panel">
+                <ui:VisualElement class="row">
+                    <ui:VisualElement class="portrait-frame">
+                        <ui:VisualElement name="speaker-portrait" class="portrait" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="dialogue-text">
+                        <ui:Label name="speaker-name" class="heading" />
+                        <ui:Label name="dialogue-line" class="wrap" enable-rich-text="false" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="row dialogue-actions">
+                    <ui:Button name="hear-story" text="Nghe chuyện" class="farm-button green" />
+                    <ui:Button name="say-goodbye" text="Tạm biệt" class="farm-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:Instance template="Husbandry" name="husbandry-screen" class="full is-hidden" />
         <ui:Instance template="Journal" name="journal-screen" class="full is-hidden" />
+        <ui:VisualElement name="map-screen" class="full shade is-hidden">
+            <ui:VisualElement class="parchment map-panel">
+                <ui:VisualElement class="row spread">
+                    <ui:Label text="Bản đồ Hoa Mộc Thôn" class="heading" />
+                    <ui:Button name="map-close" class="farm-button square close" tooltip="Đóng bản đồ" />
+                </ui:VisualElement>
+                <ui:VisualElement name="map-terrain">
+                    <ui:VisualElement name="map-player" class="map-dot" />
+                </ui:VisualElement>
+                <ui:VisualElement class="row spread">
+                    <ui:VisualElement class="row">
+                        <ui:VisualElement class="map-dot" />
+                        <ui:Label name="map-position" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="row">
+                        <ui:VisualElement class="map-swatch map-bridge" />
+                        <ui:Label text="Cầu gỗ" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="row">
+                        <ui:VisualElement class="map-swatch map-path" />
+                        <ui:Label text="Đường đi" />
+                    </ui:VisualElement>
+                    <ui:Label name="map-help" class="quiet" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="reward-notice" class="row is-hidden" picking-mode="Ignore">
+            <ui:VisualElement class="coin" picking-mode="Ignore" />
+            <ui:Label name="reward-message" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:Instance template="Session" name="session-screen" class="full is-hidden" />
     </ui:VisualElement>
 </ui:UXML>

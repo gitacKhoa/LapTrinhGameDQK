@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
-// Hai lớp không có collider: nền bản đồ < đất đã cuốc < cây trồng < nhân vật.
+// Các lớp hiển thị nằm trên nền bản đồ và dưới nhân vật.
 public sealed class FarmTileView
 {
     public static readonly Color WetColor = new Color32(164, 171, 190, 255);
@@ -23,6 +23,7 @@ public sealed class FarmTileView
     public Tilemap Soil { get; }
     private readonly Settings settings;
     private readonly Tilemap crops;
+    private readonly Tilemap bridges;
     private readonly TileBase patch;
     private readonly Matrix4x4 fit;
     private readonly Dictionary<Sprite, Tile> stageTiles = new();
@@ -36,6 +37,7 @@ public sealed class FarmTileView
         this.patch = patch;
         Soil = ConfigureMap(grid, ground, soil, "Farm Soil", settings.soilOrder);
         crops = ConfigureMap(grid, ground, null, "Farm Crops", settings.cropOrder);
+        bridges = ConfigureMap(grid, ground, null, "Bridges", settings.soilOrder);
         crops.tileAnchor = settings.cropAnchor;
         fit = Matrix4x4.identity;
         if (patch is Tile tile && tile.sprite != null)
@@ -86,11 +88,14 @@ public sealed class FarmTileView
         Soil.SetTransformMatrix(cell, fit);
         Soil.SetColor(cell, state.IsWet ? settings.wetColor : settings.dryColor);
         var sprite = state.HasCrop ? state.Crop.GetSprite(state.DaysGrown, state.IsWilted) : null;
-        crops.SetTile(cell, sprite != null ? GetStageTile(sprite) : null);
+        crops.SetTile(cell, sprite != null ? GetSpriteTile(sprite) : null);
     }
 
-    // Dùng lại một Tile cho mỗi sprite thay vì tạo GameObject cho từng cây.
-    private Tile GetStageTile(Sprite sprite)
+    internal void DrawBridge(Vector3Int cell, Sprite sprite) =>
+        bridges.SetTile(cell, sprite != null ? GetSpriteTile(sprite) : null);
+
+    // Dùng lại một Tile cho mỗi sprite thay vì tạo GameObject cho từng ô.
+    private Tile GetSpriteTile(Sprite sprite)
     {
         if (stageTiles.TryGetValue(sprite, out var tile)) return tile;
         tile = ScriptableObject.CreateInstance<Tile>();

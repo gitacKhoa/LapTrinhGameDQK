@@ -9,7 +9,7 @@ internal sealed class JournalView : MenuView
     private readonly Action turnPage;
     private readonly MenuText copy;
     private readonly Button back, next, jump;
-    private readonly Label chapter, title, story, pageNumber, finished, progress, status, objective;
+    private readonly Label chapter, title, story, pageNumber, finished, progress, status, objective, reward;
     private readonly VisualElement task, done, fill, locked;
     private readonly Dictionary<JournalLine, (Button button, Label count)> lines = new();
     // Index 0 là lá thư, không phải một nhiệm vụ hay một món đồ.
@@ -23,6 +23,7 @@ internal sealed class JournalView : MenuView
         this.copy = copy;
         root.Q<Label>("journal-title").text = Book.title;
         chapter = root.Q<Label>("chapter");
+        reward = root.Q<Label>("quest-reward");
         title = root.Q<Label>("page-title");
         story = root.Q<Label>("story");
         pageNumber = root.Q<Label>("page-number");
@@ -114,6 +115,7 @@ internal sealed class JournalView : MenuView
         next.SetEnabled(page < total);
         task.EnableInClassList("is-hidden", current == null);
         chapter.text = current == null ? copy.letter : current.category;
+        reward.text = current == null ? string.Empty : $"Thưởng {current.GoldReward} vàng";
         title.text = current == null ? Book.letterTitle : current.title;
         story.text = current == null ? Book.letter : current.description;
         if (current == null) return;

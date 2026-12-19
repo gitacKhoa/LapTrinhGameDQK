@@ -208,14 +208,6 @@ MonoBehaviour:
   wanderRadius: 3
   minIdleTime: 2
   maxIdleTime: 5
-  stopDistance: 0.2
-  maxTravelTime: 5
-  penRadius: 0.14
-  penStopDistance: 0.05
-  penSpeedMultiplier: 0.25
-  animParameter: Anim
-  directionParameter: Dir
-  facing: 0
 --- !u!114 &3176906034500801002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -226,7 +218,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 59af7c7d04c84e9d8bd3ff9616dd4d91, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::NpcVendor
   shop: {fileID: 11400000, guid: 3a41eb8b0e3f4e8bac1ff27b36484646, type: 2}
   target: {fileID: 11400000, guid: cf6b88a4cebd702af3380e021b49241e, type: 2}
@@ -242,7 +234,5 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 210dbc5b17a542a2bf149124e40f6546, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::NpcSchedule
-  appearHour: 6
-  leaveHour: 20

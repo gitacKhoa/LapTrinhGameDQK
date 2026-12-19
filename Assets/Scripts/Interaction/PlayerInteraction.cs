@@ -23,6 +23,9 @@ public class PlayerInteraction : MonoBehaviour
     private PlayerAnimationController animationController;
 
     internal GridManager BoundGrid => gridManager;
+    internal event System.Action<NpcDialogue> DialogueRequested;
+    internal void RequestDialogue(NpcDialogue speaker) => DialogueRequested?.Invoke(speaker);
+
     public Vector3Int TargetCell { get; private set; }
     public Vector2 FacingDirection => playerController != null
         ? playerController.FacingDirection : Vector2.down;
@@ -108,8 +111,9 @@ public class PlayerInteraction : MonoBehaviour
         inRange = false;
         if (vitals.IsExhausted || mainCamera == null || gridManager == null || gridManager.gameObject.scene != gameObject.scene ||
             !TryGetWorldPosition(screenPosition, out var point)) return false;
-        center = gridManager.CellToWorld(gridManager.WorldToCell(point));
-        inRange = CanReach(point);
+        var cell = gridManager.WorldToCell(point);
+        center = gridManager.CellToWorld(cell);
+        inRange = CanReach(point) && (cellInteraction?.HoldingPlank != true || gridManager.CanPlaceBridge(cell));
         return true;
     }
 

@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 4794956282329672924}
   - component: {fileID: 3670282008294478067}
   - component: {fileID: 4902567206489903006}
+  - component: {fileID: 4902567206489903106}
   m_Layer: 0
   m_Name: npc_6
   m_TagString: Untagged
@@ -207,14 +208,6 @@ MonoBehaviour:
   wanderRadius: 3
   minIdleTime: 2
   maxIdleTime: 5
-  stopDistance: 0.2
-  maxTravelTime: 5
-  penRadius: 0.14
-  penStopDistance: 0.05
-  penSpeedMultiplier: 0.25
-  animParameter: Anim
-  directionParameter: Dir
-  facing: 0
 --- !u!114 &4902567206489903006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -225,7 +218,21 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 210dbc5b17a542a2bf149124e40f6546, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::NpcSchedule
-  appearHour: 6
-  leaveHour: 20
+--- !u!114 &4902567206489903106
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3005403762335877129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25c5656c785045cdbb1ea596048088c3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::NpcDialogue
+  speakerName: "Bác thợ rèn"
+  portrait: {fileID: -1398386939, guid: cf4655b21394af1409ff565d52cc7a7e, type: 3}
+  greeting: "Ồ, {player} đấy à! Cháu có biết vì sao bác từng phải rèn một cái chuông bé bằng hạt dẻ không?"
+  story: "Ông cháu nhờ bác làm chuông đeo cho con gà hay trốn. Sáng hôm sau, ông nghe tiếng leng keng trong bếp. Nó đang ấp một củ khoai!"
