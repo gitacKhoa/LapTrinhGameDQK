@@ -23,6 +23,7 @@ public sealed class PlayerSnapshot
     public int selectedSlot;
     public Slot[] slots;
     public Quest[] quests;
+    public bool hasWatchedGrandpaCutscene;
 
     public static PlayerSnapshot Capture(PlayerInventory inventory, PlayerWallet wallet, PlayerJournal journal)
     {
@@ -33,6 +34,7 @@ public sealed class PlayerSnapshot
         var snapshot = new PlayerSnapshot
         {
             balance = wallet.Balance,
+            hasWatchedGrandpaCutscene = journal.HasWatchedGrandpaCutscene,
             selectedSlot = inventory.SelectedSlot,
             slots = new Slot[InventoryModel.Capacity],
             quests = new Quest[pages.Length]
@@ -66,7 +68,7 @@ public sealed class PlayerSnapshot
             return true;
         }))
             throw new InvalidOperationException("A wallet transaction is in progress.");
-        journal.RestoreProgress(progress);
+        journal.RestoreProgress(progress, hasWatchedGrandpaCutscene);
     }
 
     // Kiểm tra toàn bộ túi và sổ trước khi cập nhật bất kỳ dữ liệu nào của người chơi.

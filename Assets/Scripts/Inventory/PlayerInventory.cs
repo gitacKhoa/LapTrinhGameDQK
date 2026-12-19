@@ -196,6 +196,7 @@ public sealed class PlayerInventory : MonoBehaviour
 
     internal int CollectFrom(ItemData item, int amount, Vector3 origin)
     {
+        if (menus != null && menus.InCutscene) return amount;
         int overflow = Add(item, amount);
         if (overflow < amount) ItemCollected?.Invoke(origin);
         return overflow;

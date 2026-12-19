@@ -44,10 +44,18 @@ public sealed class PlayerMenus : MonoBehaviour
     private PlayerData vitals;
     private VitalsView vitalsView;
     private int closedFrame = -1;
+    internal bool InCutscene { get; private set; }
+
+    internal void SetCutscene(bool active)
+    {
+        InCutscene = active;
+        if (!active) closedFrame = Time.frameCount;
+        if (screen != null) screen.EnableInClassList("is-hidden", active);
+    }
 
     // Giữ cả frame đóng UI: cú nhấp / Enter / Escape này không được gửi xuống thế giới.
     public bool BlocksGameplay => isActiveAndEnabled &&
-        (home.IsOpen || trade.IsOpen || book?.IsOpen == true || sessionView?.IsOpen == true ||
+        (InCutscene || home.IsOpen || trade.IsOpen || book?.IsOpen == true || sessionView?.IsOpen == true ||
          penView?.IsOpen == true || map?.IsOpen == true || dialogue?.IsOpen == true ||
          closedFrame == Time.frameCount);
 
@@ -153,7 +161,7 @@ public sealed class PlayerMenus : MonoBehaviour
     private void Update()
     {
         var keys = Keyboard.current;
-        if (keys == null || inventory.IsOpen) return;
+        if (InCutscene || keys == null || inventory.IsOpen) return;
         bool back = backKey != Key.None && keys[backKey].wasPressedThisFrame;
         if (dialogue.IsOpen)
         {

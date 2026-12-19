@@ -98,4 +98,14 @@
         </ui:VisualElement>
         <ui:Instance template="Session" name="session-screen" class="full is-hidden" />
     </ui:VisualElement>
+    <ui:VisualElement name="cutscene" class="full farm-root is-hidden">
+        <ui:VisualElement name="cutscene-dim" class="full" />
+        <ui:VisualElement name="cinema-top" class="cinema-bar" />
+        <ui:VisualElement name="cinema-bottom" class="cinema-bar" />
+        <ui:VisualElement name="cutscene-dialogue" class="parchment is-hidden">
+            <ui:Label name="cutscene-speaker" class="heading" enable-rich-text="false" />
+            <ui:Label name="cutscene-line" class="wrap" enable-rich-text="false" />
+            <ui:Label text="Space / Nhấp chuột để tiếp tục" class="quiet" />
+        </ui:VisualElement>
+    </ui:VisualElement>
 </ui:UXML>

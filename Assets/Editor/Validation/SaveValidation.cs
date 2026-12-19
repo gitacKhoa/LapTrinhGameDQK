@@ -85,6 +85,18 @@ public static class SaveValidation
             loaded.farm.Restore(scene, catalog);
             Check(wallet.Balance == savedBalance && inventory.SelectedSlot == 8 && inventory.Model[0].IsEmpty &&
                   inventory.SelectedStack.Item == first.Item && journal.Progress(quest) == 1, "Player restoration");
+            Check(!journal.HasWatchedGrandpaCutscene &&
+                  !JsonUtility.FromJson<PlayerSnapshot>("{\"balance\":1}").hasWatchedGrandpaCutscene,
+                "Old saves have not received the village gift");
+            var completed = PlayerSnapshot.Capture(inventory, wallet, journal);
+            completed.quests = journal.Definition.quests.Select(q =>
+                new PlayerSnapshot.Quest { id = q.saveId, progress = q.requiredCount }).ToArray();
+            completed.hasWatchedGrandpaCutscene = true;
+            completed.Restore(catalog, inventory, wallet, journal);
+            Check(journal.HasWatchedGrandpaCutscene &&
+                PlayerSnapshot.Capture(inventory, wallet, journal).hasWatchedGrandpaCutscene, "Village gift round-trip");
+            loaded.player.Restore(catalog, inventory, wallet, journal);
+            Check(!journal.HasWatchedGrandpaCutscene, "Gift state belongs to the restored farm");
             var drop = scene.GetRootGameObjects().SelectMany(o => o.GetComponentsInChildren<WorldItem>()).Single();
             Check(drop.Item == catalog.rockDrop && drop.Count == 2 && drop.transform.position == Vector3.left,
                 "Replace drops without duplication");

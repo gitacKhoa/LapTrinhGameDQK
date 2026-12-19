@@ -4,7 +4,15 @@
     font-size: 21px;
     color: #43291e;
 }
-.farm-root .is-hidden { display: none; }
+.farm-root .is-hidden, .farm-root.is-hidden { display: none; }
+#cutscene { align-items: center; justify-content: flex-end; }
+#cutscene-dim { background-color: rgba(67, 29, 18, 0.24); opacity: 0; }
+.cinema-bar { position: absolute; left: 0; right: 0; height: 7%; background-color: black; }
+#cinema-top { top: 0; }
+#cinema-bottom { bottom: 0; }
+#cutscene-dialogue { width: 78%; max-width: 920px; padding: 24px 40px; margin-bottom: 5%; }
+#cutscene-line { margin: 6px 0 12px; font-size: 24px; }
+#cutscene-dialogue .quiet { align-self: flex-end; }
 .has-modal #inventory-root { display: none; }
 .row, .balance, .book { flex-direction: row; align-items: center; }
 .spread { justify-content: space-between; min-height: 43px; }

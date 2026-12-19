@@ -11,6 +11,17 @@ public sealed class PlayerJournal : MonoBehaviour
     private readonly Dictionary<JournalQuest, int> progress = new();
 
     public JournalDefinition Definition => definition;
+    public bool HasWatchedGrandpaCutscene { get; private set; }
+    internal bool AllQuestsComplete
+    {
+        get
+        {
+            if (definition == null || definition.quests == null || definition.quests.Length == 0) return false;
+            foreach (var quest in definition.quests)
+                if (!IsComplete(quest)) return false;
+            return true;
+        }
+    }
     public JournalEvents Events { get; } = new();
     public event Action Changed;
     internal event Action<JournalQuest> Rewarded;
@@ -49,9 +60,18 @@ public sealed class PlayerJournal : MonoBehaviour
     public bool IsComplete(JournalQuest quest) =>
         IsUnlocked(quest) && Progress(quest) >= quest.requiredCount;
 
-    internal void RestoreProgress(IReadOnlyDictionary<JournalQuest, int> restored)
+    internal bool TryReceiveGrandpaGift(InventoryModel bag, ItemData gift, int count)
     {
-        bool changed = false;
+        if (HasWatchedGrandpaCutscene || !AllQuestsComplete || !bag.TryAddExact(gift, count)) return false;
+        HasWatchedGrandpaCutscene = true;
+        Changed?.Invoke();
+        return true;
+    }
+
+    internal void RestoreProgress(IReadOnlyDictionary<JournalQuest, int> restored, bool watched = false)
+    {
+        bool changed = HasWatchedGrandpaCutscene != watched;
+        HasWatchedGrandpaCutscene = watched;
         foreach (var entry in restored)
         {
             progress.TryGetValue(entry.Key, out int previous);

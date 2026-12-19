@@ -123,6 +123,12 @@ public class NPCWander : MonoBehaviour
         }
     }
 
+    internal void PoseForCutscene(Vector2 direction, bool walking)
+    {
+        UpdateFacingDirection(direction);
+        ApplyAnimation(walking ? direction : Vector2.zero);
+    }
+
     void UpdateFacingDirection(Vector2 move)
     {
         // Dùng độ chênh lệch rõ ràng hơn để tránh bị đổi hướng ngẫu nhiên khi đi chéo nhẹ

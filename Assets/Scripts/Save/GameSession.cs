@@ -24,6 +24,9 @@ public sealed class GameSession : MonoBehaviour
     private TimeManager clock;
     private GameSaveStore store;
     private bool savePending;
+#if UNITY_EDITOR
+    internal bool PreviewingEnding { get; set; }
+#endif
 
     public string PlayerName { get; private set; }
     public string FarmName { get; private set; }
@@ -63,6 +66,10 @@ public sealed class GameSession : MonoBehaviour
     // Chờ người chơi cất chồng đồ đang cầm; không làm rơi hay nhân đôi đồ để lưu.
     private void LateUpdate()
     {
+#if UNITY_EDITOR
+        // Giữ yêu cầu lưu đầu ngày đến khi người chơi trở lại vị trí thật.
+        if (PreviewingEnding) return;
+#endif
         if (!savePending || !inventory.Model.Cursor.IsEmpty) return;
         savePending = false;
         bool saved = Save();
@@ -97,6 +104,9 @@ public sealed class GameSession : MonoBehaviour
 
     public bool Save()
     {
+#if UNITY_EDITOR
+        if (PreviewingEnding) return false;
+#endif
         if (!Started || clock == null || !inventory.Model.Cursor.IsEmpty) return false;
         try
         {

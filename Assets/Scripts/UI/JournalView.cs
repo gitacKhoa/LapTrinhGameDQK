@@ -118,6 +118,10 @@ internal sealed class JournalView : MenuView
         reward.text = current == null ? string.Empty : $"Thưởng {current.GoldReward} vàng";
         title.text = current == null ? Book.letterTitle : current.title;
         story.text = current == null ? Book.letter : current.description;
+        if (current == null && journal.AllQuestsComplete)
+            story.text += journal.HasWatchedGrandpaCutscene
+                ? "\n\n✓ Đã nhận quà của ông tại Hoa Mộc Thôn."
+                : "\n\nDân làng đang đợi cháu trên đường vào chợ từ phía tây.";
         if (current == null) return;
 
         var previous = journal.BlockingQuest(current);
