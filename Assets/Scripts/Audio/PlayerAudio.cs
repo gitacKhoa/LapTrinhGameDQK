@@ -54,7 +54,7 @@ public sealed class PlayerAudio : MonoBehaviour
         }
     }
 
-    private static AudioSource CreateChannel(string label, Transform parent)
+    internal static AudioSource CreateChannel(string label, Transform parent)
     {
         var channel = new GameObject(label);
         channel.transform.SetParent(parent, false);

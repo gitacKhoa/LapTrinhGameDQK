@@ -229,6 +229,7 @@ GameObject:
   - component: {fileID: 7137009006160000010}
   - component: {fileID: 7137009006160000011}
   - component: {fileID: 7137009006160000012}
+  - component: {fileID: 7137009006160000013}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -691,3 +692,18 @@ MonoBehaviour:
   stepDistance: 1.15
   teleportDistance: 1
   volume: 0.55
+--- !u!114 &7137009006160000013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9078302270494577382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adbd391f545640a9bbbf5849848bb3fa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::GameMusic
+  farmMusic: {fileID: 8300000, guid: a22ad145dad94cbfad1cde332064f952, type: 3}
+  endingMusic: {fileID: 8300000, guid: a8a0ab4bd8bb4464866cb37e7ca1961d, type: 3}
+  fadeSeconds: 1.6
