@@ -17,7 +17,7 @@ GameObject:
   - component: {fileID: 6374639034116471188}
   - component: {fileID: 7374639034116471188}
   m_Layer: 0
-  m_Name: animal_duck_eat_down_00
+  m_Name: animal_duck
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83,9 +83,9 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: -1617322575
-  m_SortingLayer: 7
-  m_SortingOrder: 0
+  m_SortingLayerID: 1216518945
+  m_SortingLayer: 3
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: -766033638, guid: 43069bf35fa81ab48b47c58f2403cd7e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -208,6 +208,14 @@ MonoBehaviour:
   wanderRadius: 3
   minIdleTime: 2
   maxIdleTime: 5
+  stopDistance: 0.2
+  maxTravelTime: 5
+  penRadius: 0.14
+  penStopDistance: 0.05
+  penSpeedMultiplier: 0.25
+  animParameter: Anim
+  directionParameter: Dir
+  facing: 0
 --- !u!82 &6374639034116471188
 AudioSource:
   m_ObjectHideFlags: 0
@@ -315,7 +323,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fc09cca988b947fe8fdf9c75b69cdd64, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnimalVoice
   minInterval: 15
   maxInterval: 30
+  respondToInteraction: 1
+  responseCooldown: 3
