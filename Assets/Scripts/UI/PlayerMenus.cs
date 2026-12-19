@@ -42,6 +42,7 @@ public sealed class PlayerMenus : MonoBehaviour
     private HusbandryView penView;
     private JournalView book;
     private SessionView sessionView;
+    private GameMusic music;
     private PlayerData vitals;
     private VitalsView vitalsView;
     private int closedFrame = -1;
@@ -50,6 +51,7 @@ public sealed class PlayerMenus : MonoBehaviour
     internal void SetCutscene(bool active)
     {
         InCutscene = active;
+        if (music != null) music.Play(active);
         if (!active) closedFrame = Time.frameCount;
         if (screen != null) screen.EnableInClassList("is-hidden", active);
     }
@@ -101,7 +103,8 @@ public sealed class PlayerMenus : MonoBehaviour
         inventory.TryGetComponent<PlayerAudio>(out var sounds);
         book = new JournalView(root.Q("journal-screen"), journal, copy, CloseBook,
             sounds != null ? sounds.TurnPage : null);
-        sessionView = new SessionView(root.Q("session-screen"), session, openingCredits, firstFrameTimeoutSeconds, Resume);
+        inventory.TryGetComponent(out music);
+        sessionView = new SessionView(root.Q("session-screen"), session, openingCredits, firstFrameTimeoutSeconds, Resume, music);
         vitals = inventory.GetComponent<PlayerData>();
         vitalsView = new VitalsView(screen);
         vitals.HealthChanged += vitalsView.ShowHealth;

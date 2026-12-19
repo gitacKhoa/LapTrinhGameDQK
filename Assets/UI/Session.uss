@@ -84,14 +84,15 @@
 .dialog-text { width: 100%; margin-top: 12px; -unity-text-align: middle-center; }
 .option { width: 100%; min-height: 82px; }
 .option .toggle-option { width: 178px; height: 70px; font-size: 30px; }
-#volume { flex-grow: 1; margin: 0 20px; height: 50px; }
-#volume .unity-base-slider__tracker { height: 10px; background-color: #796047; }
-#volume .unity-base-slider__dragger {
+.volume-label { width: 232px; }
+.volume-slider { flex-grow: 1; margin: 0 20px; height: 50px; }
+.volume-slider .unity-base-slider__tracker { height: 10px; background-color: #796047; }
+.volume-slider .unity-base-slider__dragger {
     height: 32px; width: 32px;
     background-color: transparent; border-width: 0;
     background-image: url("../Art/UI/Sprites/ui_scroll_handle.png");
 }
-#percent { width: 88px; -unity-text-align: middle-right; }
+.volume-percent { width: 88px; -unity-text-align: middle-right; }
 .pause-card { width: 740px; }
 .pause-card .menu-title { margin-bottom: 0; font-size: 47px; }
 .profile-summary { font-size: 24px; margin: 4px 0 15px 0; -unity-text-align: middle-center; }

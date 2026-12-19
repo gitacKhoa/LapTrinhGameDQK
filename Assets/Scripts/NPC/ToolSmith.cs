@@ -27,7 +27,8 @@ public sealed class ToolSmith : MonoBehaviour, IInteractable
             inventory.Notify("Thợ nâng cấp: hãy cầm bình tưới, cúp hoặc rìu.");
             return;
         }
-        player.GetComponent<PlayerInteraction>().RequestSmith(this);
+        if (player.TryGetComponent<PlayerInteraction>(out var interaction))
+            interaction.RequestSmith(this);
     }
 
     internal bool TryUpgrade(PlayerToolController tools, PlayerWallet wallet, Tool tool)

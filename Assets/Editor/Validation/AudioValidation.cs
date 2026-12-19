@@ -26,6 +26,13 @@ public static class AudioValidation
         }
         Check(effects > 0, "Empty sound bank");
 
+        var music = new SerializedObject(player.GetComponent<GameMusic>());
+        var farm = music.FindProperty("farmMusic").objectReferenceValue as AudioClip;
+        var ending = music.FindProperty("endingMusic").objectReferenceValue as AudioClip;
+        CheckClip(farm, "farmMusic");
+        CheckClip(ending, "endingMusic");
+        Check(farm != ending, "Farm and ending music must be distinct");
+
         var steps = new SerializedObject(player.GetComponent<PlayerFootsteps>());
         foreach (string field in new[] { "dirtStep", "grassStep" })
             CheckClip(steps.FindProperty(field).objectReferenceValue as AudioClip, field);
@@ -54,7 +61,7 @@ public static class AudioValidation
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }
         }
-        Debug.Log($"AUDIO_VALIDATION_OK: {effects} effects, footsteps and spatial audio.");
+        Debug.Log($"AUDIO_VALIDATION_OK: {effects} effects, music, footsteps and spatial audio.");
     }
 
     private static void CheckClip(AudioClip clip, string field) =>

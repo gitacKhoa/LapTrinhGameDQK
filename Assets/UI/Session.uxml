@@ -61,9 +61,14 @@
         <ui:VisualElement name="options-page" class="parchment menu-card dialog-card is-hidden">
             <ui:Label text="Tùy chọn" class="menu-title" />
             <ui:VisualElement class="row spread option">
-                <ui:Label text="Âm lượng" />
-                <ui:SliderInt name="volume" low-value="0" high-value="100" />
-                <ui:Label name="percent" text="100%" />
+                <ui:Label text="Âm lượng tổng" class="volume-label" />
+                <ui:SliderInt name="volume" class="volume-slider" low-value="0" high-value="100" />
+                <ui:Label name="percent" text="100%" class="volume-percent" />
+            </ui:VisualElement>
+            <ui:VisualElement class="row spread option">
+                <ui:Label text="Nhạc nền" class="volume-label" />
+                <ui:SliderInt name="music-volume" class="volume-slider" low-value="0" high-value="100" />
+                <ui:Label name="music-percent" text="40%" class="volume-percent" />
             </ui:VisualElement>
             <ui:VisualElement class="row spread option">
                 <ui:Label text="Toàn màn hình" />

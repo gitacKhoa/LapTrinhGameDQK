@@ -8,6 +8,7 @@ using UnityEngine.Video;
 internal sealed class SessionView : MenuView
 {
     private readonly GameSession session;
+    private readonly GameMusic music;
     private readonly Action<string> resume;
     private readonly VisualElement title, team, create, replace, pause, options, village;
     private readonly Image credits;
@@ -16,9 +17,9 @@ internal sealed class SessionView : MenuView
     private static bool creditsShown;
     private VideoPlayer video;
     private IVisualElementScheduledItem firstFrameTimeout;
-    private readonly Label message, profile, percent;
+    private readonly Label message, profile, percent, musicPercent;
     private readonly TextField playerName, farmName;
-    private readonly SliderInt volume;
+    private readonly SliderInt volume, musicVolume;
     private readonly Button load, fullscreen, autosave;
     private VisualElement current;
     private bool full, auto;
@@ -30,9 +31,10 @@ internal sealed class SessionView : MenuView
     private static void ResetCredits() => creditsShown = false;
 
     public SessionView(VisualElement root, GameSession session, VideoClip openingCredits,
-        float firstFrameTimeoutSeconds, Action<string> resume) : base(root)
+        float firstFrameTimeoutSeconds, Action<string> resume, GameMusic music) : base(root)
     {
         this.session = session;
+        this.music = music;
         this.openingCredits = openingCredits;
         firstFrameTimeoutMs = (long)TimeSpan.FromSeconds(firstFrameTimeoutSeconds).TotalMilliseconds;
         this.resume = resume;
@@ -51,7 +53,10 @@ internal sealed class SessionView : MenuView
         playerName.maxLength = farmName.maxLength = session.ProfileNameLimit;
         volume = root.Q<SliderInt>("volume");
         percent = root.Q<Label>("percent");
+        musicVolume = root.Q<SliderInt>("music-volume");
+        musicPercent = root.Q<Label>("music-percent");
         volume.RegisterValueChangedCallback(VolumeChanged);
+        musicVolume.RegisterValueChangedCallback(VolumeChanged);
 
         Listen("new-farm", () => Show(create));
         load = Listen("continue-farm", Continue);
@@ -157,6 +162,13 @@ internal sealed class SessionView : MenuView
     private void Show(VisualElement page)
     {
         if (current == credits) StopCredits();
+        if (current == options)
+        {
+            // Quay lại hoặc Escape huỷ nghe thử. Áp dụng đã lưu giá trị mới trước khi rời trang.
+            AudioListener.volume = GameOptions.Volume;
+            if (music != null) music.SetVolume(GameOptions.MusicVolume);
+        }
+        if (page == title && IsOpen && music != null) music.Play(isEnding: false);
         (current ?? title).AddToClassList("is-hidden");
         current = page;
         current.RemoveFromClassList("is-hidden");
@@ -183,6 +195,7 @@ internal sealed class SessionView : MenuView
         Close();
         Show(title);
         volume.UnregisterValueChangedCallback(VolumeChanged);
+        musicVolume.UnregisterValueChangedCallback(VolumeChanged);
         base.Dispose();
     }
 
@@ -237,6 +250,7 @@ internal sealed class SessionView : MenuView
         full = GameOptions.Fullscreen;
         auto = GameOptions.AutoSave;
         volume.SetValueWithoutNotify(Mathf.RoundToInt(GameOptions.Volume * 100));
+        musicVolume.SetValueWithoutNotify(Mathf.RoundToInt(GameOptions.MusicVolume * 100));
         RefreshOptions();
         Show(options);
     }
@@ -246,13 +260,19 @@ internal sealed class SessionView : MenuView
         fullscreen.text = full ? "Bật" : "Tắt";
         autosave.text = auto ? "Bật" : "Tắt";
         percent.text = $"{volume.value}%";
+        musicPercent.text = $"{musicVolume.value}%";
     }
 
-    private void VolumeChanged(ChangeEvent<int> change) => RefreshOptions();
+    private void VolumeChanged(ChangeEvent<int> change)
+    {
+        AudioListener.volume = volume.value / 100f;
+        if (music != null) music.SetVolume(musicVolume.value / 100f);
+        RefreshOptions();
+    }
 
     private void Apply()
     {
-        GameOptions.Save(volume.value / 100f, full, auto);
+        GameOptions.Save(volume.value / 100f, full, auto, musicVolume.value / 100f);
         Back();
         Message("Đã lưu tùy chọn.");
     }
