@@ -212,8 +212,6 @@ public static class Phase0Validation
             interaction.GetComponentInChildren<TargetSelector>() == null, "Reuse scene selector");
 
         // Two points in one tile, on opposite sides of the player's reach.
-        var menus = interaction.GetComponent<PlayerMenus>();
-        menus.enabled = false; // Isolate the projection test from the title/pause screens.
         var edge = new Vector3(4.5f, 0.5f, 0f);
         interaction.transform.position = edge - config.radius * Vector3.right;
         camera.transform.position = edge + 10f * Vector3.back;
@@ -229,7 +227,6 @@ public static class Phase0Validation
         interaction.Interact(far);
         interaction.InteractWithCell(edge + delta * Vector3.right);
         Check(interaction.TargetCell == previous, "Distant clicks never select a cell");
-        menus.enabled = true;
     }
 
     private static void ValidatePrefabs()

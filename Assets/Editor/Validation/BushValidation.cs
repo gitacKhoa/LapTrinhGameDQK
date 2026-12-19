@@ -53,8 +53,9 @@ public static class BushValidation
                 string[] expected = i < 2 ? new[] { "seed_wheat", "seed_corn" } :
                     i < 4 ? new[] { "seed_strawberry", "seed_pumpkin" } : Array.Empty<string>();
                 Check(seeds.arraySize == expected.Length, "Drop count: " + bush.name);
-                if (expected.Length > 0)
-                    Check(config.FindProperty("dropChance").floatValue > 0f, "Enabled drops: " + bush.name);
+                float chance = config.FindProperty("dropChance").floatValue;
+                Check(expected.Length > 0 ? chance > 0f && chance < 1f : chance == 0f,
+                    "Seed drop chance: " + bush.name);
                 foreach (var id in expected)
                 {
                     var seed = catalog.GetItem(id);

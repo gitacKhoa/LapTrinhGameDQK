@@ -45,7 +45,7 @@ public static class JournalValidation
             Check(pages.OfType<HusbandryQuest>().Select(p => p.Action).SequenceEqual(new[]
                 { HusbandryAction.Repair, HusbandryAction.Capture, HusbandryAction.Collect }),
                 "Repair the pen, capture an animal, then collect produce");
-            var tree = player.GetComponent<UIDocument>().visualTreeAsset.CloneTree();
+            var tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/FarmHUD.uxml").CloneTree();
             foreach (var button in new[] { "line-farming", "line-interaction", "line-exploration", "line-husbandry" })
                 Check(tree.Q<Button>(button)?.Q<Label>(className: "line-count") != null, button);
             Check(tree.Q("lock-mark") != null, "Locked page indicator");

@@ -223,9 +223,6 @@ GameObject:
   - component: {fileID: 7137009006160000001}
   - component: {fileID: 7137009006160000002}
   - component: {fileID: 7137009006160000003}
-  - component: {fileID: 7137009006160000004}
-  - component: {fileID: 7137009006160000005}
-  - component: {fileID: 7137009006160000006}
   - component: {fileID: 7137009006160000007}
   - component: {fileID: 7137009006160000008}
   - component: {fileID: 7137009006160000009}
@@ -509,8 +506,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c4832197f0f416780a79920200f5876, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
-  document: {fileID: 7137009006160000004}
-  menus: {fileID: 7137009006160000005}
+  document: {fileID: 0}
+  menus: {fileID: 0}
   hotbarSlotCount: 9
   backpackSlotCount: 27
   startingItems:
@@ -607,71 +604,6 @@ MonoBehaviour:
   wallet: {fileID: 7137009006160000001}
   inventory: {fileID: 4961106305192615225}
   journal: {fileID: 7137009006160000002}
---- !u!114 &7137009006160000004
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9078302270494577382}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_PanelSettings: {fileID: 11400000, guid: 22b2b901801a470e9cd5407ee3ed1121, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: 51c7add6d1054834912b838dd6a07f40, type: 3}
-  m_SortingOrder: 0
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
---- !u!114 &7137009006160000005
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9078302270494577382}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 08cae54937014a19a0549e358f0b8c5a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerMenus
-  document: {fileID: 7137009006160000004}
-  wallet: {fileID: 7137009006160000001}
-  trade: {fileID: 7137009006160000003}
-  journal: {fileID: 7137009006160000002}
-  inventory: {fileID: 4961106305192615225}
-  animations: {fileID: 2817362859395144199}
-  copy: {fileID: 11400000, guid: be7ebb5fc0de4713bdedd6318590c067, type: 2}
-  journalKey: 24
-  backKey: 60
-  previousPageKey: 61
-  nextPageKey: 62
-  session: {fileID: 7137009006160000006}
-  openingCredits: {fileID: 32900000, guid: c858dcd742a47fe438d7db5ca0b14cb9, type: 3}
-  firstFrameTimeoutSeconds: 10
-  home: {fileID: 7137009006160000008}
---- !u!114 &7137009006160000006
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9078302270494577382}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 55b19c85557b4f87a81ab27a095f606a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameSession
-  profileNameLimit: 24
-  defaultVolume: 1
-  defaultAutoSave: 1
 --- !u!114 &7137009006160000007
 MonoBehaviour:
   m_ObjectHideFlags: 0

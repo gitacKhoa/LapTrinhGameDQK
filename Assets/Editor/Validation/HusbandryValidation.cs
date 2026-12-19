@@ -20,10 +20,12 @@ public static class HusbandryValidation
             var roots = scene.GetRootGameObjects();
             var owner = roots.SelectMany(r => r.GetComponentsInChildren<PlayerHusbandry>()).Single();
             var pen = roots.SelectMany(r => r.GetComponentsInChildren<AnimalPen>()).Single();
+            var menus = roots.SelectMany(r => r.GetComponentsInChildren<PlayerMenus>()).Single();
             Check(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(pen) ==
                 "Assets/Prefabs/Building/GrandpasPen.prefab", "Pen prefab in Start_Base");
             Check(new SerializedObject(owner).FindProperty("pen").objectReferenceValue == pen &&
-                owner.GetComponent<PlayerMenus>() && owner.GetComponent<PlayerWallet>() &&
+                new SerializedObject(menus).FindProperty("inventory").objectReferenceValue == owner.GetComponent<PlayerInventory>() &&
+                owner.GetComponent<PlayerWallet>() &&
                 owner.GetComponent<PlayerInventory>() && owner.GetComponent<PlayerTrade>() &&
                 owner.GetComponent<PlayerInteraction>() && owner.GetComponent<PlayerJournal>(), "Player bindings");
             Check(roots.SelectMany(r => r.GetComponentsInChildren<NpcVendor>())
@@ -54,18 +56,20 @@ public static class HusbandryValidation
             var ids = new HashSet<string>();
             var animals = config.FindProperty("animals");
             var available = new HashSet<AnimalData>();
+            var unregistered = roots.SelectMany(r => r.GetComponentsInChildren<FarmAnimal>(true)).ToHashSet();
             for (int i = 0; i < animals.arraySize; i++)
             {
                 var animal = animals.GetArrayElementAtIndex(i).objectReferenceValue as FarmAnimal;
-                Check(animal && breeds.Contains(animal.Data) && animal.GetComponent<NPCWander>() &&
+                Check(animal && unregistered.Remove(animal) && !animal.transform.IsChildOf(pen.transform) &&
+                    breeds.Contains(animal.Data) && animal.GetComponent<NPCWander>() &&
                     animal.GetComponent<BoxCollider2D>() && animal.GetComponent<Rigidbody2D>(), "Animal " + i);
                 var id = new SerializedObject(animal).FindProperty("saveId").stringValue;
                 Check(!string.IsNullOrWhiteSpace(id) && ids.Add(id), "Missing or duplicate animal ID: " + id);
                 available.Add(animal.Data);
             }
-            Check(available.SetEquals(breeds) && animals.arraySize == pen.GetComponentsInChildren<FarmAnimal>().Length,
+            Check(available.SetEquals(breeds) && unregistered.Count == 0,
                 "All animal instances registered");
-            var ui = owner.GetComponent<UIDocument>().visualTreeAsset.CloneTree();
+            var ui = menus.GetComponent<UIDocument>().visualTreeAsset.CloneTree();
             foreach (var button in new[] { "repair-tab", "repair-confirm", "capture-confirm", "husbandry-close" })
                 Check(ui.Q<Button>(button) != null, "Missing button: " + button);
             Check(ui.Q("husbandry-screen").Q("herd-rows").Children().OfType<Button>().Count() >= breeds.Count &&

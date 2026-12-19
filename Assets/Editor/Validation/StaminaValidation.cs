@@ -33,7 +33,7 @@ public static class StaminaValidation
             var controller = player.GetComponent<PlayerController>();
             Invoke(controller, "Awake");
 
-            var ui = player.GetComponent<UIDocument>().visualTreeAsset.CloneTree();
+            var ui = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/FarmHUD.uxml").CloneTree();
             Check(ui.Q("health-fill") != null && ui.Q("stamina-fill") != null &&
                 ui.Q<Label>("health-value") != null && ui.Q<Label>("stamina-value") != null &&
                 ui.Q("stamina-warning") != null && ui.Q<Label>("exhausted-message") != null &&

@@ -7,6 +7,7 @@ using UnityEngine;
 [DisallowMultipleComponent, DefaultExecutionOrder(-70)]
 public sealed class GameSession : MonoBehaviour
 {
+    [SerializeField] private PlayerController player;
     [SerializeField, Range(1, GameSnapshot.NameLimit)] private int profileNameLimit = GameSnapshot.NameLimit;
     [SerializeField, Range(0f, 1f)] private float defaultVolume = 1f;
     [SerializeField] private bool defaultAutoSave = true;
@@ -32,12 +33,12 @@ public sealed class GameSession : MonoBehaviour
 
     private void Awake()
     {
-        inventory = GetComponent<PlayerInventory>();
-        wallet = GetComponent<PlayerWallet>();
-        journal = GetComponent<PlayerJournal>();
-        vitals = GetComponent<PlayerData>();
-        animations = GetComponent<PlayerAnimationController>();
-        body = GetComponent<Rigidbody2D>();
+        inventory = player.GetComponent<PlayerInventory>();
+        wallet = player.GetComponent<PlayerWallet>();
+        journal = player.GetComponent<PlayerJournal>();
+        vitals = player.GetComponent<PlayerData>();
+        animations = player.GetComponent<PlayerAnimationController>();
+        body = player.GetComponent<Rigidbody2D>();
         store = new GameSaveStore(Path.Combine(Application.persistentDataPath, "Saves",
             gameObject.scene.name + ".json"));
         GameOptions.Initialize(defaultVolume, defaultAutoSave);
@@ -103,7 +104,7 @@ public sealed class GameSession : MonoBehaviour
             {
                 version = GameSnapshot.CurrentVersion, scene = gameObject.scene.name,
                 playerName = PlayerName, farmName = FarmName,
-                position = transform.position, facing = animations.FacingDirection,
+                position = player.transform.position, facing = animations.FacingDirection,
                 health = vitals.CurrentHealth, stamina = vitals.CurrentStamina,
                 day = clock.Day, hour = clock.Hour, minute = clock.Minute, minuteProgress = clock.MinuteProgress,
                 player = PlayerSnapshot.Capture(inventory, wallet, journal),
@@ -135,7 +136,7 @@ public sealed class GameSession : MonoBehaviour
         data.player.Restore(catalog, inventory, wallet, journal);
         vitals.RestoreVitals(data.health, data.stamina);
         body.linearVelocity = Vector2.zero;
-        transform.position = data.position;
+        player.transform.position = data.position;
         body.position = data.position;
         animations.SetFacingDirection(data.facing);
         clock.RestoreTime(data.day, data.hour, data.minute, data.minuteProgress);

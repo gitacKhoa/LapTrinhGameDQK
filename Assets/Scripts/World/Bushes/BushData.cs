@@ -7,7 +7,7 @@ public class BushData : ScriptableObject
     [SerializeField, Min(1)] private int maxHealth = DefaultMaxHealth;
 
     [Header("Hạt giống rơi khi phá bụi")]
-    [SerializeField, Range(0f, 1f)] private float dropChance = 1f;
+    [SerializeField, Range(0f, 1f)] private float dropChance = 0.3f;
     [SerializeField, Min(1)] private int dropCount = 1;
     [SerializeField, Min(0f), Tooltip("Thời gian chờ trước khi nhặt được hạt (giây).")]
     private float pickupDelay = 0.2f;

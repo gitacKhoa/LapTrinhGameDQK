@@ -172,20 +172,11 @@ public static class TradeValidation
 
     private static void CheckBindings(GameObject prefab, ShopDefinition[] shops)
     {
-        var document = prefab.GetComponent<UIDocument>();
-        Check(document && document.panelSettings && document.visualTreeAsset, "Player UI document");
-        var screen = document.visualTreeAsset.CloneTree().Q("trade-screen");
+        var hud = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/FarmHUD.uxml");
+        var screen = hud.CloneTree().Q("trade-screen");
         Check(screen.Q<Button>("repair-tab").ClassListContains("is-hidden") &&
             screen.Q<Button>("repair-confirm") != null && screen.Q<Label>("repair-price") != null &&
             screen.Q<Label>("repair-status") != null, "Repair option hidden until a supporting vendor opens");
-        var menus = new SerializedObject(prefab.GetComponent<PlayerMenus>());
-        var inventory = new SerializedObject(prefab.GetComponent<PlayerInventory>());
-        Check(menus.FindProperty("document").objectReferenceValue == document &&
-            inventory.FindProperty("document").objectReferenceValue == document &&
-            inventory.FindProperty("menus").objectReferenceValue == menus.targetObject,
-            "Inventory and menus share the same UI");
-        foreach (var field in new[] { "trade", "journal", "wallet", "inventory", "animations", "copy" })
-            Check(menus.FindProperty(field).objectReferenceValue != null, "Menu reference: " + field);
 
         var quests = prefab.GetComponent<PlayerJournal>().Definition.quests.OfType<InteractionQuest>().ToArray();
         var vendors = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs" })

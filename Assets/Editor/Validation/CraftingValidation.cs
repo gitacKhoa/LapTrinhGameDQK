@@ -12,8 +12,7 @@ public static class CraftingValidation
         Check(book && book.recipes.Length > 0, "Missing recipe book");
         var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab");
         var home = player.GetComponent<PlayerHome>();
-        Check(home && new SerializedObject(home).FindProperty("recipes").objectReferenceValue == book &&
-            new SerializedObject(player.GetComponent<PlayerMenus>()).FindProperty("home").objectReferenceValue == home,
+        Check(home && new SerializedObject(home).FindProperty("recipes").objectReferenceValue == book,
             "Player home and recipe bindings");
         Check(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Building/Starter_House.prefab")
             .GetComponentInChildren<HomeEntrance>(), "Starter house entrance");

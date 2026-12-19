@@ -20,10 +20,9 @@ public static class SaveValidation
         try
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab");
-            var menus = new SerializedObject(prefab.GetComponent<PlayerMenus>());
-            Check(prefab.GetComponent<GameSession>() &&
-                menus.FindProperty("session").objectReferenceValue == prefab.GetComponent<GameSession>(), "Session binding");
-            var ui = prefab.GetComponent<UIDocument>().visualTreeAsset.CloneTree();
+            Check(!prefab.GetComponent<GameSession>() && !prefab.GetComponent<PlayerMenus>() &&
+                !prefab.GetComponent<UIDocument>(), "Session and UI belong to the scene");
+            var ui = CheckSceneBindings().CloneTree();
             foreach (string button in new[] { "new-farm", "continue-farm", "title-options", "quit", "begin",
                          "replace-save", "keep-save", "save", "return-title", "resume", "pause-open", "apply-options" })
                 Check(ui.Q<Button>(button) != null, button);
@@ -101,6 +100,34 @@ public static class SaveValidation
             EditorSceneManager.ClosePreviewScene(scene);
             if (Directory.Exists(folder)) Directory.Delete(folder, true);
         }
+    }
+
+    private static VisualTreeAsset CheckSceneBindings()
+    {
+        var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Start_Base.unity");
+        try
+        {
+            var roots = scene.GetRootGameObjects();
+            var player = roots.SelectMany(r => r.GetComponentsInChildren<PlayerController>()).Single();
+            var session = roots.SelectMany(r => r.GetComponentsInChildren<GameSession>()).Single();
+            var menus = roots.SelectMany(r => r.GetComponentsInChildren<PlayerMenus>()).Single();
+            var document = menus.GetComponent<UIDocument>();
+            var menu = new SerializedObject(menus);
+            var inventory = new SerializedObject(player.GetComponent<PlayerInventory>());
+            Check(new SerializedObject(session).FindProperty("player").objectReferenceValue == player &&
+                menu.FindProperty("session").objectReferenceValue == session, "Session binding");
+            Check(document && document.panelSettings &&
+                document.visualTreeAsset == AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/FarmHUD.uxml") &&
+                menu.FindProperty("document").objectReferenceValue == document &&
+                inventory.FindProperty("document").objectReferenceValue == document &&
+                inventory.FindProperty("menus").objectReferenceValue == menus, "Inventory and menus share the HUD");
+            foreach (var field in new[] { "trade", "journal", "wallet", "inventory", "animations", "home" })
+                Check(menu.FindProperty(field).objectReferenceValue is Component component &&
+                    component.gameObject == player.gameObject, "Menu reference: " + field);
+            Check(menu.FindProperty("copy").objectReferenceValue, "Menu text");
+            return document.visualTreeAsset;
+        }
+        finally { EditorSceneManager.ClosePreviewScene(scene); }
     }
 
     private static void Check(bool ok, string description)

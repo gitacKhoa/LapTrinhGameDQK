@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3cdc2a2414dc60f4fb05ace6f751fbe5, type: 3}
   m_Name: Bush_Field
   m_EditorClassIdentifier: Assembly-CSharp::BushData
-  dropChance: 1
+  dropChance: 0.3
   seeds:
   - {fileID: 11400000, guid: c6800b58242b70b40b7338651564ed77, type: 2}
   - {fileID: 11400000, guid: 7d20bea325b01a94597598282f729685, type: 2}

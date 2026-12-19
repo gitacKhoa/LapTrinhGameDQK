@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using UnityEngine.Video;
 
-// UIDocument được gán trong prefab. UXML sở hữu toàn bộ cây giao diện, kể cả các ô lặp lại.
+// UI của scene dùng chung UIDocument với túi đồ của người chơi.
 [DisallowMultipleComponent, DefaultExecutionOrder(-60)]
 public sealed class PlayerMenus : MonoBehaviour
 {
@@ -63,15 +63,15 @@ public sealed class PlayerMenus : MonoBehaviour
         hud.Q<Label>("book-key").text = journalKey.ToString();
         hud.Q<Label>("book-name").text = journal.Definition.title;
         shop = new TradeView(root.Q("trade-screen"), trade, inventory.Model, wallet, copy);
-        husbandry = GetComponent<PlayerHusbandry>();
+        husbandry = inventory.GetComponent<PlayerHusbandry>();
         penView = new HusbandryView(root.Q("husbandry-screen"), husbandry);
         husbandry.Changed += HusbandryChanged;
         penView.Refresh();
-        TryGetComponent<PlayerAudio>(out var sounds);
+        inventory.TryGetComponent<PlayerAudio>(out var sounds);
         book = new JournalView(root.Q("journal-screen"), journal, copy, CloseBook,
             sounds != null ? sounds.TurnPage : null);
         sessionView = new SessionView(root.Q("session-screen"), session, openingCredits, firstFrameTimeoutSeconds, Resume);
-        vitals = GetComponent<PlayerData>();
+        vitals = inventory.GetComponent<PlayerData>();
         vitalsView = new VitalsView(screen);
         vitals.HealthChanged += vitalsView.ShowHealth;
         vitals.StaminaChanged += StaminaChanged;
@@ -236,7 +236,7 @@ public sealed class PlayerMenus : MonoBehaviour
     }
 }
 
-// Liên kết có vòng đời rõ ràng, tránh tích lũy callback khi tắt/bật lại Player.
+// Hủy callback khi tắt giao diện để tránh đăng ký trùng khi bật lại.
 internal abstract class MenuView : IDisposable
 {
     protected readonly VisualElement Root;
